@@ -1,10 +1,10 @@
 **English** | [Русский](README_RU.md)
 
-# Tier 2 · 4J · 08. Managing a Satellite Constellation (Like Starlink)
+# Tier 2 · 4J · 07. Updating and Versioning Models on Edge Devices
 
-> **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
-> **Key aspects:** why low Earth orbit, coverage geometry and how many satellites are visible, cells and beam scheduling, switching satellites every few minutes (handoff), a global scheduler working in epochs, routing over laser inter-satellite links in a graph that changes constantly but predictably, ground gateways, PoPs and a stable IP, per-cell capacity and subscriber admission, collision avoidance and manoeuvres, operating and updating the software of thousands of satellites, failures, space weather, security
-> **Builds on:** [Tier 1 · 11 Uber](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes), [Tier 2 · 4G · 02 Global LB](../../4g-networking-reliability/02-global-load-balancing/README.md#11-deep-dive-5-routing-by-latency-and-capacity), [Tier 2 · 4J · 01 Telemetry](../01-telemetry-pipeline/README.md), [Tier 2 · 4J · 05 Safety-critical](../05-safety-critical-control/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults), [Tier 2 · 4J · 07 Edge Model Updates](../07-edge-model-updates/README.md#11-deep-dive-5-canary-on-a-share-of-the-fleet-and-gates)
+> **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
+> **Key aspects:** what a "model version" means on a device (trained model, compiled variants per hardware, a package with metadata), compatibility with software, sensors and calibration, validation before the fleet (evaluation, replaying recorded drives, simulation, testing on real hardware), shadow mode across the fleet, canary on a share of the fleet with gates on per-kilometre metrics, statistics of rare events and proxy metrics, delivery and atomic activation, automatic local and remote rollback, the long tail of versions, auditing "which model was driving", updating models on satellites
+> **Builds on:** [Tier 2 · 4J · 06 Edge AI](../06-edge-ai-inference/README.md#12-deep-dive-6-on-device-monitoring-and-shadow-mode), [Tier 2 · 4J · 02 OTA](../02-ota-updates/README.md#11-deep-dive-5-a-staged-rollout-and-gates), [Tier 2 · 4G · 06 Zero-downtime](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#9-deep-dive-3-canaries-and-automated-analysis), [Tier 2 · 4E · 09 ML Inference](../../4e-ai-ml-infra/09-ml-inference-service/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models), [Tier 2 · 4G · 07 Experimentation](../../4g-networking-reliability/07-experimentation-platform/README.md)
 
 ---
 
@@ -22,9 +22,6 @@ The walkthrough is structured as an interview, but every step comes with explana
 
 **TIP** blocks are good techniques, **WARNING** blocks are traps, **IMPORTANT** blocks are Senior+ signals.
 
-> [!NOTE]
-> Starlink's internals are only partly public. The numbers below are orders of magnitude for an interview (some from SpaceX's public statements and regulatory filings, some assumptions), and the architecture is a reasonable design built on general principles, not a description of the real system.
-
 ---
 
 ## 📑 Contents
@@ -34,16 +31,16 @@ The walkthrough is structured as an interview, but every step comes with explana
 2. [Clarifying Questions and Requirements](#2-clarifying-questions-and-requirements)
 3. [Capacity Estimates](#3-capacity-estimates)
 4. [Interfaces](#4-interfaces)
-5. [Data and State](#5-data-and-state)
+5. [Data and Artifacts](#5-data-and-artifacts)
 6. [High-Level Design](#6-high-level-design)
-7. [Deep Dive 1: Orbits and Coverage Geometry](#7-deep-dive-1-orbits-and-coverage-geometry)
-8. [Deep Dive 2: Beam Scheduling and Satellite Handoff](#8-deep-dive-2-beam-scheduling-and-satellite-handoff)
-9. [Deep Dive 3: Routing over Laser Links](#9-deep-dive-3-routing-over-laser-links)
-10. [Deep Dive 4: The Ground Segment, Gateways and a Stable IP](#10-deep-dive-4-the-ground-segment-gateways-and-a-stable-ip)
-11. [Deep Dive 5: Capacity, Demand and Subscriber Admission](#11-deep-dive-5-capacity-demand-and-subscriber-admission)
-12. [Deep Dive 6: Collisions and Orbit Management](#12-deep-dive-6-collisions-and-orbit-management)
-13. [Deep Dive 7: Operating and Updating Thousands of Satellites](#13-deep-dive-7-operating-and-updating-thousands-of-satellites)
-14. [Deep Dive 8: Failures, Space Weather and Security](#14-deep-dive-8-failures-space-weather-and-security)
+7. [Deep Dive 1: What a Model Version Is](#7-deep-dive-1-what-a-model-version-is)
+8. [Deep Dive 2: Compatibility with Software, Sensors and Calibration](#8-deep-dive-2-compatibility-with-software-sensors-and-calibration)
+9. [Deep Dive 3: Validation Before the Fleet](#9-deep-dive-3-validation-before-the-fleet)
+10. [Deep Dive 4: Shadow Mode Across the Fleet](#10-deep-dive-4-shadow-mode-across-the-fleet)
+11. [Deep Dive 5: Canary on a Share of the Fleet and Gates](#11-deep-dive-5-canary-on-a-share-of-the-fleet-and-gates)
+12. [Deep Dive 6: Delivery and Activation](#12-deep-dive-6-delivery-and-activation)
+13. [Deep Dive 7: Rollback](#13-deep-dive-7-rollback)
+14. [Deep Dive 8: The Long Tail of Versions, Auditing and Satellites](#14-deep-dive-8-the-long-tail-of-versions-auditing-and-satellites)
 15. [Bottlenecks and Failure Scenarios](#15-bottlenecks-and-failure-scenarios)
 16. [What Changes at 10x Scale](#16-what-changes-at-10x-scale)
 17. [Key Concepts and New Terms](#17-key-concepts-and-new-terms)
@@ -55,46 +52,46 @@ The walkthrough is structured as an interview, but every step comes with explana
 
 ## 0. What This Problem Teaches
 
-An ordinary network stands still: routers are bolted into racks, cables are laid, and the topology changes rarely and only when a human decides. In a low-orbit satellite constellation **everything moves at ~7.6 km/s**: each satellite is visible to a subscriber for a few minutes, inter-satellite links appear and disappear, and every satellite's footprint slides continuously across the Earth.
+In the [previous problem](../06-edge-ai-inference/README.md) we looked at how a model **runs** on a car or a satellite. The question here is different: how do you **change** that model on a million devices without making a single one of them worse?
 
-Yet the motion is **predictable**: orbits are known hours and days ahead. This is what sets the problem apart. A network that changes continuously but predictably can be **planned in advance**: who serves whom, which links will exist, which paths traffic will take. The only surprises left are failures, weather and manoeuvres.
+In a cloud service, rolling out a model means replacing a file on a hundred servers, and you can roll it back in a minute ([4E · 09](../../4e-ai-ml-infra/09-ml-inference-service/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models)). On a fleet of cars it is much harder:
 
-The problem combines several worlds:
-- **networking:** routing in a changing graph, ground points of presence, IP addresses;
-- **resource scheduling:** beams, frequencies, per-cell capacity ([like geo cells in Uber](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes));
-- **fleet management:** thousands of "devices" in space, telemetry, updates ([like the cars in 4J](../07-edge-model-updates/README.md));
-- **flight safety:** collisions, manoeuvres, deorbiting.
+- the model **controls a physical object**, so a mistake costs an accident, not a percent of conversion;
+- the devices are **different**: several hardware generations, different camera sets, every car with its own calibration;
+- the devices are **not always online**: a "one-minute" rollback is impossible, and the decision to roll back often has to be made by the car itself;
+- **bad behaviour is rare**: accidents happen once per millions of kilometres, so an ordinary canary that "compares errors for an hour" does not work;
+- the model **does not live alone**: it is tied to the software version, the output format, the scheduler and the calibration.
+
+This is a **release engineering** problem: versions, compatibility, staged rollout, statistics and rollback — in a world where every mistake is physical.
 
 | What is being tested | Where it shows up in the problem |
 |:---------------------|:---------------------------------|
-| Physical reasoning | Orbits, latency, coverage |
-| Planning in a predictably changing system | Scheduler epochs, link schedules |
-| Routing | A graph that changes over time |
-| Capacity management | Cells, subscriber admission, congestion |
-| Distributed control | Ground centre vs satellite autonomy |
-| Reliability | Failures of satellites, links, gateways, weather |
-| Security | Signed commands, jamming, collisions |
+| Versioning artifacts | Model, hardware variants, package |
+| Managing compatibility | Contracts with software, sensors, calibration |
+| Validation before release | Replaying drives, simulation, real hardware |
+| Safe rollout | Shadow mode, canary, gates |
+| Statistical thinking | Rare events, proxy metrics, stratification |
+| Fault tolerance | Local and remote rollback |
+| Working with a heterogeneous fleet | Long tail of versions, offline devices |
 
 > [!TIP]
-> A good opening: "The defining property of the system is that the topology **changes continuously but predictably**. So I will split control into **planning** (the ground centre uses ephemerides to compute who serves whom and how traffic flows over the next few minutes) and **reaction** (satellites and terminals route around failures on their own, using precomputed backup options)."
+> A good opening: "To me a model is a release just like firmware, with one twist: its behaviour cannot be fully verified by tests. So the release goes in steps — evaluation, replaying drives, shadow mode, a small share of the fleet — and every step has a **numeric gate** and a **ready rollback** that the car can perform on its own, without the cloud."
 
 ---
 
 ## 1. Problem Statement
 
-> 🎤 "Design a system for managing a satellite constellation that provides broadband internet: thousands of satellites in low orbit, millions of user terminals, ground gateways. How does a subscriber connect, how do satellites hand the subscriber to each other, how does traffic reach the internet, how do you manage capacity and the satellites themselves?"
+> 🎤 "Design a system for updating and versioning neural network models on a fleet of 1 million cars with driver assistance (and, as a variation, on a satellite constellation). Models are retrained every few weeks. You need to deliver new versions, validate them, roll them out in stages and roll them back when there are problems."
 
 **Scenarios:**
 
 ```
-A terminal in a village powers on → searches for a satellite → registers → gets an IP → traffic goes via the satellite to a gateway → to the internet
-The satellite sets below the horizon in 2 minutes → the scheduler has already assigned the next one → handoff without breaking TCP
-A subscriber in the ocean (no gateway nearby) → traffic goes over laser links between satellites to a gateway on the coast
-London → New York over laser links → lower latency than fibre
-All slots in a cell are taken → new subscribers go on a waitlist
-A downpour over a gateway → the signal weakens → traffic moves to a neighbouring gateway
-A predicted conjunction with debris: collision probability above threshold → the satellite manoeuvres → routing plans are recomputed
-New satellite software → rolled out to one satellite, then an orbital plane, then the whole constellation
+A new perception model is trained → evaluation on hard-case sets → replay of 100k recorded drive segments
+The model is compiled for 3 hardware generations → latency and energy checked on real boards
+The model goes to 100% of the fleet in shadow mode → computes but does not control → disagreements with the old one are collected
+1% of the fleet gets the model in active mode → gates: driver interventions per 10k km, hard braking, deadline misses
+A car notices that the new model misses deadlines → reverts to the previous version on its own and reports it
+A satellite receives a new image-selection model during a contact window → checks the signature and runs in shadow mode until confirmed from the ground
 ```
 
 **Time plan:**
@@ -102,10 +99,10 @@ New satellite software → rolled out to one satellite, then an orbital plane, t
 | Step | ⏱️ |
 |:-----|:--:|
 | Requirements | 5 min |
-| Estimates | 5 min |
+| Estimates | 4 min |
 | Interfaces and data | 3 min |
 | High-level design | 5 min |
-| Deep dives | 25 min |
+| Deep dives | 26 min |
 | Wrap-up | 2 min |
 
 ---
@@ -116,86 +113,73 @@ New satellite software → rolled out to one satellite, then an orbital plane, t
 
 | My question | Interviewer's answer | What it changes and why |
 |:------------|:---------------------|:------------------------|
-| How many satellites and where? | ~6k at ~550 km, several "shells" with different inclinations | Dozens of satellites visible at once, period ~95 min |
-| Subscribers? | ~5M terminals, mostly homes, plus ships and aircraft | Scheduling for millions of terminals |
-| Terminal? | A flat phased-array antenna that steers its beam electronically | Fast switching with no mechanics |
-| Inter-satellite links? | Lasers, ~4 links per satellite, ~100 Gbit/s | Routing in space |
-| Ground gateways? | ~150 gateways, ~30 PoPs with internet egress | Traffic mostly comes down at the nearest gateway |
-| Latency? | Target < 50 ms to the PoP, median ~25–35 ms | Low orbit, short paths |
-| Regulators? | Per-country spectrum licences, protecting geostationary satellites from interference | Constraints on beams and power |
-| Who operates the satellites? | A ground control centre + on-board autonomy | Splitting decisions |
+| Fleet size? | 1M cars, ~50 km per day on average | 50M km per day — statistics on kilometres |
+| How many hardware generations? | 3 accelerator generations, 4 camera configurations | One model → several compiled variants |
+| Model size? | ~0.4 GB (INT8) per variant, the whole model set ~1.5 GB | Delivery over Wi-Fi, cellular only for small ones |
+| How often are new models released? | Every 2–4 weeks, urgent fixes more often | The release pipeline is automated |
+| Is the model separate from firmware? | We want to update models more often than firmware | Compatibility contracts are needed |
+| Connectivity? | Cellular and Wi-Fi, some cars offline for weeks | The car decides on rollback, long tail of versions |
+| Regulators? | A software update management system and an audit trail are required | Records of "which version was active" |
+| Satellites? | Contact windows several times a day, uplink ~1 Mbit/s | Small updates, on-board verification |
 
 ### Functional requirements
 
-1. Terminal onboarding: search, authentication, assignment of a satellite and a beam.
-2. Continuous service with handoff between satellites without breaking connections.
-3. Delivering traffic to the internet via gateways and/or inter-satellite links.
-4. Capacity management: cells, admission of new subscribers, plans with priorities.
-5. Constellation operations: telemetry, commands, software updates, manoeuvres.
-6. Collision avoidance and deorbiting at end of life.
-7. Compliance with regulatory constraints (countries, frequencies, interference).
+1. A model registry: versions, lineage (data, code, hyperparameters), validation results.
+2. Building variants for each hardware generation and sensor configuration.
+3. Validation before the fleet: evaluation, replay, simulation, hardware.
+4. Delivery through [OTA](../02-ota-updates/README.md) with signatures.
+5. Shadow mode and staged rollout across fleet shares with gates.
+6. Atomic activation and automatic rollback — local and remote.
+7. Tracking versions on every device, auditing.
 
 ### Non-functional requirements
 
 | Requirement | Target | Why |
 |:------------|:-------|:----|
-| Latency | Median ~30 ms to the PoP | Competing with terrestrial internet |
-| Link availability | > 99% of the time, accounting for weather and obstructions | The primary connection for many |
-| Handoffs | Invisible to TCP, interruption ≤ tens of ms | Video calls, gaming |
-| Scheduling scale | Millions of assignments every epoch | A global scheduler |
-| Flight safety | Collision probability below a strict threshold | Responsibility for the orbit |
-| Control security | No unsigned command is ever executed | You cannot "reinstall a satellite by hand" |
+| Release safety | The new version is not worse than the old one on safety metrics (with a given confidence) | Physical risk |
+| Local rollback speed | Seconds, without connectivity | The car may be offline |
+| Remote stop speed | Stopping a rollout in minutes, rollback of online cars in hours | Limit the damage |
+| Compatibility | No car receives an incompatible model | Otherwise perception fails |
+| Traceability | For any drive we know which versions were running | Investigations, regulators |
+| Release throughput | A new model on 100% of the fleet in 2–4 weeks | Speed of improvement |
 
 ---
 
 ## 3. Capacity Estimates
 
-⏱️ 5 min
+⏱️ 4 min
 
 ```
-Orbit:             altitude 550 km, radius 6,921 km
-                   speed ≈ 7.6 km/s, period ≈ 95.5 min
+Fleet mileage:      1M cars × 50 km/day = 50M km/day
+Canary 1%:          10k cars × 50 km = 500k km/day
 
-Coverage at a minimum elevation angle of 25°:
-                   footprint radius ≈ 940 km, slant range up to 1,120 km
-                   footprint area ≈ 2.8M km² (≈ 0.54% of the Earth's surface)
-                   6,000 satellites × 0.54% ≈ 30 satellites above a subscriber on average
-                   (more at mid-latitudes: the ~53° inclination concentrates satellites there)
+Delivery volume:    0.4 GB × 1M cars = 400 TB for one model to everyone
+                    the whole set (~1.5 GB) — ~1.5 PB
+                    weight deltas barely help: retraining changes all weights
+                    → delivery over Wi-Fi, via CDN, spread over days
 
-Pass duration:     through the zenith — up to ~4.5 min above the 25° horizon, usually less
-                   → a different satellite is needed every 1–4 minutes
+Variants:           3 hardware generations × 4 camera configurations = up to 12 builds of one model
+                    (some combinations do not exist, ~7 in practice)
 
-Latency:           terminal → satellite → gateway: 4 × 550 km / c ≈ 7 ms RTT minimum,
-                   at the footprint edge ≈ 14 ms + processing, queues, gateway-to-PoP path
-
-London → New York (5,570 km):
-  fibre:           light in glass ~200k km/s, cable path ~1.25× → ~35 ms one way
-  lasers in vacuum: arc at 550 km altitude + up and down ≈ 7,150 km / 300k km/s ≈ 24 ms
-  → over long distances space is faster than fibre
-
-Scheduler:         15 s epoch → 5,760 epochs per day
-                   5M terminals → each epoch every assignment must be confirmed or changed
-                   (~330k assignments per second if everything were recomputed)
-
-Capacity (assumptions): ~20 Gbit/s downlink per satellite → 6,000 × 20 = 120 Tbit/s in total,
-                   but ~70% of the surface is ocean and sparsely populated land:
-                   capacity is constrained over densely populated cells, not over the ocean
-
-Demand:            5M × ~3 Mbit/s at peak hour ≈ 15 Tbit/s — unevenly spread across cells
-
-Telemetry:         6,000 satellites × ~10 KB/s ≈ 60 MB/s ≈ 5 TB per day
+Rare events (example):
+  critical driver intervention — ~1 per 10k km
+  to notice a 20% degradation (1 → 1.2):
+    ~165 expected events are needed → ~1.65M km → ~3.3 days on 1% of the fleet
+  a 2x degradation is visible after ~8 events → ~0.2 days
+  accident — ~1 per 1M km (order of magnitude): noticing a 2x increase takes ~8M km → ~16 days on 1%
+  → accidents are useless as a fast gate, proxy metrics are needed
 ```
+
+📘 **Where 165 events comes from.** We know the baseline rate λ precisely — from the whole fleet on the old model. On the canary we expect E events if the model is no worse. The event count is Poisson, its spread is ≈ √E. To make an r-fold increase visible with 95% confidence (z = 1.645) and 80% power (z = 0.84), we need (r − 1)·E ≥ (1.645 + 0.84·√r)·√E, hence E ≈ ((1.645 + 0.84·√r) / (r − 1))². For r = 1.2 that is ~165, for r = 2 — ~8.
 
 ### Conclusions
 
 | Conclusion | Design consequence |
 |:-----------|:-------------------|
-| A satellite is visible for minutes | Handoffs are the constant norm, not an exception |
-| Orbits are predictable | Assignment and route schedules are computed ahead of time |
-| ~30 satellites are visible | There is a choice: capacity, interference, balancing |
-| Space beats fibre over thousands of km | Laser links are not just for oceans but for low latency too |
-| Capacity is constrained in dense cells | Admission per cell, not "sell to everyone" |
-| 15 s epoch × millions of terminals | The scheduler is split by region and recomputes only changes |
+| 400 TB per model | Wi-Fi, CDN, spread-out distribution ([OTA](../02-ota-updates/README.md#8-deep-dive-2-delta-updates-and-downloading)) |
+| Up to 12 build variants | A registry with a compatibility matrix, automatic building and validation of each |
+| A 20% degradation shows in days, not hours | The canary lasts days, gates have several stages |
+| Accidents are too rare for a gate | Proxy metrics, shadow mode, simulation |
 
 ---
 
@@ -205,39 +189,52 @@ Telemetry:         6,000 satellites × ~10 KB/s ≈ 60 MB/s ≈ 5 TB per day
 
 | Interface | Contents | Properties |
 |:----------|:---------|:-----------|
-| Terminal ↔ satellite (radio) | Data + control: assignment, handoff schedule | Encryption, terminal authentication |
-| Satellite ↔ satellite (laser) | User traffic, service messages | ~100 Gbit/s, links appear and disappear on schedule |
-| Satellite ↔ gateway (radio) | Traffic between space and the ground | Subject to rain fade |
-| Gateway ↔ PoP (fibre) | Traffic to the internet | Terrestrial backbone |
-| Control centre → satellites | Schedules, routes, commands, software updates | Signed, with an expiry |
-| Satellites → centre | Telemetry, link state, failures | [Telemetry pipeline](../01-telemetry-pipeline/README.md) |
-| Billing/portal → admission system | Terminal activation, plan, service address | Bound to a cell |
+| Training → registry | Trained model, lineage, evaluation metrics | Immutable versions |
+| Registry → build | Model → compiled variants per hardware | Deterministic build, signature |
+| Registry → rollout service | Package, targeting rules, gates | Declarative rollout plan |
+| Rollout service → car | Assignment "which version in which mode" | Via OTA, signed |
+| Car → cloud | Versions, mode, metrics, disagreements, rollbacks | [Telemetry](../01-telemetry-pipeline/README.md) |
+| Operator → rollout service | Pause, resume, remote rollback | Audit, two-person approval for expansion |
 
 ```
-Schedule for satellite S (for the next N minutes):
-  [t0, t0+15 s): beam 1 → cell A, frequency f3, terminals {...}, gateway G7
-                 laser 1 → S+1 (same plane), laser 3 → S' (adjacent plane)
-                 forwarding table v9812, backup paths for link failures
-  [t0+15 s, t0+30 s): ...
+POST /models/{name}/versions                → register a trained model
+POST /models/{name}/versions/{v}/builds     → build for a set of hardware variants
+POST /rollouts                              { package, stages, gates, targeting }
+POST /rollouts/{id}:pause | :resume | :rollback
+GET  /fleet/versions?model=perception       → distribution of versions across the fleet
 ```
 
 ---
 
-## 5. Data and State
+## 5. Data and Artifacts
 
-⏱️ 3 min
+⏱️ 2 min
 
 | Data | Where | Why |
 |:-----|:------|:----|
-| Ephemerides (precise orbits) | Centre + on board | The basis for every computation |
-| Cell map (hexagonal grid) | Centre | The unit of capacity planning |
-| Subscribers: address, cell, plan | Centre (DB) | Admission, priorities |
-| Terminal state (online, satellite, signal quality) | Centre, distributed by region | Scheduling |
-| Beam and route schedules | Centre → satellites in advance | Execution on board |
-| Satellite and link state | Telemetry | Failures, replanning |
-| Catalogue of orbiting objects and conjunction forecasts | Centre | Collision avoidance |
-| Regulatory constraints (countries, frequencies, exclusion zones) | Centre | Every assignment is checked |
-| Software and config versions on satellites | Centre | Rollout and rollback |
+| Model registry and lineage | Cloud, DB + object storage | Reproducibility, audit |
+| Compiled variants | Object storage, CDN | Distribution |
+| Package manifest (signed) | Together with the package | Compatibility check on the device |
+| Rollout plan and gate state | Cloud | Release management |
+| Version state of each device | Cloud (last known) | Long tail, targeting |
+| Model slots (active, previous, candidate) | Device | Atomic swap and rollback |
+| Log of activations and rollbacks | Device + telemetry | Audit, investigations |
+
+**The model package manifest** is the central document of this problem:
+
+```
+package:          perception-v42
+model:            perception, version 42 (training run-8812, data snapshot-2026-11-10)
+build:            hw=gen3, camera_config=C, compiler=2.7.1, sha256=...
+requires:
+  runtime_api:    >= 5.2, < 6          ← version of the model runtime in firmware
+  output_schema:  perception-out v7    ← output format the planner understands
+  calibration:    camera-calib v3      ← camera calibration format
+  sensors:        8 cameras, configuration C
+budgets:          latency_p99 ≤ 18 ms, memory ≤ 450 MB, power ≤ 35 W (measured on gen3)
+validation:       links to evaluation, replay, simulation, HIL reports
+signature:        model release key (+ OTA chain signature)
+```
 
 ---
 
@@ -247,365 +244,415 @@ Schedule for satellite S (for the next N minutes):
 
 ```mermaid
 flowchart LR
-    UT["📡 Terminal"] -->|"radio"| SAT1["🛰️ Satellite A"]
-    SAT1 -->|"laser"| SAT2["🛰️ Satellite B"]
-    SAT2 -->|"radio"| GW["📶 Gateway"]
-    SAT1 -.->|"radio<br/>(if a gateway is near)"| GW
-    GW --> POP["🌐 PoP<br/>internet egress,<br/>IP anchor"]
-    POP --> NET["Internet"]
-    subgraph CTRL["🏢 Control centre"]
-        EPH["Ephemerides and<br/>conjunction forecasts"]
-        SCH["Global scheduler<br/>of beams and assignments"]
-        RT["Time-based<br/>route computation"]
-        OPS["Commands, software,<br/>telemetry"]
-    end
-    EPH --> SCH
-    EPH --> RT
-    SCH -.->|"schedules"| SAT1
-    RT -.->|"forwarding tables"| SAT2
-    OPS -.->|"signed commands"| SAT1
+    TRAIN["🧪 Training"] --> REG["📚 Model registry<br/>versions and lineage"]
+    REG --> BUILD["🔧 Variant build<br/>per hardware and sensors"]
+    BUILD --> VAL["✅ Pre-fleet validation<br/>evaluation, drive replay,<br/>simulation, HIL"]
+    VAL --> RO["🚦 Rollout service<br/>stages and gates"]
+    RO --> OTA["📦 OTA and CDN<br/>signed packages"]
+    OTA --> CAR["🚗 Car<br/>model slots,<br/>shadow and active mode"]
+    CAR -->|"metrics, disagreements,<br/>rollbacks"| TEL["📊 Telemetry"]
+    TEL --> GATE["📐 Gate evaluation"]
+    GATE --> RO
+    CAR -.->|"hard cases"| TRAIN
 ```
 
 🗣️ "The key decisions:
-- **ephemerides** are the shared foundation: from them the scheduler knows which satellites will be above each cell, and route computation knows which laser links will exist;
-- the **global scheduler** works in epochs (say, 15 s) and assigns each terminal a satellite, a beam and a frequency in advance, accounting for capacity, interference and regulatory constraints;
-- **routes** are computed on the ground as a sequence of graph "snapshots" over time and uploaded to satellites **ahead of time**, with backup paths for failures;
-- the **PoP** is the internet egress and the **IP address anchor**: however satellites and gateways change, the subscriber's address stays the same;
-- the **control centre** sends signed commands and updates, and satellites can enter safe mode and perform an urgent manoeuvre on their own."
+- the **registry** stores immutable versions with full lineage: what data, what code, what metrics;
+- one trained model turns into **several compiled variants** — one per hardware generation and sensor configuration, and each variant is validated separately;
+- the **package** carries a manifest with compatibility requirements, and the device checks it itself before installing;
+- the release goes in **stages**: pre-fleet validation → shadow mode → 1% active → 10% → 100%, and moving forward happens only through numeric gates;
+- the car has **three slots**: the active model, the previous one and the candidate — rollback is local, instant and needs no connectivity;
+- telemetry closes the loop: metrics go to the gates, hard cases go back to training."
 
 ---
 
-## 7. Deep Dive 1: Orbits and Coverage Geometry
+## 7. Deep Dive 1: What a Model Version Is
 
-> 🎤 "Why low orbit and not geostationary?"
+> 🎤 "What exactly are you versioning? The model number?"
 
-| Property | Geostationary (~36,000 km) | Low (~550 km) |
-|:---------|:---------------------------|:--------------|
-| RTT latency (physics) | ~480 ms to the gateway and back, ~600 ms+ in practice | ~7–14 ms |
-| Satellite relative to Earth | Stationary | Moves at 7.6 km/s, visible for minutes |
-| Satellites needed | 3 for almost the whole world | Thousands |
-| Capacity per area | One beam covers a huge area | Many satellites, frequency reuse |
-| End of life | Moved to a graveyard orbit | Natural decay within years |
+🗣️ "A model number is not enough. There are three levels, and mixing them up is dangerous."
 
-🗣️ "Low orbit gives latency like terrestrial internet and large total capacity, but we pay with complexity: thousands of satellites, constant handoffs and routing in a moving graph."
+| Level | What it is | Identifier |
+|:------|:-----------|:-----------|
+| **Trained model** | Weights after training, independent of hardware | Version + weight hash + lineage |
+| **Compiled variant** | The model quantized and compiled for a specific accelerator and sensors | Artifact hash + compiler version + target |
+| **Release package** | A set of variants + manifest + signature | Package version |
 
-### Shells and planes
+📘 **Why you cannot validate the "model" and then ship the "variant".** Quantization and compilation change behaviour: different rounding, fused operations, different accuracy on rare classes ([4J · 06](../06-edge-ai-inference/README.md#8-deep-dive-2-optimizing-models-for-the-device)). Two builds of the same model for gen2 and gen3 are **different programs**. So every check is tied to the hash of a specific variant, not to "version 42".
 
-Satellites are arranged in **shells**: altitude + inclination. Within a shell there are **planes** (the same orbit shifted in longitude), each with satellites following one another at equal spacing. Example: 72 planes × 22 satellites at 53° inclination.
+### Lineage
 
-📘 **Why ~53° inclination rather than polar orbits.** A satellite at 53° inclination spends a lot of time near latitudes ±53° (at the "turning points" of its track), where most people live. Polar orbits cover the poles but spend much of their time over sparsely populated latitudes and bunch up near the poles. So most capacity goes on inclined shells, with separate polar shells added for high latitudes.
+For every version we store:
+- a snapshot of the training data (a reference to an immutable dataset);
+- the commit of the training code and the configuration;
+- the compiler version and quantization parameters for each variant;
+- the reports of all checks;
+- who approved the release and when.
 
-### How many satellites a subscriber sees
+🗣️ "This is needed for three things: to **reproduce** the model during an investigation, to **understand** what changed between versions when behaviour got worse, and to **answer the regulator** about what data trained the model that was driving the car at the moment of an incident."
 
-At a minimum elevation angle of 25° (below that, trees, buildings and the long path through the atmosphere get in the way), one satellite's footprint is ≈ 2.8M km², ~0.54% of the Earth. With 6,000 satellites, on average ~30 are visible above any point, more at mid-latitudes.
+### Immutability and deterministic builds
 
-> [!IMPORTANT]
-> Senior+ signal: capacity is determined not by the number of visible satellites but by **spectrum reuse**. Only a limited number of beams on the same frequencies can be pointed at one cell before they interfere. So in New York capacity is bound by spectrum and geometry, while over the ocean most satellites sit idle.
+- A version in the registry is **never overwritten**: a fix is a new version.
+- The build is deterministic: identical inputs → identical hash. Otherwise "we rebuilt the same thing" may produce different behaviour.
+- The compiler is a versioned dependency too. A compiler update = a new build of all variants and full validation.
+
+> [!WARNING]
+> A classic mistake is updating the compiler or the quantization library "without changing the model". The model's behaviour changes while the version in the registry stays the same. Any change to the build chain means a new variant with a new hash and new checks.
+
+### The model set as a whole
+
+The car runs not one model but a set: perception, prediction, planning, driver monitoring. They are linked by data formats.
+
+| Approach | Pros | Cons |
+|:---------|:-----|:-----|
+| Each model separately | Faster releases | Combinatorial explosion of combinations, unexpected interactions |
+| The whole set as one package | What gets validated is exactly what ships | Slower releases, a small fix drags everything along |
+| **Linked groups** (perception + prediction together, driver monitoring separately) | Balance | Needs clear boundaries and contracts |
+
+🗣️ "I would release **data-linked models as one package** and independent ones separately. The rule: if one model's output is another's input, their combination must be validated together."
 
 ---
 
-## 8. Deep Dive 2: Beam Scheduling and Satellite Handoff
+## 8. Deep Dive 2: Compatibility with Software, Sensors and Calibration
 
-> 🎤 "A satellite sets below the horizon in two minutes. How does the subscriber not notice the switch?"
+> 🎤 "Models are updated more often than firmware. How do you avoid breaking the car?"
 
-### Cells
+### Contracts
 
-The Earth is divided into **hexagonal cells** (tens of km across), as in [geospatial indexes](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes). A cell is the unit of scheduling: it has demand (subscribers, their plans and current traffic) and, in every epoch, a set of visible satellites.
-
-### A global scheduler working in epochs
-
-Every 15 s (an epoch) the scheduler solves the assignment problem for a **future** epoch:
+The model talks to the outside world through three contracts:
 
 ```
-For epoch [t, t+15 s):
-  for each cell: which satellites are above 25° (from ephemerides)
-  for each satellite: how many beams and frequencies are free, what capacity
-  constraints:
-    - beams on the same frequency must not interfere with each other
-    - no transmitting towards the geostationary arc above the allowed power
-    - regulators: the country allows frequencies f1–f4, service is banned in zones X
-    - the satellite must have a path to a gateway (directly or over lasers)
-  goal: serve demand by priority, minimize handoffs, balance load
-→ a schedule for every satellite and every terminal
+Input:        frame format, resolution, rate, camera calibration (camera-calib v3)
+Environment:  the runtime API in firmware (runtime_api 5.x), available accelerator operations
+Output:       result format for the planner (perception-out v7)
 ```
 
-📘 **Why epochs rather than continuous solving.** The assignment problem is large: millions of terminals, thousands of satellites, tens of thousands of beams, interference constraints. Solving it continuously is impossible, but once every 15 s it is feasible if you split by region and recompute only the changes. The epoch also sets the rhythm: all participants (satellite, terminal, gateway) switch **synchronously at a known moment**.
-
-### How handoff works
+Each contract is versioned. The package manifest says which versions are required. **Before installing**, the car compares the manifest to its own state:
 
 ```mermaid
-sequenceDiagram
-    participant SCH as Scheduler
-    participant S1 as Satellite A
-    participant S2 as Satellite B
-    participant UT as Terminal
-    SCH->>S1: Epoch N+1 schedule: the terminal moves to B
-    SCH->>S2: Epoch N+1 schedule: accept the terminal
-    S1->>UT: At time T switch to B, beam 5, frequency f2
-    Note over UT: The antenna pre-points a second beam<br/>or re-steers in milliseconds
-    UT->>S2: At time T: synchronize
-    S2->>UT: Acknowledged, continuing
-    Note over S1,S2: Packets in flight via A<br/>are delivered, new ones go via B
+flowchart TD
+    P["Package arrived"] --> S{"Signature<br/>valid?"}
+    S -->|no| R1["Reject,<br/>report"]
+    S -->|yes| H{"Hardware and cameras<br/>match?"}
+    H -->|no| R2["Reject:<br/>wrong variant"]
+    H -->|yes| RT{"runtime_api,<br/>output_schema,<br/>calibration<br/>compatible?"}
+    RT -->|no| R3["Defer until<br/>firmware update"]
+    RT -->|yes| M{"Memory and storage<br/>available?"}
+    M -->|no| R4["Reject,<br/>report"]
+    M -->|yes| OK["Install into<br/>the candidate slot"]
 ```
 
-- The handoff is **planned in advance**, everyone knows the moment T — it is not an emergency reaction.
-- The terminal's phased array re-steers the beam electronically in milliseconds.
-- **Time synchronization** (via GNSS) is critical: everything happens in the same millisecond.
-- The interruption is tens of milliseconds or less. TCP connections do not break, because the IP address is anchored at the PoP (§10), not at the satellite.
+🗣️ "The server also picks the variant based on the car's known state, but **the car has the last word**: the cloud's data about the car can be stale, for example after a repair that replaced a camera."
 
-> [!WARNING]
-> A common interview mistake is designing handoff like a cellular network: the terminal measures signal, sees it getting weak and requests a handoff. Here that is unnecessary: the motion is known in advance, and reactive handoff only adds delay and loss. Measurements are for the **unexpected**: an obstruction (a tree, a building), a satellite failure, interference.
+### Evolving the output format
 
-### Obstructions
+When a new model needs a new output (say, we added a "scooter" class), we use the same technique as for DB schemas — [expand and contract](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#11-deep-dive-5-database-schema-migrations):
 
-A terminal has "blind" directions (a tree, a house). The terminal builds an **obstruction map** of the sky and reports it. The scheduler does not assign satellites that will be behind an obstruction during that epoch. If an unexpected obstruction does block a satellite, the terminal switches to the backup assignment from the schedule.
-
----
-
-## 9. Deep Dive 3: Routing over Laser Links
-
-> 🎤 "A subscriber is on a ship in the middle of the Atlantic. How does their traffic reach the internet?"
-
-### Two modes
-
-| Mode | How | When |
-|:-----|:----|:-----|
-| **Bent pipe** | Terminal → satellite → gateway, the satellite only relays | A gateway is visible to the same satellite |
-| **Over laser links** | Terminal → satellite → lasers through several satellites → the satellite above a gateway → gateway | Oceans, polar regions, no gateway nearby, or for low latency over long distances |
-
-### A graph that changes over time
-
-Each satellite has ~4 laser links:
-- **2 within its plane** (forward and back) — neighbours are always the same distance away, so the links are nearly permanent;
-- **2 to adjacent planes** — distance and angles change; near the poles and at the "seam" (where planes travel towards each other) these links break and re-form.
-
-📘 **Why this is not ordinary routing with a protocol like OSPF.** Routing protocols react to changes: a link disappears → messages → recomputation → convergence within seconds. Here links change **constantly and on a schedule**, and reactive convergence would mean continuous packet loss. But the future topology is known. So the graph is computed as a **sequence of snapshots**: for each time interval we know which links will exist, and routes are precomputed for each snapshot.
-
-### Computing routes
-
-```
-On the ground, for each snapshot [t, t+Δ):
-  graph: satellites + laser links (delay = distance / c) + links to gateways
-  edge weight: delay + load penalty + link-instability penalty
-  for each satellite and each PoP: shortest path + backup paths with no shared edges
-  → forwarding tables with an effective time
-
-Uploaded to satellites in advance (minutes ahead), with a version and an expiry
-At time t all satellites switch to the new table synchronously
-```
-
-Implementation options:
-- **forwarding tables on every satellite** (like IP routing);
-- **source routing**: the satellite that received a packet from a terminal puts the list of intermediate satellites in the header (like segment routing) — intermediate satellites need no full tables.
-
-### Failures
-
-- **A link or satellite failure the ground does not know about yet:** the neighbouring satellite sees the link drop and **immediately** switches to a precomputed backup path (like MPLS fast reroute). The ground learns from telemetry and recomputes the next snapshots.
-- **A congested link:** weights account for forecast load, and a satellite can split traffic across paths.
+1. Firmware learns to understand `perception-out v8` (with the new field) and still understands `v7`.
+2. The firmware is rolled out to the whole fleet.
+3. Models with `v8` output are rolled out only to cars with the new firmware.
+4. When old firmware is almost gone, support for `v7` can be removed.
 
 > [!IMPORTANT]
-> Senior+ signal: splitting into **planned** routing (centralized, from ephemerides, with lead time) and **local reaction** (instant, without the ground, via prepared backup paths). Central computation gives optimality; local reaction gives resilience to failures without waiting for contact with the centre.
+> Senior+ signal: model and firmware are updated **independently**, but compatibility between them is an explicit matrix in the registry, checked both on the server and on the device. The consumer first learns to read a new field, then the producer starts writing it — just as in schema migrations.
 
-### Latency as a product
+### Calibration and car-to-car variation
 
-Over long distances lasers in vacuum are faster than fibre: light in vacuum is ~50% faster than in glass, and cables do not run in straight lines. London–New York: ~24 ms versus ~35 ms one way. That is interesting, for example, to financial firms — so routing can offer a **"minimum latency" traffic class** that takes a laser path even when a gateway is nearby.
+Every car has its own camera calibration (position, angles, lens distortion). The model can:
+- receive calibrated frames (preprocessing does the rectification) — the model is independent of calibration, but preprocessing costs time;
+- receive calibration as an input — the model is trained on a variety of calibrations.
 
----
+Either way, a new model is validated on the **distribution of calibrations across the real fleet**, not on a few test cars. Cars with unusual calibration (after repairs, with deviations) are a separate slice in the gates.
 
-## 10. Deep Dive 4: The Ground Segment, Gateways and a Stable IP
+### Compatibility matrix
 
-> 🎤 "The subscriber is served by different satellites and gateways. Why doesn't their IP change?"
+| | runtime 5.1 | runtime 5.2 | runtime 6.0 |
+|:-|:-----------:|:-----------:|:-----------:|
+| perception-v41 (out v7) | ✅ | ✅ | ✅ |
+| perception-v42 (out v7) | ❌ needs an operation from 5.2 | ✅ | ✅ |
+| perception-v43 (out v8) | ❌ | ❌ | ✅ |
 
-### Gateways and PoPs
-
-| Component | What it does |
-|:----------|:-------------|
-| **Gateway** | Antennas that track satellites and exchange traffic with them. Many of them, spread across territory |
-| **PoP** (point of presence) | A data centre with internet egress: routers, NAT, peering, CDN caches. Fewer, in large cities |
-
-Gateways are connected to PoPs by a terrestrial backbone. A subscriber's traffic may arrive via different satellites and different gateways, but it **exits to the internet through one PoP** that the subscriber is bound to.
-
-### The IP anchor
-
-📘 **Why the IP is anchored at the PoP.** If the address were assigned by a satellite or gateway, it would change on every handoff, and all TCP connections would break every few minutes. So the address (or the public address behind CGNAT) belongs to the **PoP**: the internet sees the subscriber there, and the path from the PoP to the terminal through gateways and satellites is the network's internal business, like a tunnel. This is similar to the anchor in mobile networks (the PGW/UPF in a cellular core).
-
-Choosing the PoP: the one closest to the subscriber (low latency to the country's internet resources), taking into account regulatory requirements (a country's users' traffic exits within that country).
-
-### Weather
-
-High frequencies (Ku, Ka) are strongly attenuated by rain. A downpour over a gateway can cut link capacity several-fold.
-
-- **Diverse gateways:** each area has several gateways tens of km apart — a downpour rarely covers all of them at once.
-- **Adaptive modulation:** when the signal weakens, the link moves to a more robust but slower scheme.
-- **Weather in the scheduler:** weather forecasts and link-quality measurements influence gateway choice in upcoming epochs.
-- **Routing around via lasers:** traffic goes to a satellite above an unaffected gateway.
-
-> [!TIP]
-> A good analogy is [global load balancing](../../4g-networking-reliability/02-global-load-balancing/README.md#11-deep-dive-5-routing-by-latency-and-capacity): gateways are like regions, chosen by latency and capacity, and under degradation traffic spills over to neighbours with headroom.
+🗣️ "The rollout service sees this matrix and the fleet's distribution across firmware versions. If 30% of cars are still on 5.1, `v42` simply does not target them — they stay on `v41` until they update their firmware."
 
 ---
 
-## 11. Deep Dive 5: Capacity, Demand and Subscriber Admission
+## 9. Deep Dive 3: Validation Before the Fleet
 
-> 🎤 "Everyone in a suburb wants to sign up. Why not sell to all of them?"
+> 🎤 "The model is trained. What happens before it reaches even a single car?"
 
-🗣️ "Because a cell's capacity is bounded by spectrum and geometry. Admit twice as many subscribers into a cell and everyone's speed halves at peak hour. Unlike a terrestrial network, you cannot quickly 'dig more' — new satellites and spectrum arrive over years."
+Cheap and fast stages come first:
 
-### A cell capacity model
+| Stage | What it checks | Gate |
+|:------|:---------------|:-----|
+| **Evaluation on datasets** | Accuracy on general data and on **hard-case sets** (night, rain, pedestrians by the road, rare objects) | No worse than the previous model on any critical set |
+| **Variant evaluation** | The same for **each** quantized compiled variant | Quantization loss within tolerance |
+| **Replaying recorded drives** | Running on recordings of real segments, comparing outputs with the old model and with labels | Disagreements triaged, no regressions |
+| **Closed-loop simulation** | The model drives a virtual car through scenarios: decisions affect what happens next | Safety scenarios pass |
+| **HIL** (hardware in the loop) | Running on a real board with a real data stream | Latency p99, memory, energy, temperature within budget |
+| **Test fleet** | Employees' and testers' cars | No issues reported |
 
-```
-Cell capacity (example) = number of beams that can point at the cell at once × beam capacity
-  bounded by: frequency reuse, interference with neighbouring cells,
-  visible satellites, their load from neighbouring cells
+📘 **Why replaying recordings is not enough and closed-loop simulation is needed.** During a replay the model "watches" the recording, but its decisions do not change what happens next: the car in the recording drives the way it drove. If the new model would have braked earlier, we do not learn what would have happened afterwards. Closed-loop simulation answers "what happens if the model is driving", but its realism is limited. So both are needed.
 
-Cell demand at peak = Σ subscribers × average peak traffic × activity factor
+### Regression sets grow on their own
 
-Admission: accept new subscribers while forecast peak demand < capacity × (1 − headroom)
-```
-
-### How to manage it
-
-| Mechanism | What it does |
-|:----------|:-------------|
-| **Per-cell admission** | New connections only when there is headroom. Otherwise a waitlist (publicly visible: some areas are "sold out") |
-| **Binding to an address** | A home terminal is served in "its" cell. Otherwise everyone moves into free cells and breaks the plan |
-| **Plan priorities** | Under congestion, priority plans (business, "priority data") get their share first, the rest get what remains |
-| **Fair sharing** | Within a class, a fair share between subscribers ([fair queueing](../../4g-networking-reliability/08-multi-tenant-saas/README.md)) |
-| **Mobile subscribers** | Ships and aircraft — separate plans, scheduling along routes |
-| **Dynamics** | Capacity grows with each launch — scheduler and admission are recomputed, the waitlist is released |
-
-📘 **Why capacity over the ocean is nearly free.** A satellite circles the Earth and is idle over the ocean. So selling capacity to ships and aircraft uses a resource that would otherwise go unused, while over cities every subscriber competes with neighbours.
+Every incident, driver intervention or flagged disagreement from shadow mode becomes an example in a **hard-case set**. The rule: **a model that fails a case found once does not ship**. That way bugs do not come back.
 
 > [!WARNING]
-> The trap is to count capacity "across the network" (120 Tbit/s for 5M subscribers = 24 Mbit/s each). Most of that capacity is over the ocean. The constraint is in **a specific busy cell at peak hour**.
+> The overall metric can go up while a rare class goes down. A model that is 1% more accurate on average but worse on children at the roadside is unacceptable. Gates are set **per slice**, not on the average.
+
+### Validation on hardware
+
+The manifest budgets (`latency_p99 ≤ 18 ms`) are measured on real boards of each generation, including:
+- at high temperature (throttling);
+- together with the other models (memory contention, [4J · 06](../06-edge-ai-inference/README.md#9-deep-dive-3-scheduling-models-on-the-accelerator));
+- over a long run (memory leaks, latency creep).
+
+**Determinism:** the same inputs on the same board must produce the same outputs. Otherwise an incident cannot be reproduced.
 
 ---
 
-## 12. Deep Dive 6: Collisions and Orbit Management
+## 10. Deep Dive 4: Shadow Mode Across the Fleet
 
-> 🎤 "Thousands of satellites and tens of thousands of pieces of debris. How do you avoid collisions?"
+> 🎤 "Validation passed. Do we put it on cars?"
 
-### Conjunction forecasting
+🗣️ "We do, but first **without control**. Shadow mode ([4J · 06](../06-edge-ai-inference/README.md#12-deep-dive-6-on-device-monitoring-and-shadow-mode)): the new model receives the same inputs and computes, but its output does not go to planning."
 
-1. Own ephemerides are precise (on-board GNSS), including **planned manoeuvres**.
-2. The catalogue of other objects comes from space surveillance services (in the US, the 18th/19th Space Defense Squadron) and commercial providers, with worse accuracy.
-3. Several days ahead, all close approaches below a threshold are computed: **time, minimum distance, collision probability** (accounting for the uncertainty of both orbits).
-4. If the probability is above the threshold, a manoeuvre is needed. SpaceX has publicly stated a threshold of 1 in 100,000, stricter than the common 1 in 10,000.
+### What we compare
 
-### The manoeuvre
+| Comparison | Example | What it means |
+|:-----------|:--------|:--------------|
+| New vs active | The new one sees a pedestrian, the old one does not | An improvement or a false positive |
+| New vs driver | The new one would have braked, the driver kept going | Possible false braking |
+| New vs consequences | The new one missed an object, 2 s later the driver braked hard | Possible miss |
+| Resources | Latency, memory, temperature across the real fleet | Budgets in real conditions |
 
-- The satellites have low-thrust ion engines: a manoeuvre changes the orbit over hours, not instantly, so the decision must be made early.
-- Options: the centre chooses the manoeuvre (optimizing across all conjunctions and the constellation at once), or **the satellite itself** does so from conjunction data (autonomously, if there is no time to wait for a contact window).
-- After a manoeuvre the ephemerides are **published immediately**: other operators need to know the new orbit, or their forecasts will be wrong.
+Disagreements are **triggers** for selective upload of segments ([4J · 01](../01-telemetry-pipeline/README.md#9-deep-dive-3-selective-upload-and-fleet-campaigns)): the ring buffer keeps a few seconds before and after, and the segment goes to the cloud for triage and into the hard-case sets.
 
-### The link to the rest of the system
+### Limits of shadow mode
+
+- **Cost:** the second model occupies the accelerator. It runs **on leftover capacity**: on a fraction of frame steps, only when there is headroom, or on a share of the fleet. The shadow model **never** preempts the active one.
+- **Counterfactuals:** we see what the new model "would have wanted" to do, but not the consequences of its actions. Especially for planning: the new trajectory could have led into a situation that never happened in the recording.
+- **Volume:** on 1M cars there will be a huge number of disagreements. Automatic classification and prioritization (by severity, by novelty) are needed.
+
+> [!TIP]
+> Shadow mode is especially useful for **perception**: its output can be compared with the future (an object that "appeared" a second later was actually there earlier) — nearly free labelling. For **planning** it is weaker, so simulation and the canary matter more there.
+
+---
+
+## 11. Deep Dive 5: Canary on a Share of the Fleet and Gates
+
+> 🎤 "Shadow mode looks clean. Do we switch it on for everyone?"
+
+🗣️ "No. We switch on **active mode on 1%**, watch, then 10%, then everyone. This is a [canary](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#9-deep-dive-3-canaries-and-automated-analysis), but with two differences from servers: metrics are counted **per kilometre**, not per request, and the events are **rare**."
+
+### Stages
 
 ```mermaid
 flowchart LR
-    CON["Conjunction forecast<br/>above threshold"] --> MAN["Manoeuvre plan"]
-    MAN --> EPH["New ephemerides"]
-    EPH --> SCH["Beam scheduler:<br/>recompute future epochs"]
-    EPH --> RT["Routes:<br/>recompute snapshots"]
-    EPH --> SHARE["Publish to<br/>other operators"]
-    MAN --> CHK["Check: the manoeuvre does not<br/>create new conjunctions"]
+    SH["👥 Shadow<br/>100% of fleet"] --> C1["1% active<br/>~3–5 days"]
+    C1 -->|"gates<br/>passed"| C10["10%<br/>~3–5 days"]
+    C10 -->|"gates<br/>passed"| C50["50%"]
+    C50 --> ALL["100%"]
+    C1 -.->|"gate<br/>violated"| RB["⏪ Rollback<br/>and triage"]
+    C10 -.-> RB
+    C50 -.-> RB
 ```
 
-🗣️ "A manoeuvre is not just a ballistics problem. It changes when the satellite will be above which cells and which laser links will be possible. So ephemerides are **the single source of truth** from which both beam schedules and routes are recomputed."
+### Gate metrics
 
-### Lifecycle
+| Metric | Why | Gate type |
+|:-------|:----|:----------|
+| Critical driver interventions per 10k km | The driver corrected the system | Statistical, primary |
+| Hard braking per 10k km | False triggers or late reactions | Statistical |
+| Near misses (short time to collision) | A proxy for accidents | Statistical |
+| Deadline misses, errors, crashes | Technical health | Hard: nearly zero |
+| Automatic local rollbacks | Cars rejected the model themselves | Hard |
+| Accidents | The most important, but rare | Any case → manual review, pause |
+| Driver complaints and feedback | Comfort | Soft |
 
-| Stage | What happens |
-|:------|:-------------|
-| Launch | The rocket delivers a batch to a low orbit (~300 km or lower), satellites are checked out |
-| Orbit raising | Satellites climb to operational altitude over weeks, each into its own plane |
-| Operations | Station-keeping (compensating for atmospheric drag), avoidance manoeuvres |
-| End of life | Active deorbit: lowering until reentry and burn-up |
-| Failure | At 550 km a dead satellite decays on its own within a few years thanks to atmospheric drag |
+📘 **Why proxy metrics are needed.** From the estimates: noticing a 2x increase in accidents on 1% of the fleet takes ~16 days, a 20% increase takes months. Waiting that long is not an option, and releasing blind is dangerous. So we look at **frequent events correlated with dangerous ones**: interventions, hard braking, near misses. They happen tens to hundreds of times more often, and degradation shows in days. Accidents are not a speed gate but a reason to **stop immediately** on any single case and investigate it.
+
+### Comparing fairly
+
+Canary cars must be **similar** to the rest of the fleet, otherwise the comparison is false:
+- **Random selection** of cars by a hash of the ID with a per-release salt ([4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md)), not "the most active ones first".
+- **A control group** — cars chosen the same way but left on the old model. We compare at the same time, in the same conditions: weather and season matter more than the model.
+- **Stratification:** regions, weather, night/day, hardware generation, road type. The model can be better on average but worse at night on gen2 — we look per slice.
+- **Normalizing by mileage:** per kilometre and per hour of system engagement, not per car.
+
+```
+Example gate at the 1% stage:
+  control:  1.00 interventions per 10k km (precise, from a large volume)
+  canary:   after 1.65M km we expect ~165 events
+  if we observe ≥ ~190 (≈ +2σ) — degradation confirmed, roll back
+  if ≤ ~165 — move to 10%
+  in between — keep accumulating kilometres
+```
+
+📘 **Sequential testing.** Metrics are checked every day, not once at the end. If you apply the usual 95% threshold every time, the probability of a false alarm grows (the peeking trap, see [4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md)). We use sequential tests with precomputed boundaries: clear degradation stops the rollout early, clear improvement allows moving on, and ambiguity means accumulating more data.
 
 > [!IMPORTANT]
-> Choosing a low altitude is also a safety decision: if a satellite fails, it does not remain debris for centuries. A failed satellite above 1,000 km could stay up for hundreds of years.
+> Senior+ signal: asymmetric thresholds. To **stop**, weak signs of degradation are enough (a false stop costs a few days); to **expand**, you need confidence that it is not worse (a false expansion costs accidents). On top of that, any single serious event means a pause and manual review, regardless of the statistics.
+
+### Who presses the button
+
+- Stopping is **automatic** on gates.
+- Expanding is automatic at early stages, with **human approval** at large ones (50%, 100%).
+- There is a **"big red button"** for remote rollback of the whole fleet — with an audit trail.
 
 ---
 
-## 13. Deep Dive 7: Operating and Updating Thousands of Satellites
+## 12. Deep Dive 6: Delivery and Activation
 
-> 🎤 "6,000 satellites. How do you operate them and update their software?"
+> 🎤 "How does the model physically get into the car and get switched on?"
 
-### Telemetry and state
+### Delivery
 
-- Every satellite sends telemetry: power, temperatures, attitude, propulsion, the state of lasers and radio chains, software errors (~10 KB/s, ~5 TB per day for the constellation).
-- Telemetry flows over the same network (lasers + gateways), so it is nearly continuous, not only during passes over a station.
-- Processing works like the [telemetry pipeline](../01-telemetry-pipeline/README.md): priorities, fleet-wide anomaly detection ("laser temperature is rising on satellites from batch 47").
+The model is one of the [OTA](../02-ota-updates/README.md) components: signed through the release chain ([TUF/Uptane](../02-ota-updates/README.md#7-deep-dive-1-supply-chain-security)), distributed via CDN, downloaded in the background. Model specifics:
 
-### Automation instead of operators
+| Specific | Solution |
+|:---------|:---------|
+| 400 MB per model, deltas are ineffective | Wi-Fi by default, cellular for urgent or small updates |
+| We want frequent updates | Download ahead of time, during the shadow stage — so the file is already in the car at activation |
+| Partial retraining (new "heads" on the same backbone) | A package with only the changed parts — the delta really is small |
+| CDN load | Spread-out distribution, priority for canary cars |
 
-With thousands of satellites, operators cannot fly each one. The principle is **management by exception**:
-- routine (station-keeping, manoeuvres, scheduling) is automatic;
-- operators see the constellation as a fleet: aggregated states, anomalies, trends;
-- a human steps in for non-standard failures and high-stakes decisions.
+### Model slots
 
-### On-board autonomy
+```
+/models/perception/
+    active     → v41   (in use)
+    previous   → v40   (ready for rollback)
+    candidate  → v42   (downloaded, verified, in shadow mode or awaiting activation)
+```
 
-| What the satellite decides itself | Why |
-|:----------------------------------|:----|
-| Safe mode on a serious error (pointing at the Sun, minimum loads) | Cannot wait for contact |
-| Switching to a backup path when a link fails | Milliseconds |
-| Rejecting a command with a bad signature or past its expiry | Security |
-| Executing schedules by on-board time | Synchrony |
-| An urgent manoeuvre from conjunction data | If the centre cannot act in time |
+This is like [A/B partitions](../02-ota-updates/README.md#9-deep-dive-3-ab-partitions-and-atomic-installation), but lighter: models are data, not a boot image, so switching is changing a pointer.
 
-### Software updates
+### When to switch
 
-The same approach as for [models on cars](../07-edge-model-updates/README.md#11-deep-dive-5-canary-on-a-share-of-the-fleet-and-gates) and [OTA](../02-ota-updates/README.md#11-deep-dive-5-a-staged-rollout-and-gates), but with the particulars of space:
+🗣️ "Never while driving. Swapping a model mid-drive is replacing the 'eyes' at 100 km/h: warm-up, different thresholds, a possible jump in object estimates."
 
-1. **A digital twin and ground test benches:** software is validated on copies of the on-board computer.
-2. **Two image copies** on board: the bootloader falls back to the old one if the new one fails to boot or is not confirmed.
-3. **Rollout stages:** one satellite → several in different planes → one plane → a shell → the whole constellation.
-4. **Gates:** reboots, errors, quality of service for subscribers on those satellites, power consumption.
-5. **Not all at once:** if the satellites serving one cell update simultaneously and reboot together, the cell loses service. The scheduler accounts for maintenance windows.
+The activation rule:
+1. The candidate is downloaded, signature and hash verified, compatibility confirmed.
+2. The model is **warmed up**: loaded into accelerator memory, a check run on reference inputs with output verification (protection against a corrupted file or an incompatible accelerator).
+3. The pointer is switched **when parked or at ignition**, before driving starts.
+4. The first drive is under heightened monitoring (see local rollback).
 
 > [!WARNING]
-> A software bug replicated across 6,000 satellites is a **common-mode failure** ([like Ariane 5](../05-safety-critical-control/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults)). The defence is staging, automatic on-board rollback and a simple bootloader that is not updated together with the main software.
+> A check run on reference inputs is a cheap and important test. It catches "the model loaded but outputs garbage": a corrupted file, the wrong hardware variant, a compiler bug.
+
+### A mode, not just a version
+
+The rollout service assigns the car a pair **(version, mode)**: `v42/shadow`, `v42/active`. This lets us:
+- download and verify the model long before switching it on;
+- move a car from shadow to active without a new download;
+- roll back the mode (active → shadow) instantly, without deleting the file.
 
 ---
 
-## 14. Deep Dive 8: Failures, Space Weather and Security
+## 13. Deep Dive 7: Rollback
 
-### Failures
+> 🎤 "The model is on 10% of the fleet and a gate is violated. What next? And what if a car is offline?"
 
-| Failure | What happens | Reaction |
-|:--------|:-------------|:---------|
-| Satellite | Cells lose one of their visible satellites | Backup assignment within the epoch, the scheduler excludes the satellite |
-| Laser link | A graph edge disappears | Local backup path, snapshots recomputed |
-| Gateway (failure or rain) | Satellites lose their downlink | Neighbouring gateways, routing around via lasers |
-| PoP | Subscribers lose internet egress | The IP anchor moves to a neighbouring PoP (connections are re-established) |
-| Scheduling centre | No new schedules | Satellites and terminals run on schedules uploaded N minutes ahead, then a simplified local mode |
-| Bad schedule (bug) | Mass loss of connectivity | Schedules validated before sending, scheduler changes rolled out in stages |
+### Two levels of rollback
 
-🗣️ "The key resilience technique is **schedule headroom**: if the centre goes silent, the network keeps working 'from memory' for a while. That buys time to fail over to the backup control centre."
+| Level | Who decides | When | Speed |
+|:------|:------------|:-----|:------|
+| **Local** | The car itself | Clear technical signs of trouble | Seconds, without connectivity |
+| **Remote** | The rollout service (automatically or an operator) | Statistical gates, incidents | Minutes for online cars, days for the long tail |
 
-### Space weather
+### Local rollback
 
-A geomagnetic storm heats the upper atmosphere, it "swells", and drag at low altitudes rises sharply. A public example: in February 2022 a storm caused the loss of up to 40 of 49 freshly launched Starlink satellites — they were in a very low post-launch orbit and could not climb out.
+The car watches the new model using simple, reliable signals:
 
-| Measure | Why |
-|:--------|:----|
-| Taking space weather forecasts into account for launches | Do not deploy a batch right before a storm |
-| Minimum-drag mode (edge-on attitude) | Less drag |
-| Higher orbit uncertainty during a storm | More cautious conjunction forecasts |
-| Protecting electronics from particles | Memory upsets — ECC, checks, restarts |
+| Signal | Example threshold |
+|:-------|:------------------|
+| Deadline misses | > N per minute |
+| Crashes or runtime errors | Any repeating one |
+| Outputs outside sane bounds | NaN, impossible coordinates, objects "jumping" |
+| Disagreement with independent sensors | Radar confidently sees an object, the model does not, systematically |
+| Overheating or energy over budget | Sustained |
 
-### Security
+```mermaid
+stateDiagram-v2
+    [*] --> Candidate
+    Candidate --> Active: activation when parked
+    Active --> Suspect: signs of trouble
+    Suspect --> Active: signs cleared
+    Suspect --> SafeDegraded: driving, must react now
+    Suspect --> RolledBack: when stopped
+    SafeDegraded --> RolledBack: when stopped
+    RolledBack --> [*]: report to the cloud
+```
 
-| Threat | Defence |
-|:-------|:--------|
-| Spoofed command to a satellite | Signature, command number and expiry ([like vehicle commands](../03-fleet-management/README.md)), encrypted control channel |
-| Tampered software | Signed images, verification in the bootloader |
-| Interception of subscriber traffic | Encryption between the terminal and the network |
-| A rogue or stolen terminal | Terminal authentication by a key in a secure element, binding to an account |
-| Jamming | Narrow steerable beams, frequency agility, software updates that improve resilience |
-| Serving where there is no licence | Geofences in the scheduler: no beams are pointed into cells without permission |
-| Compromise of the control centre | Separation of roles, two-person approval for dangerous commands, audit |
+🗣️ "An important subtlety: **if trouble happens while driving**, the car does not swap the model on the move. It enters an [explicit degraded mode](../06-edge-ai-inference/README.md#10-deep-dive-4-reliability-and-degradation): a warning to the driver, restricted functions, handing over control. The rollback to the previous version happens when stopped. After a rollback the car **does not go back** to the bad version on its own until the cloud assigns it something new."
+
+### Remote rollback
+
+1. A gate is violated → the rollout service **pauses the rollout**: new cars stop receiving the version.
+2. Online cars are assigned `(v41, active)` — they have `v41` in the `previous` slot, and switch at the next parking.
+3. Offline cars get the assignment at their next connection. Until then they are on `v42` — which is why **local** rollback matters so much as a safety net.
+4. If the problem is urgent, the mode can be downgraded right away (`v42/active` → restricted functions) before the model is replaced.
+
+> [!IMPORTANT]
+> Rollback is not always "back to the previous version". If `v42` fixed a dangerous bug in `v41`, rolling back to `v41` brings the old danger back. Then the right answer is **roll forward**: a quick fix `v43` or restricting the feature. A human makes this decision; the service only proposes options. This is similar to protection against rollback to vulnerable versions in [OTA](../02-ota-updates/README.md#12-deep-dive-6-failures-and-rollback).
+
+### Rollback compatibility
+
+Rollback must always be possible, so:
+- the previous version stays on the device until the new one is confirmed;
+- new firmware does not remove support for a format the previous model needs (expand and contract from §8);
+- state the model accumulates (for example, adapted calibration) is versioned separately and compatible in both directions — or reset on rollback.
+
+---
+
+## 14. Deep Dive 8: The Long Tail of Versions, Auditing and Satellites
+
+### The long tail
+
+A month after a release, the fleet looks like this:
+
+| Version | Share | Why |
+|:--------|:------|:----|
+| v42 | 92% | Mainline |
+| v41 | 5% | Rarely on Wi-Fi, postponed |
+| v40 and older | 2% | Long offline, old firmware |
+| Stuck on v41 due to incompatibility | 1% | Need newer firmware |
+
+🗣️ "That is normal, but with rules:
+- there is a **support window**: the last N versions get safety fixes;
+- cars older than the window get a **mandatory** update when they connect, and if the safety issue is critical, the feature is disabled until updated;
+- the version distribution is visible on a dashboard and taken into account in investigations."
+
+### Auditing
+
+For any drive we must know **which version of which model was in control**:
+- the activation and rollback log on the device;
+- the model version in the [event data recorder](../05-safety-critical-control/README.md) — in an incident we can see what was running;
+- the chain: variant version → trained model → data and code → validation reports → who approved.
+
+This is a regulatory requirement (UNECE R156 — software update management systems) and the basis for investigations.
+
+### Personalization and on-device learning
+
+Sometimes the model adapts to the car: calibration, driver habits. The rules:
+- the adaptable parts are **small and bounded** (for example, only calibration corrections, not perception weights);
+- adaptation has **limits** and sanity checks;
+- when a new model version ships, adaptation is recomputed or reset — not carried over blindly.
+
+### Satellites
+
+| Difference | Solution |
+|:-----------|:---------|
+| Uplink ~1 Mbit/s, windows of minutes: 400 MB ≈ 53 min of transmission | Small models, updating only heads, chunked transfer across several windows with resume |
+| You cannot "drive over and fix it" | Two copies (active and previous) are mandatory, the bootloader picks a working one |
+| Radiation corrupts memory | Hash check before every run, periodic memory scrubbing, storage in error-correcting memory |
+| No driver for interventions | The gate is comparison with ground processing: some "discarded" images are downlinked anyway for control |
+| A constellation of hundreds of satellites | The same staged rollout: one satellite → several → an orbital plane → all |
+| Digital twin | A ground copy of the on-board computer where the model is validated before upload |
+
+🗣️ "For a satellite I would do this: the new image-selection model is uploaded over several windows, verified by hash, and runs in **shadow mode** — it labels images, but the old one makes the decision. Control samples are downlinked, the ground compares them with ground labels and commands the model into active mode. If something goes wrong, on-board logic reverts to the old version on its own."
 
 ---
 
@@ -613,34 +660,36 @@ A geomagnetic storm heats the upper atmosphere, it "swells", and drag at low alt
 
 | Scenario | What happens | How we defend |
 |:---------|:-------------|:--------------|
-| Reactive handoff on signal strength | Delay and loss on every switch | Planned handoff from ephemerides |
-| Clock drift | Terminal and satellite switch at different moments | GNSS synchronization, tolerances |
-| Reactive routing (OSPF-like) | Constant non-convergence | Graph snapshots, tables uploaded ahead of time |
-| Link failure before recomputation | Packet loss | Local backup paths |
-| IP on the satellite or gateway | TCP breaks every few minutes | IP anchor at the PoP |
-| Downpour over a gateway | Loss of capacity | Diverse gateways, adaptive modulation, routing around via lasers |
-| Selling beyond cell capacity | Everyone's speed drops | Per-cell admission, waitlist |
-| Terminals moving into free cells | The capacity plan breaks | Binding to an address |
-| A manoeuvre without replanning | The satellite is not where expected | Ephemerides as the single source of truth |
-| Scheduling centre unavailable | No schedules | Schedule headroom, backup centre |
-| A software bug on every satellite | Common-mode failure | Staged rollout, two image copies |
-| Geomagnetic storm | Loss of satellites in low orbits | Forecasts, minimum-drag mode |
-| Spoofed command | Loss of a satellite | Signatures, expiries, audit |
+| Validated one model, shipped another variant | Behaviour on the car is unvalidated | Checks tied to the variant hash |
+| Updated the compiler without a new version | Silent behaviour change | The build chain is versioned |
+| Model incompatible with firmware | Perception failure | Manifest, matrix, on-device check |
+| New output field before firmware supports it | The planner does not understand the output | Expand and contract |
+| Corrupted model file | Garbage outputs | Hash, check run on reference inputs |
+| Swapping the model while driving | A jump in perception | Activation only when stopped |
+| Regression on a rare slice | Hidden by the average metric | Per-slice gates |
+| Accidents as a gate | We notice too late | Proxy metrics, pause on any case |
+| Canary on atypical cars | False conclusion | Random selection, control group, stratification |
+| Peeking at metrics | Wrong decisions | Sequential tests |
+| Offline car with a bad model | Remote rollback does not reach it | Local rollback |
+| Rollback brings back an old danger | New risk | Roll forward, human decision |
+| Shadow model slows the active one | Deadline misses | Leftover capacity, preemption |
+| Long tail of old versions | Unfixed bugs | Support window, mandatory update |
+| Tampered model | Dangerous behaviour | Signatures, OTA chain of trust |
 
 ---
 
 ## 16. What Changes at 10x Scale
 
-> 🎤 "60k satellites and 50M terminals, including direct-to-cell connectivity with ordinary phones?"
+> 🎤 "10M cars and a new model every week?"
 
 | Change | Why |
 |:-------|:----|
-| A hierarchical scheduler: a global skeleton + regional solvers | The assignment problem is 10× larger |
-| More decisions on board (local beam scheduling within allocated quotas) | Less dependence on the ground |
-| More traffic over lasers, fewer gateways per unit of capacity | Gateways are the bottleneck on land |
-| Phone connectivity: large antennas on satellites, integration with mobile operators | A different kind of terminal |
-| Coordination with other constellations | Conjunctions and interference between operators |
-| Even stricter collision automation | The number of conjunctions grows quadratically with density |
+| A 0.1% canary gives as many kilometres as 1% does today | Faster and safer stages |
+| Several releases at once in different groups | Isolation is needed, like experiment layers |
+| Automatic approval of early stages | Humans cannot keep up |
+| Peer-to-peer or local caches for distribution | 4 PB per model |
+| More hardware generations → more variants | Automation of builds and HIL farms |
+| Releasing individual heads instead of the whole model | Less volume and risk |
 
 ---
 
@@ -650,66 +699,66 @@ A geomagnetic storm heats the upper atmosphere, it "swells", and drag at low alt
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Geo cells | [Tier 1 · 11 Uber](../../../tier-1/11-uber/README.md) | The unit of capacity planning |
-| Balancing by latency and capacity | [Tier 2 · 4G · 02](../../4g-networking-reliability/02-global-load-balancing/README.md) | Choosing gateway and PoP |
-| Fair sharing | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README.md) | Subscriber shares under congestion |
-| Fleet telemetry | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Satellite state |
-| Signed updates, A/B | [Tier 2 · 4J · 02](../02-ota-updates/README.md) | Satellite software |
-| Signed commands | [Tier 2 · 4J · 03](../03-fleet-management/README.md) | Commands to satellites |
-| Fault model, common-mode failure | [Tier 2 · 4J · 05](../05-safety-critical-control/README.md) | Autonomy, safe mode |
-| Staged rollout with gates | [Tier 2 · 4J · 07](../07-edge-model-updates/README.md) | Constellation updates |
+| Shadow mode, on-device monitoring | [Tier 2 · 4J · 06](../06-edge-ai-inference/README.md) | The stage before active mode |
+| OTA, signatures, A/B, gates | [Tier 2 · 4J · 02](../02-ota-updates/README.md) | Delivery and slots |
+| Canary, rollback, expand and contract | [Tier 2 · 4G · 06](../../4g-networking-reliability/06-zero-downtime-deployment/README.md) | Stages and compatibility |
+| Bucketing, statistics | [Tier 2 · 4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md) | Canary selection, gates |
+| Rolling out models in the cloud | [Tier 2 · 4E · 09](../../4e-ai-ml-infra/09-ml-inference-service/README.md) | Comparison with the cloud approach |
+| Selective upload | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Disagreements and hard cases |
+| Event data recorder, degradation | [Tier 2 · 4J · 05](../05-safety-critical-control/README.md) | Audit and behaviour under trouble |
 
 ### New terms in this problem
 
 | Term | In short |
 |:-----|:---------|
-| **Low Earth orbit (LEO)** | Hundreds of km up, low latency, a satellite is visible for minutes |
-| **Ephemerides** | A precise description of an orbit that allows predicting position |
-| **Shell, plane** | Groups of satellites with the same orbital parameters |
-| **Elevation angle** | How high a satellite is above the horizon for the subscriber |
-| **Phased array antenna** | Electronic beam steering with no mechanics |
-| **Scheduler epoch** | The interval for which assignments are computed in advance |
-| **Bent pipe** | The satellite only relays between terminal and gateway |
-| **Inter-satellite laser link (ISL)** | A link between satellites through vacuum |
-| **Time-varying graph** | A topology given as a sequence of snapshots |
-| **Gateway, PoP** | A ground antenna and an internet egress point |
-| **IP anchor** | The point where a subscriber's address is pinned through every handoff |
-| **Rain fade** | Rain attenuating high-frequency signals |
-| **Collision probability** | A risk estimate for a conjunction that accounts for orbit uncertainty |
-| **Safe mode** | A minimal satellite configuration after a serious error |
+| **Model registry** | Storage of immutable versions with lineage |
+| **Lineage** | The data, code and parameters a model was produced from |
+| **Compiled variant** | A model for specific hardware and sensors — a separate program |
+| **Package manifest** | Compatibility requirements, budgets, links to validation |
+| **Output contract** | A versioned format of the model's results |
+| **Compatibility matrix** | Which models work with which firmware |
+| **Closed-loop simulation** | The model drives, and its decisions affect what follows |
+| **HIL** | Validation on real hardware in the loop |
+| **Proxy metric** | A frequent event correlated with a rare dangerous one |
+| **Sequential test** | Regular checking with precomputed boundaries |
+| **Model slots** | Active, previous, candidate |
+| **Check run** | Verifying outputs on reference inputs before activation |
+| **Local rollback** | The car reverts to the previous version on its own |
+| **Roll forward** | A fix instead of returning to an old version |
+| **Support window** | How many versions receive fixes |
 
 ---
 
 ## 18. Variations and Follow-Up Questions
 
 <details>
-<summary><b>How do you provide direct satellite connectivity to ordinary phones?</b></summary>
+<summary><b>How is rolling out a model to a fleet different from rolling out a model in the cloud?</b></summary>
 
-A phone has no phased array and no powerful transmitter, so the satellite needs a very large antenna and a sensitive receiver. Spectrum comes from partner mobile operators, and to the phone the satellite looks like a base station. Capacity per cell is small, so you start with messaging, then voice and data. Handoff and anchoring go through the operator's core network.
+In the cloud: homogeneous hardware, instant rollback, metrics in minutes, a mistake costs money. On a fleet: heterogeneous hardware and sensors, offline devices, rollback is partly local, metrics are per kilometre and rare, a mistake costs safety. Hence more stages, a longer canary, checks tied to variants, and local rollback.
 </details>
 
 <details>
-<summary><b>How does the scheduler avoid interfering with geostationary satellites?</b></summary>
+<summary><b>Can you run A/B experiments with models on the fleet?</b></summary>
 
-Regulators limit the total power a low-orbit constellation may direct towards the geostationary arc. The scheduler does not assign beams pointing close to that arc (especially near the equator), picking other visible satellites instead. It is one of the constraints of the assignment problem.
+Yes, for comfort and quality (smoothness of braking, frequency of false warnings), with the same principles: random assignment, a control group, pre-registered metrics. But you must not experiment with safety: only versions that passed all checks and were found no worse on safety enter an experiment.
 </details>
 
 <details>
-<summary><b>How is operating a constellation similar to operating a data centre?</b></summary>
+<summary><b>How do you tell that a model got worse because the world changed rather than the version?</b></summary>
 
-Thousands of identical nodes, failures are the norm, management by exception, staged updates, automatic recovery, fleet-wide observability. The differences: nodes move along known trajectories, they cannot be replaced by hand, and a mistake can create space debris.
+Data drift: new types of vehicles, new road markings, the season. A control group on the old model helps (if both got worse, it is the world), as does monitoring the distribution of inputs and model confidence. The answer is new data in training and in the hard-case sets.
 </details>
 
 <details>
-<summary><b>How do you handle subscribers on aircraft?</b></summary>
+<summary><b>How do you update models on devices with very weak connectivity (e.g. IoT sensors)?</b></summary>
 
-The terminal moves at up to ~900 km/h, which is small next to a satellite's speed. The scheduler accounts for the route and the terminal's position, transitions between cells and countries (licences), and altitude: an aircraft has fewer obstructions. The terminal serves hundreds of passengers — a separate priority and capacity.
+Small models, weight deltas, chunked transfer with resume, updating only the head. Strict on-device checks (hash, check run) and two copies. Staged rollout across device groups, gates on technical telemetry.
 </details>
 
 <details>
-<summary><b>What if two constellations from different companies approach each other?</b></summary>
+<summary><b>Does the driver need to consent to a new model?</b></summary>
 
-Operators exchange ephemerides and manoeuvre plans and agree on rules for who gives way. Without coordination both might manoeuvre "into" each other. So publishing ephemerides after manoeuvres and having channels between operators are part of the design.
+For features that change how the car behaves, the driver is notified about the new version and the changes. Safety updates may be mandatory. Regulators require documenting changes and their impact on approved functions.
 </details>
 
 ---
@@ -718,17 +767,19 @@ Operators exchange ephemerides and manoeuvre plans and agree on rules for who gi
 
 | ❌ Mistake | Why it is bad | ✅ How to do it right |
 |:----------|:--------------|:---------------------|
-| Handoff like a cellular network, by signal | Delay and loss | Planned, from ephemerides |
-| Routing with a reactive protocol | Constant non-convergence | Graph snapshots in advance |
-| Only central routing | A link failure waits for the ground | Local backup paths |
-| The satellite assigns the IP | Connections break | IP anchor at the PoP |
-| Capacity "on average across the network" | Congestion in cities | Per-cell capacity at peak |
-| Selling without admission | Everyone's speed drops | Waitlist, binding to an address |
-| One gateway per area | Rain knocks out the area | Diverse gateways |
-| Manoeuvres separate from the network | Schedules do not match reality | Shared ephemerides for all computations |
-| Updating every satellite at once | Common-mode failure | Stages, two copies, on-board rollback |
-| The ground decides everything | No reaction without contact | On-board autonomy |
-| A high orbit "just in case" | Dead satellites become permanent debris | Low orbit, active deorbit |
+| Version = model number | Hardware variants behave differently | Three levels: model, variant, package |
+| Validate FP32, ship INT8 | Unvalidated behaviour | Checks by variant hash |
+| Model and firmware without contracts | Incompatibility | Manifest, matrix, on-device check |
+| Only average metrics | Regressions on slices | Gates per slice and on hard cases |
+| Only replaying recordings | Consequences of decisions are invisible | Plus closed-loop simulation |
+| Straight to active mode | Risk | Shadow mode |
+| Accidents as a gate | Waiting months | Proxy metrics |
+| Canary on "convenient" cars | Biased comparison | Random selection, control |
+| Daily checks at a 95% threshold | False alarms and expansions | Sequential tests |
+| Swapping the model while driving | A jump in perception | Activation when stopped |
+| Only remote rollback | Offline cars keep the bad model | Local rollback |
+| Rollback is always backwards | Brings back the old danger | Roll forward, human decision |
+| No record of the active version | Cannot investigate | Log and event data recorder |
 
 ---
 
@@ -736,27 +787,28 @@ Operators exchange ephemerides and manoeuvre plans and agree on rules for who gi
 
 ### The 30-second answer
 
-> Low orbit (~550 km, 7.6 km/s, period ~95 min) gives ~7–14 ms RTT to a gateway, but a satellite is visible for 1–4 min, and ~30 of 6,000 satellites are above any point. The key is that the topology changes continuously but **predictably** from ephemerides, so everything is planned ahead. The Earth is divided into cells, and a global scheduler working in 15 s epochs assigns each terminal a satellite, a beam and a frequency, accounting for capacity, interference, protection of the geostationary arc and licences. Handoff is planned, synchronized via GNSS, and the phased array re-steers in milliseconds. Routing over lasers (~4 links, ~100 Gbit/s): the graph is a sequence of snapshots, tables are computed on the ground and uploaded in advance, failures are handled with local backup paths. London–New York ~24 ms versus ~35 over fibre. An IP anchor at the PoP keeps connections alive. Gateways are diverse against rain, with adaptive modulation and routing around via lasers. Capacity is counted per cell at peak hour, with admission and a waitlist, binding to an address, plan priorities, and ocean capacity is nearly free. Collisions: forecasts from ephemerides and the catalogue, a probability threshold of ~1 in 100,000, ion-engine manoeuvres, new ephemerides recompute beams and routes and are published. Management by exception, on-board autonomy (safe mode, backup paths, signature checks), software in stages with two copies. Schedule headroom in case the centre fails, and space weather taken into account.
+> A version has three levels: the trained model (with lineage: data, code, parameters), the compiled variant for specific hardware and sensors (a separate program, checks are tied to its hash), and the package with a signed manifest (requirements for runtime, output format, calibration, budgets, links to validation). Model and firmware are updated independently through contracts and a compatibility matrix, new fields go through expand and contract, and the device checks the manifest itself. Before the fleet: evaluation per slice and on hard cases for each variant, replaying recordings, closed-loop simulation, HIL (latency, memory, energy, temperature). On the fleet: shadow mode everywhere (on leftover capacity) → 1% → 10% → 50% → 100% with gates per 10k km: interventions, hard braking, near misses; technical ones — nearly zero; accidents — pause and review. 1M cars × 50 km = 50M km/day, 1% = 500k km/day, a 20% degradation at 1 event per 10k km shows after ~165 events ≈ 3.3 days. Random selection, a control group, stratification, sequential tests, asymmetric thresholds. Delivery via OTA (400 TB per model, Wi-Fi), slots active/previous/candidate, mode (shadow/active) separate from version, activation only when stopped after a check run. Rollback: local (deadline misses, garbage outputs, disagreement with radar) and remote, sometimes forward. A support window for the long tail, the model version in the event data recorder. Satellite: small updates over several windows, two copies, hash before every run, shadow mode and confirmation from the ground.
 
 ### Self-check
 
-- [ ] I can explain the choice of low orbit and its cost
-- [ ] I can calculate coverage, pass duration and latency
-- [ ] I can design an epoch-based beam scheduler and its constraints
-- [ ] I can explain planned handoff and the role of time synchronization
-- [ ] I can design routing in a time-varying graph
-- [ ] I can explain why the IP is anchored at the PoP
-- [ ] I can describe defences against rain fade
-- [ ] I can compute cell capacity and admission rules
-- [ ] I can describe collision avoidance and how it ties into the network
-- [ ] I can design operations and updates for thousands of satellites
-- [ ] I can list the failures and the defences against them
+- [ ] I can explain the three levels of a model version
+- [ ] I can describe lineage and why it is needed
+- [ ] I can design compatibility contracts and a manifest
+- [ ] I can change the output format without breaking the fleet
+- [ ] I can list the pre-fleet validation stages and their gates
+- [ ] I can explain the value and limits of shadow mode
+- [ ] I can calculate how many kilometres a canary needs
+- [ ] I can explain why proxy metrics and sequential tests are needed
+- [ ] I can design model slots and safe activation
+- [ ] I can describe local and remote rollback and rolling forward
+- [ ] I can adapt the solution for satellites
 
 ### Further reading
 
-- Mark Handley, *Delay is Not an Option: Low Latency Routing in Space* (HotNets 2018)
-- Bhattacherjee, Singla, *Network Topology Design at 27,000 km/hour* (CoNEXT 2019)
-- Kassing et al., *Exploring the "Internet from Space" with Hypatia* (IMC 2020)
-- SpaceX's public FCC filings and semi-annual reports on avoidance manoeuvres
-- NASA and ESA material on space debris and estimating collision probability
-- The walkthroughs [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) and [Tier 2 · 4J · 07](../07-edge-model-updates/README.md)
+- Sculley et al., *Hidden Technical Debt in Machine Learning Systems* (NeurIPS 2015)
+- Breck et al., *The ML Test Score: A Rubric for ML Production Readiness* (Google, 2017)
+- Kalra, Paddock, *Driving to Safety: How Many Miles of Driving Would It Take to Demonstrate Autonomous Vehicle Reliability?* (RAND, 2016)
+- The Uptane Standard — secure software updates for automobiles
+- UNECE Regulation No. 156 — software update management systems
+- Public material on data selection and shadow mode in driver assistance systems
+- The walkthroughs [Tier 2 · 4J · 02](../02-ota-updates/README.md) and [Tier 2 · 4G · 06](../../4g-networking-reliability/06-zero-downtime-deployment/README.md)
