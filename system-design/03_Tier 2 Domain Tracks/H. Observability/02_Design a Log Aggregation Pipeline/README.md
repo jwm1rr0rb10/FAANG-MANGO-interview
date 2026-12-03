@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4H · 02. A Log Aggregation Pipeline
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** collection agents (tailing files, multiline records, checkpoints, a disk buffer, backpressure), structured logs and linking to traces, processing (enrichment, redaction, sampling, metrics from logs), indexing strategies (a full-text index, a label index + scanning chunks, columnar storage), storage tiers and retention, the query engine, spikes during outages, multi-tenancy and privacy, cost
-> **Builds on:** [16-observability](../../../16-observability/README.md#5-logs), [15-search-basics](../../../15-search-basics/README.md#2-the-inverted-index) ([Lucene and Elasticsearch](../../../15-search-basics/README.md#7-how-lucene-and-elasticsearch-work)), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README.md), [09-messaging](../../../09-messaging/README.md), [Tier 2 · 4H · 01 Metrics](../01-metrics-alerting/README.md)
+> **Builds on:** [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md#5-logs), [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#2-the-inverted-index) ([Lucene and Elasticsearch](../../../01_Fundamentals/15_Search%20basics/README.md#7-how-lucene-and-elasticsearch-work)), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md), [09-messaging](../../../01_Fundamentals/09_Messaging/README.md), [Tier 2 · 4H · 01 Metrics](../01_Design%20a%20Metrics%20and%20Alerting%20System/README.md)
 
 ---
 
@@ -208,7 +208,7 @@ The index:
 | Decision | Why |
 |:---------|:----|
 | **Labels are low-cardinality** (service, region, level, environment) | The index stays small |
-| trace_id, user_id, order_id are **not labels** but fields within the record | Otherwise millions of streams (the same problem as in [metrics](../01-metrics-alerting/README.md#8-deep-dive-2-the-pipeline-storage-and-cardinality)) |
+| trace_id, user_id, order_id are **not labels** but fields within the record | Otherwise millions of streams (the same problem as in [metrics](../01_Design%20a%20Metrics%20and%20Alerting%20System/README.md#8-deep-dive-2-the-pipeline-storage-and-cardinality)) |
 | Chunks are compressed and immutable | Cheap to keep in object storage |
 
 ---
@@ -306,7 +306,7 @@ Structured (JSON):
 
 | Strategy | How | Ingestion and storage | Search |
 |:---------|:----|:----------------------|:-------|
-| **A full-text index** (Elasticsearch, OpenSearch) | An inverted index over every word (see [15-search-basics](../../../15-search-basics/README.md#2-the-inverted-index)) | Expensive: the index is comparable to the data, lots of CPU at ingestion, shards on SSD | Very fast search for any word |
+| **A full-text index** (Elasticsearch, OpenSearch) | An inverted index over every word (see [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#2-the-inverted-index)) | Expensive: the index is comparable to the data, lots of CPU at ingestion, shards on SSD | Very fast search for any word |
 | **A label index + scanning chunks** (Loki) | Only stream labels are indexed; the text sits in compressed chunks in object storage | Cheap: a small index, object storage | Filter by labels and time, then scan chunks in parallel — fast for narrow queries, slow for "a needle over a month" |
 | **Columnar storage** (ClickHouse) | Fields are columns, with compression, skip indexes and token bloom filters | Medium: good compression | Fast aggregations and field filters, acceptable text search |
 
@@ -350,7 +350,7 @@ Query: {service="checkout", level="ERROR"} |= "timeout" over the last hour
 | **Retention by log type** | DEBUG — days, applications — 30 days, audit — a year+ |
 | Retention by service and team | A team pays for what it keeps |
 | Compacting small chunks | Small files are expensive to store and slow to read |
-| Lifecycle rules in object storage | Automatic transition to a cold class and deletion (see [object storage](../../4c-storage-databases/01-object-storage-s3/README.md)) |
+| Lifecycle rules in object storage | Automatic transition to a cold class and deletion (see [object storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md)) |
 | Archive only what's required | A year of all logs is petabytes with no benefit |
 
 ---
@@ -494,11 +494,11 @@ A report for the checkout team:
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Logging basics | [16-observability](../../../16-observability/README.md) | The basis |
-| The inverted index, Elasticsearch | [15-search-basics](../../../15-search-basics/README.md) | The full-text strategy |
-| Object storage, lifecycle | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README.md) | Chunks and the archive |
-| Kafka, backpressure | [09-messaging](../../../09-messaging/README.md) | The buffer |
-| Cardinality, metrics | [Tier 2 · 4H · 01](../01-metrics-alerting/README.md) | Labels and metrics from logs |
+| Logging basics | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | The basis |
+| The inverted index, Elasticsearch | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md) | The full-text strategy |
+| Object storage, lifecycle | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | Chunks and the archive |
+| Kafka, backpressure | [09-messaging](../../../01_Fundamentals/09_Messaging/README.md) | The buffer |
+| Cardinality, metrics | [Tier 2 · 4H · 01](../01_Design%20a%20Metrics%20and%20Alerting%20System/README.md) | Labels and metrics from logs |
 
 ### New terms in this problem
 
@@ -530,7 +530,7 @@ Elasticsearch indexes all the text — fast search for any word, but expensive i
 <details>
 <summary><b>How do you collect logs from mobile apps and browsers?</b></summary>
 
-Through a separate ingestion endpoint with authentication and limits, in batches from the device (like analytics events — see [clickstream](../../4f-data-processing/05-clickstream-analytics/README.md#7-deep-dive-1-collecting-events)), with strict sampling and redaction. Crash reports — via a separate system that groups by stack.
+Through a separate ingestion endpoint with authentication and limits, in batches from the device (like analytics events — see [clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md#7-deep-dive-1-collecting-events)), with strict sampling and redaction. Crash reports — via a separate system that groups by stack.
 </details>
 
 <details>
@@ -595,4 +595,4 @@ Shared IDs and labels: trace_id and span_id in logs, the same service and enviro
 - Elasticsearch / OpenSearch documentation: indexes, shards, lifecycle management (ILM)
 - Fluent Bit, Vector, OpenTelemetry Collector documentation (logs)
 - Uber Engineering articles on moving logs to ClickHouse
-- The [16-observability](../../../16-observability/README.md) topic
+- The [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) topic

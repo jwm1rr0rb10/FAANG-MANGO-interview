@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4D · 06. An Online Auction (eBay)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~4–5 h
 > **Key aspects:** bidding rules and automatic (proxy) bidding, ordering bids within an auction, a single writer per auction, closing exactly on time, sniping and soft close, real-time updates for viewers, hot auctions in the final seconds, settlement after the auction, shill bidding, the bid log and recovery
-> **Builds on:** [Tier 2 · 4D · 03 Inventory](../03-inventory-consistency/README.md#8-deep-dive-2-atomic-reservation-without-overselling), [Tier 2 · 4A · 03 Live Comments](../../4a-realtime-collaboration/03-live-comments-reactions/README.md#7-deep-dive-1-hierarchical-distribution), [Tier 1 · 06 Chat](../../../tier-1/06-chat-system/README.md#8-deep-dive-2-sending-a-message-and-ordering), [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens), [Tier 2 · 4D · 05 Fraud](../05-fraud-detection/README.md#13-deep-dive-7-fraud-rings-and-graphs)
+> **Builds on:** [Tier 2 · 4D · 03 Inventory](../03_Design%20an%20Inventory%20Consistency%20System/README.md#8-deep-dive-2-atomic-reservation-without-overselling), [Tier 2 · 4A · 03 Live Comments](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md#7-deep-dive-1-hierarchical-distribution), [Tier 1 · 06 Chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#8-deep-dive-2-sending-a-message-and-ordering), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens), [Tier 2 · 4D · 05 Fraud](../05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md#13-deep-dive-7-fraud-rings-and-graphs)
 
 ---
 
@@ -311,7 +311,7 @@ sequenceDiagram
 | A synchronous response via request-reply to the worker | The buyer sees immediately whether they lead |
 | Implementation | An actor per auction (Akka, Orleans), or a Kafka partition with one consumer, or a shard with a leader |
 
-📘 It's the same principle as message ordering in [chat](../../../tier-1/06-chat-system/README.md#8-deep-dive-2-sending-a-message-and-ordering): each entity has one ordering owner.
+📘 It's the same principle as message ordering in [chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#8-deep-dive-2-sending-a-message-and-ordering): each entity has one ordering owner.
 
 ---
 
@@ -363,7 +363,7 @@ A soft close, N = 2 min:
 | Decision | Why |
 |:---------|:----|
 | The worker publishes a `BID_ACCEPTED` event (price, bid count, time) to pub/sub | Decoupling distribution from bid evaluation |
-| **Hierarchical distribution** through SSE gateways | As in [live comments](../../4a-realtime-collaboration/03-live-comments-reactions/README.md#7-deep-dive-1-hierarchical-distribution): a gateway subscribes once for all its viewers |
+| **Hierarchical distribution** through SSE gateways | As in [live comments](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md#7-deep-dive-1-hierarchical-distribution): a gateway subscribes once for all its viewers |
 | **Coalescing updates** | No more than a few updates per second per viewer — each next one carries the latest price |
 | An event number (seq) in each update | The client discards stale ones and detects gaps |
 | Personal notifications | "You've been outbid" — only to the previous leader, through the notification system (push, email) |
@@ -415,7 +415,7 @@ sequenceDiagram
 | Idempotency by `auction_id` | A repeated CLOSE event doesn't create a second order |
 | The reserve wasn't met | The item doesn't sell; the seller may make an offer to the top bidder |
 | A payment deadline and a "second chance" | Non-paying winners are a real problem for auctions |
-| Payment and the seller payout | Through the payment system and the ledger (see [4D · 04](../04-ledger-wallet/README.md)) |
+| Payment and the seller payout | Through the payment system and the ledger (see [4D · 04](../04_Design%20a%20Double-Entry%20Ledger%20or%20Wallet/README.md)) |
 
 ---
 
@@ -423,7 +423,7 @@ sequenceDiagram
 
 | Problem | What it is | Measures |
 |:--------|:-----------|:---------|
-| **Shill bidding** | The seller bids from their other accounts to raise the price | A graph of account links (devices, addresses, payments — see [4D · 05](../05-fraud-detection/README.md#13-deep-dive-7-fraud-rings-and-graphs)); suspicious patterns: an account bidding only on one seller's items |
+| **Shill bidding** | The seller bids from their other accounts to raise the price | A graph of account links (devices, addresses, payments — see [4D · 05](../05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md#13-deep-dive-7-fraud-rings-and-graphs)); suspicious patterns: an account bidding only on one seller's items |
 | **Retracting bids** | Raising the price, then retracting | Limits on retractions, especially near the end of an auction |
 | **Unpaid wins** | "Winning" without paying | A buyer rating, requiring a verified payment method for expensive items |
 | **Bots** | Mass bidding, sniping | Rate limiting, bot detection, soft close |
@@ -439,7 +439,7 @@ sequenceDiagram
 |:----------|:----|
 | **The log is the source of truth** | An auction's state = applying the log's events in order (event sourcing) |
 | **Snapshots** | The state is saved periodically; recovery = a snapshot + the log's tail |
-| **Ownership via a lease with an epoch** | A new worker takes over the crashed worker's auctions; writes to the log carry the epoch — if the old owner "wakes up", it can't write (fencing, see [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens)) |
+| **Ownership via a lease with an epoch** | A new worker takes over the crashed worker's auctions; writes to the log carry the epoch — if the old owner "wakes up", it can't write (fencing, see [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens)) |
 | Recovery time | Seconds: loading the snapshot and the tail |
 | Bids during the failover | Clients retry with the same idempotency key; the router buffers |
 | **Closing during a failure** | If CLOSE fell during the failover, the new worker sees `ends_at` in the past on load and applies the close by server time; bids with `received_at` after `ends_at` are rejected |
@@ -485,11 +485,11 @@ sequenceDiagram
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Concurrent access to one item | [Tier 2 · 4D · 03](../03-inventory-consistency/README.md) | Why ordering is needed here, not a counter |
-| Hierarchical distribution | [Tier 2 · 4A · 03](../../4a-realtime-collaboration/03-live-comments-reactions/README.md) | Updates for viewers |
-| An ordering owner | [Tier 1 · 06](../../../tier-1/06-chat-system/README.md) | Bid ordering |
-| Leases and fencing | [08-consensus](../../../08-consensus/README.md) | Owning an auction |
-| Fraud graphs | [Tier 2 · 4D · 05](../05-fraud-detection/README.md) | Shill bidding |
+| Concurrent access to one item | [Tier 2 · 4D · 03](../03_Design%20an%20Inventory%20Consistency%20System/README.md) | Why ordering is needed here, not a counter |
+| Hierarchical distribution | [Tier 2 · 4A · 03](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md) | Updates for viewers |
+| An ordering owner | [Tier 1 · 06](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md) | Bid ordering |
+| Leases and fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Owning an auction |
+| Fraud graphs | [Tier 2 · 4D · 05](../05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md) | Shill bidding |
 
 ### New terms in this problem
 
@@ -583,4 +583,4 @@ Masked identifiers (e.g. "a***9") that are stable within an auction, plus the bi
 - eBay: the rules for automatic bidding and the increment table (help for buyers)
 - Akka / Microsoft Orleans documentation — the actor model and the single writer
 - Martin Fowler, *Event Sourcing*
-- The [Tier 2 · 4D · 03](../03-inventory-consistency/README.md) and [Tier 2 · 4A · 03](../../4a-realtime-collaboration/03-live-comments-reactions/README.md) walkthroughs
+- The [Tier 2 · 4D · 03](../03_Design%20an%20Inventory%20Consistency%20System/README.md) and [Tier 2 · 4A · 03](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md) walkthroughs

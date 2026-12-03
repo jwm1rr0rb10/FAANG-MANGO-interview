@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** конфликты на уровне ячеек, структурные операции (вставка и удаление строк и столбцов), стабильные идентификаторы строк и столбцов, граф зависимостей формул, инкрементальный пересчёт и топологическая сортировка, циклические ссылки, зависимости от диапазонов, где считать — в браузере или на сервере, хранение больших таблиц блоками
-> **Опирается на:** [Tier 2 · 4A · 01 Google Docs](../01-google-docs/README_RU.md) (OT, сервер документа, журнал и снимки), [12-communication](../../../12-communication/README_RU.md#8-масштабирование-websocket), [08-consensus](../../../08-consensus/README_RU.md#9-лизы-и-выбор-лидера-для-приложений), [14-storage-types](../../../14-storage-types/README_RU.md)
+> **Опирается на:** [Tier 2 · 4A · 01 Google Docs](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.ru.md) (OT, сервер документа, журнал и снимки), [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#8-масштабирование-websocket), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#9-лизы-и-выбор-лидера-для-приложений), [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.ru.md)
 
 ---
 
@@ -543,10 +543,10 @@ B1 = =A1+1     → A1 зависит от B1, B1 от A1 — цикл
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Сервер-владелец, журнал, снимки, курсоры | [Tier 2 · 4A · 01](../01-google-docs/README_RU.md) | Каркас системы |
-| OT для последовательностей | [Tier 2 · 4A · 01](../01-google-docs/README_RU.md#8-deep-dive-2-operational-transformation) | Порядок строк и столбцов |
-| Аренды и fencing | [08-consensus](../../../08-consensus/README_RU.md#9-лизы-и-выбор-лидера-для-приложений) | Владелец таблицы |
-| Объектное хранилище | [14-storage-types](../../../14-storage-types/README_RU.md) | Блоки снимков |
+| Сервер-владелец, журнал, снимки, курсоры | [Tier 2 · 4A · 01](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.ru.md) | Каркас системы |
+| OT для последовательностей | [Tier 2 · 4A · 01](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.ru.md#8-deep-dive-2-operational-transformation) | Порядок строк и столбцов |
+| Аренды и fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#9-лизы-и-выбор-лидера-для-приложений) | Владелец таблицы |
+| Объектное хранилище | [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.ru.md) | Блоки снимков |
 
 ### Новые понятия этой задачи
 
@@ -637,7 +637,7 @@ B1 = =A1+1     → A1 зависит от B1, B1 от A1 — цикл
 
 ### Что почитать
 
-- Разбор [Tier 2 · 4A · 01 Google Docs](../01-google-docs/README_RU.md)
+- Разбор [Tier 2 · 4A · 01 Google Docs](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.ru.md)
 - Google Workspace Blog — статьи о движке вычислений Sheets и WasmGC (2024)
 - Microsoft Research, *Excel recalculation* и документация Excel о цепочке вычислений
 - Sestoft, *Spreadsheet Implementation Technology: Basics and Extensions* (MIT Press, 2014)

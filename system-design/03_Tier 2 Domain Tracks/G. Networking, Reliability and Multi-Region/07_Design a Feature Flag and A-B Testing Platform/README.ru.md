@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4–5 ч
 > **Ключевые аспекты:** локальная оценка флагов и раздача правил, детерминированное распределение по группам через хэш, единица рандомизации, параллельные эксперименты (слои и взаимное исключение), журнал экспозиций, конвейер метрик, статистика (мощность, MDE, размер выборки), CUPED, подглядывание и последовательные тесты, проверка SRM, эффекты новизны и взаимного влияния, метрики-ограничители и автоматическая остановка, надёжность SDK
-> **Опирается на:** [Tier 2 · 4G · 06 Deployment](../06-zero-downtime-deployment/README_RU.md#12-deep-dive-6-feature-flags), [Tier 2 · 4E · 07 Recommender](../../4e-ai-ml-infra/07-recommender-system/README_RU.md#13-deep-dive-7-оценка-и-ab-тесты), [Tier 2 · 4E · 06 Eval](../../4e-ai-ml-infra/06-llm-eval-guardrails/README_RU.md#8-deep-dive-2-наборы-данных), [Tier 2 · 4F · 05 Clickstream](../../4f-data-processing/05-clickstream-analytics/README_RU.md#8-deep-dive-2-обработка-в-потоке-и-склейка-пользователей), [Tier 2 · 4F · 02 Batch](../../4f-data-processing/02-batch-processing/README_RU.md)
+> **Опирается на:** [Tier 2 · 4G · 06 Deployment](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#12-deep-dive-6-feature-flags), [Tier 2 · 4E · 07 Recommender](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md#13-deep-dive-7-оценка-и-ab-тесты), [Tier 2 · 4E · 06 Eval](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.ru.md#8-deep-dive-2-наборы-данных), [Tier 2 · 4F · 05 Clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md#8-deep-dive-2-обработка-в-потоке-и-склейка-пользователей), [Tier 2 · 4F · 02 Batch](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-В [системе деплоя](../06-zero-downtime-deployment/README_RU.md#12-deep-dive-6-feature-flags) feature flags были инструментом безопасности. Здесь — целая платформа, которая отвечает на вопрос **«стало ли лучше?»**: сотни команд запускают тысячи экспериментов, и каждое решение о продукте опирается на их результаты.
+В [системе деплоя](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#12-deep-dive-6-feature-flags) feature flags были инструментом безопасности. Здесь — целая платформа, которая отвечает на вопрос **«стало ли лучше?»**: сотни команд запускают тысячи экспериментов, и каждое решение о продукте опирается на их результаты.
 
 Инженерная часть (быстрая оценка флагов, распределение по группам, журналы) — только половина задачи. Вторая половина — **статистическая корректность**: платформа, которая систематически выдаёт ложные «победы», хуже, чем никакой платформы, потому что команды уверенно принимают неверные решения.
 
@@ -309,7 +309,7 @@ bucket = hash(experiment_salt + user_id) mod 10 000
 | Единица | Когда |
 |:--------|:------|
 | **Пользователь** | Основной выбор — стабильность между устройствами при входе |
-| Устройство / cookie | Незалогиненные пользователи (с учётом склейки при входе — см. [кликстрим](../../4f-data-processing/05-clickstream-analytics/README_RU.md#8-deep-dive-2-обработка-в-потоке-и-склейка-пользователей)) |
+| Устройство / cookie | Незалогиненные пользователи (с учётом склейки при входе — см. [кликстрим](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md#8-deep-dive-2-обработка-в-потоке-и-склейка-пользователей)) |
 | Сессия | Изменения, не влияющие на долгосрочное поведение |
 | Компания (B2B) | Пользователи одной компании должны видеть одно и то же |
 | Город, регион | Маркетплейсы, где пользователи влияют друг на друга |
@@ -536,7 +536,7 @@ SRM: в норме
 | Экспозиции — компактный формат, дедупликация в потоке | Миллиарды в сутки |
 | **Предвычисленные агрегаты по пользователю и дню** | Результаты 1 000 экспериментов — соединение экспозиций с агрегатами, а не с сырыми событиями |
 | Инкрементальный расчёт | Каждый день добавляется только новый день |
-| Пакетный движок (Spark) для итогов | Терабайты (см. [пакетная обработка](../../4f-data-processing/02-batch-processing/README_RU.md)) |
+| Пакетный движок (Spark) для итогов | Терабайты (см. [пакетная обработка](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md)) |
 
 ---
 
@@ -577,11 +577,11 @@ SRM: в норме
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Feature flags в деплое | [Tier 2 · 4G · 06](../06-zero-downtime-deployment/README_RU.md) | База |
-| A/B-тесты рекомендаций, interleaving | [Tier 2 · 4E · 07](../../4e-ai-ml-infra/07-recommender-system/README_RU.md) | Методология |
-| Размер выборки | [Tier 2 · 4E · 06](../../4e-ai-ml-infra/06-llm-eval-guardrails/README_RU.md) | Мощность |
-| Склейка пользователей | [Tier 2 · 4F · 05](../../4f-data-processing/05-clickstream-analytics/README_RU.md) | Единица рандомизации |
-| Пакетная обработка | [Tier 2 · 4F · 02](../../4f-data-processing/02-batch-processing/README_RU.md) | Расчёт метрик |
+| Feature flags в деплое | [Tier 2 · 4G · 06](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md) | База |
+| A/B-тесты рекомендаций, interleaving | [Tier 2 · 4E · 07](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md) | Методология |
+| Размер выборки | [Tier 2 · 4E · 06](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.ru.md) | Мощность |
+| Склейка пользователей | [Tier 2 · 4F · 05](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md) | Единица рандомизации |
+| Пакетная обработка | [Tier 2 · 4F · 02](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md) | Расчёт метрик |
 
 ### Новые понятия этой задачи
 
@@ -608,7 +608,7 @@ SRM: в норме
 <details>
 <summary><b>Чем A/B-тест отличается от многорукого бандита?</b></summary>
 
-A/B-тест держит доли фиксированными, чтобы точно оценить эффект; бандит перераспределяет трафик в пользу лучшего варианта по ходу, минимизируя потери, но хуже оценивает размер эффекта. Бандиты хороши для краткосрочных оптимизаций (заголовки, обложки — см. [рекомендации](../../4e-ai-ml-infra/07-recommender-system/README_RU.md#10-deep-dive-4-персонализация-обложек-и-бандиты)), A/B — для продуктовых решений.
+A/B-тест держит доли фиксированными, чтобы точно оценить эффект; бандит перераспределяет трафик в пользу лучшего варианта по ходу, минимизируя потери, но хуже оценивает размер эффекта. Бандиты хороши для краткосрочных оптимизаций (заголовки, обложки — см. [рекомендации](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md#10-deep-dive-4-персонализация-обложек-и-бандиты)), A/B — для продуктовых решений.
 </details>
 
 <details>
@@ -620,7 +620,7 @@ A/B-тест держит доли фиксированными, чтобы то
 <details>
 <summary><b>Как экспериментировать с алгоритмами поиска или рекомендаций быстрее?</b></summary>
 
-Interleaving — результаты двух алгоритмов смешиваются в одном списке для одного пользователя; он гораздо чувствительнее и требует меньше трафика для отсева кандидатов, а финальное решение подтверждается A/B (см. [рекомендации](../../4e-ai-ml-infra/07-recommender-system/README_RU.md#13-deep-dive-7-оценка-и-ab-тесты)).
+Interleaving — результаты двух алгоритмов смешиваются в одном списке для одного пользователя; он гораздо чувствительнее и требует меньше трафика для отсева кандидатов, а финальное решение подтверждается A/B (см. [рекомендации](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md#13-deep-dive-7-оценка-и-ab-тесты)).
 </details>
 
 <details>

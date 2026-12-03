@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** разделение плоскости метаданных и плоскости данных, путь записи и чтения, erasure coding против репликации, математика надёжности «11 девяток» и коррелированные отказы, строгая консистентность read-after-write, метаданные на масштабе и листинг по префиксу, многочастная загрузка, маленькие объекты, целостность и восстановление, классы хранения, межрегиональная репликация, безопасность
-> **Опирается на:** [14-storage-types](../../../14-storage-types/README_RU.md), [06-partitioning](../../../06-partitioning/README_RU.md#3-стратегии-range-hash-directory-гео), [08-consensus](../../../08-consensus/README_RU.md), [Tier 1 · 10 Dropbox](../../../tier-1/10-dropbox-google-drive/README_RU.md#8-deep-dive-2-дедупликация-и-хранилище-блоков), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README_RU.md)
+> **Опирается на:** [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.ru.md), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md#3-стратегии-range-hash-directory-гео), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md), [Tier 1 · 10 Dropbox](../../../02_Tier%201%20Core%20Classic/10_Design%20Dropbox%20or%20Google%20Drive/README.ru.md#8-deep-dive-2-дедупликация-и-хранилище-блоков), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md)
 
 ---
 
@@ -389,7 +389,7 @@ PUT /bucket/config.json If-Match: "etag-17"   ← записать, только
 
 ### Шардирование по диапазону
 
-📘 Листинг по префиксу требует **упорядоченности** ключей. Поэтому метаданные шардируются **по диапазонам** `(bucket, key)`, а не по хэшу (см. [06-partitioning](../../../06-partitioning/README_RU.md#3-стратегии-range-hash-directory-гео)):
+📘 Листинг по префиксу требует **упорядоченности** ключей. Поэтому метаданные шардируются **по диапазонам** `(bucket, key)`, а не по хэшу (см. [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md#3-стратегии-range-hash-directory-гео)):
 
 ```
 Шард 1:  photos/ … photos/2026/06/
@@ -588,11 +588,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Blob + метаданные, erasure coding, классы хранения | [14-storage-types](../../../14-storage-types/README_RU.md) | Основа хранилища |
-| Шардирование по диапазону | [06-partitioning](../../../06-partitioning/README_RU.md#3-стратегии-range-hash-directory-гео) | Метаданные и листинг |
-| Консенсус | [08-consensus](../../../08-consensus/README_RU.md) | Строгая консистентность метаданных |
-| Хранение по хэшу и сборка мусора | [Tier 1 · 10](../../../tier-1/10-dropbox-google-drive/README_RU.md) | Блоки и счётчики ссылок |
-| Деревья Меркла, восстановление реплик | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README_RU.md) | Сверка и восстановление |
+| Blob + метаданные, erasure coding, классы хранения | [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.ru.md) | Основа хранилища |
+| Шардирование по диапазону | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md#3-стратегии-range-hash-directory-гео) | Метаданные и листинг |
+| Консенсус | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | Строгая консистентность метаданных |
+| Хранение по хэшу и сборка мусора | [Tier 1 · 10](../../../02_Tier%201%20Core%20Classic/10_Design%20Dropbox%20or%20Google%20Drive/README.ru.md) | Блоки и счётчики ссылок |
+| Деревья Меркла, восстановление реплик | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md) | Сверка и восстановление |
 
 ### Новые понятия этой задачи
 
@@ -691,4 +691,4 @@ flowchart LR
 - Beaver et al., *Finding a Needle in Haystack: Facebook's Photo Storage* (OSDI 2010)
 - Newcombe et al., *How Amazon Web Services Uses Formal Methods* (CACM 2015)
 - Calder et al., *Windows Azure Storage: A Highly Available Cloud Storage Service with Strong Consistency* (SOSP 2011)
-- Тема [14-storage-types](../../../14-storage-types/README_RU.md)
+- Тема [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.ru.md)

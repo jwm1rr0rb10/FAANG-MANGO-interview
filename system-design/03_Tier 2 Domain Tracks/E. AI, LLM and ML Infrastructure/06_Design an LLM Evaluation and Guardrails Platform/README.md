@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 06. An LLM Evaluation and Guardrails Platform
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** why testing LLMs is hard, evaluation datasets and their size, scorers (deterministic, similarity-based, a judge model) and their biases, running evaluations at scale and gating releases in CI, online monitoring of quality and drift, a guardrails pipeline within a latency budget, red teaming, data privacy and cost
-> **Builds on:** [Tier 2 · 4E · 02 LLM Gateway](../02-llm-gateway/README.md#13-deep-dive-7-logging-observability-and-guardrails), [Tier 2 · 4E · 03 RAG](../03-rag-pipeline/README.md#14-deep-dive-8-evaluating-quality-observability-and-cost), [Tier 2 · 4E · 04 Agents](../04-agentic-system/README.md#14-deep-dive-8-observability-evaluation-and-budgets), [Tier 2 · 4D · 05 Fraud](../../4d-ecommerce-fintech/05-fraud-detection/README.md#12-deep-dive-6-safely-rolling-out-rules-and-models), [16-observability](../../../16-observability/README.md)
+> **Builds on:** [Tier 2 · 4E · 02 LLM Gateway](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md#13-deep-dive-7-logging-observability-and-guardrails), [Tier 2 · 4E · 03 RAG](../03_Design%20a%20RAG%20Pipeline/README.md#14-deep-dive-8-evaluating-quality-observability-and-cost), [Tier 2 · 4E · 04 Agents](../04_Design%20an%20Agentic%20AI%20System/README.md#14-deep-dive-8-observability-evaluation-and-budgets), [Tier 2 · 4D · 05 Fraud](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md#12-deep-dive-6-safely-rolling-out-rules-and-models), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md)
 
 ---
 
@@ -315,7 +315,7 @@ A 1-point drop on 1,000 examples can't be statistically distinguished from noise
 | **Deterministic** | Valid JSON, schema conformance, length, regular expressions, the presence of required facts, tests for generated code | Structured tasks — cheap and reliable |
 | Similarity-based | Embedding similarity to a reference | A coarse check; poor at distinguishing subtle errors |
 | **A judge model** | Scoring by rubric (1–5), pairwise A/B comparison, comparison to a reference | Open-ended answers |
-| Specialized | Groundedness in RAG (is it supported by sources), retrieval recall; an agent's trajectory | RAG, agents (see [4E · 03](../03-rag-pipeline/README.md#14-deep-dive-8-evaluating-quality-observability-and-cost), [4E · 04](../04-agentic-system/README.md#14-deep-dive-8-observability-evaluation-and-budgets)) |
+| Specialized | Groundedness in RAG (is it supported by sources), retrieval recall; an agent's trajectory | RAG, agents (see [4E · 03](../03_Design%20a%20RAG%20Pipeline/README.md#14-deep-dive-8-evaluating-quality-observability-and-cost), [4E · 04](../04_Design%20an%20Agentic%20AI%20System/README.md#14-deep-dive-8-observability-evaluation-and-budgets)) |
 
 ### The judge model's biases
 
@@ -342,7 +342,7 @@ A 1-point drop on 1,000 examples can't be statistically distinguished from noise
 | Decision | Why |
 |:---------|:----|
 | A job queue and a worker pool | Running thousands of generations in parallel |
-| **Limits via the LLM gateway** | Evaluations don't eat production's limits (a separate priority class, see [4E · 02](../02-llm-gateway/README.md#10-deep-dive-4-provider-limits-and-team-quotas)) |
+| **Limits via the LLM gateway** | Evaluations don't eat production's limits (a separate priority class, see [4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md#10-deep-dive-4-provider-limits-and-team-quotas)) |
 | **Caching generations** by (model, version, prompt, input, parameters) | The baseline isn't recomputed on every PR |
 | Several samples per example | Accounting for non-determinism |
 | A fast set per PR + the full set nightly | Minutes per PR, full coverage once a day |
@@ -365,7 +365,7 @@ Plus "hard" checks: invalid JSON ≤ 0.5%, not a single failure on the safety se
 - A list of improved examples.
 - The new version's cost and latency.
 
-📘 It's the same safe-rollout cycle as for anti-fraud rules (see [4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README.md#12-deep-dive-6-safely-rolling-out-rules-and-models)): a check on historical data → shadow mode → a canary → full rollout.
+📘 It's the same safe-rollout cycle as for anti-fraud rules (see [4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md#12-deep-dive-6-safely-rolling-out-rules-and-models)): a check on historical data → shadow mode → a canary → full rollout.
 
 ---
 
@@ -526,11 +526,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| The LLM gateway, logs, guardrails | [Tier 2 · 4E · 02](../02-llm-gateway/README.md) | The integration point |
-| Evaluating RAG | [Tier 2 · 4E · 03](../03-rag-pipeline/README.md) | Groundedness, retrieval recall |
-| Evaluating agents | [Tier 2 · 4E · 04](../04-agentic-system/README.md) | Trajectories |
-| Safe rollouts | [Tier 2 · 4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README.md) | Shadow, canary |
-| Metrics and alerts | [16-observability](../../../16-observability/README.md) | Online monitoring |
+| The LLM gateway, logs, guardrails | [Tier 2 · 4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md) | The integration point |
+| Evaluating RAG | [Tier 2 · 4E · 03](../03_Design%20a%20RAG%20Pipeline/README.md) | Groundedness, retrieval recall |
+| Evaluating agents | [Tier 2 · 4E · 04](../04_Design%20an%20Agentic%20AI%20System/README.md) | Trajectories |
+| Safe rollouts | [Tier 2 · 4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md) | Shadow, canary |
+| Metrics and alerts | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | Online monitoring |
 
 ### New terms in this problem
 
@@ -626,4 +626,4 @@ Include user context in the examples (a synthetic profile, history), score both 
 - Liang et al., *Holistic Evaluation of Language Models (HELM)* (2022)
 - Perez et al., *Red Teaming Language Models with Language Models* (2022)
 - Inan et al., *Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations* (2023)
-- The [Tier 2 · 4E · 02](../02-llm-gateway/README.md) and [Tier 2 · 4E · 03](../03-rag-pipeline/README.md) walkthroughs
+- The [Tier 2 · 4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md) and [Tier 2 · 4E · 03](../03_Design%20a%20RAG%20Pipeline/README.md) walkthroughs

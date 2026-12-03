@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 08. A Feature Store
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** why a feature store is needed, feature definitions as code, batch, streaming and on-demand features, point-in-time correctness and future leakage, offline/online consistency, streaming aggregations with "tiles", an online store with millisecond latency, the offline store and backfills, generating training datasets, a registry, versions, monitoring
-> **Builds on:** [Tier 2 · 4D · 05 Fraud](../../4d-ecommerce-fintech/05-fraud-detection/README.md#9-deep-dive-3-streaming-feature-computation), [Tier 2 · 4B · 01 TikTok Feed](../../4b-social-media/01-tiktok-feed/README.md#10-deep-dive-4-real-time-personalization), [Tier 2 · 4E · 07 Recommender](../07-recommender-system/README.md#11-deep-dive-5-offline-nearline-and-online), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README.md#7-deep-dive-2-sliding-windows-and-decay), [09-messaging](../../../09-messaging/README.md)
+> **Builds on:** [Tier 2 · 4D · 05 Fraud](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md#9-deep-dive-3-streaming-feature-computation), [Tier 2 · 4B · 01 TikTok Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md#10-deep-dive-4-real-time-personalization), [Tier 2 · 4E · 07 Recommender](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md#11-deep-dive-5-offline-nearline-and-online), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#7-deep-dive-2-sliding-windows-and-decay), [09-messaging](../../../01_Fundamentals/09_Messaging/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [anti-fraud](../../4d-ecommerce-fintech/05-fraud-detection/README.md), [the feed](../../4b-social-media/01-tiktok-feed/README.md) and [recommendations](../07-recommender-system/README.md) we kept mentioning the feature store as a ready-made block. Here you have to **design it**. It's a platform that solves three problems of ML in production:
+In [anti-fraud](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md), [the feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) and [recommendations](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md) we kept mentioning the feature store as a ready-made block. Here you have to **design it**. It's a platform that solves three problems of ML in production:
 
 1. **Training-serving skew**: a feature is computed by one program for training and another in production, and the model performs worse than in tests.
 2. **Future leakage**: during training, a feature is accidentally computed from data that didn't exist at decision time.
@@ -408,7 +408,7 @@ sequenceDiagram
 
 ### Tiles
 
-📘 Storing every event in the hour for each entity is expensive. Instead, the window is split into **tiles** (e.g. one per minute), and a partial aggregate is stored for each tile. On read, the window = the sum of the tiles (like the buckets in [Top-K](../../../tier-1/16-top-k-leaderboard/README.md#7-deep-dive-2-sliding-windows-and-decay)).
+📘 Storing every event in the hour for each entity is expensive. Instead, the window is split into **tiles** (e.g. one per minute), and a partial aggregate is stored for each tile. On read, the window = the sum of the tiles (like the buckets in [Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#7-deep-dive-2-sliding-windows-and-decay)).
 
 ```
 sum_1h for card c_81 at 14:05:30
@@ -574,10 +574,10 @@ A new feature, "a user's share of cancelled orders over 90 days", needs 2 years 
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Streaming features, training-serving skew | [Tier 2 · 4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README.md), [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README.md) | The main consumers |
-| Offline / nearline / online | [Tier 2 · 4E · 07](../07-recommender-system/README.md) | Freshness tiers |
-| Sliding windows | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README.md) | Tiles |
-| Kafka, streams | [09-messaging](../../../09-messaging/README.md) | Event sources |
+| Streaming features, training-serving skew | [Tier 2 · 4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md), [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) | The main consumers |
+| Offline / nearline / online | [Tier 2 · 4E · 07](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md) | Freshness tiers |
+| Sliding windows | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md) | Tiles |
+| Kafka, streams | [09-messaging](../../../01_Fundamentals/09_Messaging/README.md) | Event sources |
 
 ### New terms in this problem
 
@@ -615,13 +615,13 @@ A data warehouse stores history for analytics, but doesn't provide millisecond s
 <details>
 <summary><b>How do you store embeddings in a feature store?</b></summary>
 
-As vector features with the embedding model's version: in the online store — for serving by key; for nearest-neighbor search — in a vector DB (see [4E · 05](../05-vector-database/README.md)). Changing the embedding model means a new feature version and a recomputation.
+As vector features with the embedding model's version: in the online store — for serving by key; for nearest-neighbor search — in a vector DB (see [4E · 05](../05_Design%20a%20Vector%20Database%20or%20Embedding%20Store/README.md)). Changing the embedding model means a new feature version and a recomputation.
 </details>
 
 <details>
 <summary><b>What if the online store is unavailable?</b></summary>
 
-The serving service returns default values with a "missing" flag; the model must be trained on such cases (missing values in the training data). For critical systems — a local cache of the latest values and degrading to rules (as in [anti-fraud](../../4d-ecommerce-fintech/05-fraud-detection/README.md#7-deep-dive-1-the-latency-budget-and-behavior-on-failure)).
+The serving service returns default values with a "missing" flag; the model must be trained on such cases (missing values in the training data). For critical systems — a local cache of the latest values and degrading to rules (as in [anti-fraud](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md#7-deep-dive-1-the-latency-budget-and-behavior-on-failure)).
 </details>
 
 <details>
@@ -674,4 +674,4 @@ User and context features (the plan, history, preferences) are inserted into the
 - Airbnb Engineering articles on Chronon (open-sourced in 2024)
 - Feast and Tecton documentation
 - Sculley et al., *Hidden Technical Debt in Machine Learning Systems* (NeurIPS 2015)
-- The [Tier 2 · 4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README.md) and [Tier 2 · 4E · 07](../07-recommender-system/README.md) walkthroughs
+- The [Tier 2 · 4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md) and [Tier 2 · 4E · 07](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md) walkthroughs

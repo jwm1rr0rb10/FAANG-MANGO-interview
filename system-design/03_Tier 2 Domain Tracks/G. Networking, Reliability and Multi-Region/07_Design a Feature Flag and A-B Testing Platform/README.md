@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4G · 07. A Feature Flags and A/B Testing Platform
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4–5 h
 > **Key aspects:** local flag evaluation and rule distribution, deterministic group assignment via hashing, the randomization unit, concurrent experiments (layers and mutual exclusion), the exposure log, the metrics pipeline, statistics (power, MDE, sample size), CUPED, peeking and sequential tests, the SRM check, novelty and interference effects, guardrail metrics and automatic stopping, SDK reliability
-> **Builds on:** [Tier 2 · 4G · 06 Deployment](../06-zero-downtime-deployment/README.md#12-deep-dive-6-feature-flags), [Tier 2 · 4E · 07 Recommender](../../4e-ai-ml-infra/07-recommender-system/README.md#13-deep-dive-7-evaluation-and-ab-tests), [Tier 2 · 4E · 06 Eval](../../4e-ai-ml-infra/06-llm-eval-guardrails/README.md#8-deep-dive-2-datasets), [Tier 2 · 4F · 05 Clickstream](../../4f-data-processing/05-clickstream-analytics/README.md#8-deep-dive-2-stream-processing-and-stitching-users), [Tier 2 · 4F · 02 Batch](../../4f-data-processing/02-batch-processing/README.md)
+> **Builds on:** [Tier 2 · 4G · 06 Deployment](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#12-deep-dive-6-feature-flags), [Tier 2 · 4E · 07 Recommender](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md#13-deep-dive-7-evaluation-and-ab-tests), [Tier 2 · 4E · 06 Eval](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md#8-deep-dive-2-datasets), [Tier 2 · 4F · 05 Clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md#8-deep-dive-2-stream-processing-and-stitching-users), [Tier 2 · 4F · 02 Batch](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [the deployment system](../06-zero-downtime-deployment/README.md#12-deep-dive-6-feature-flags), feature flags were a safety tool. Here we have a whole platform that answers the question **"did it get better?"**: hundreds of teams run thousands of experiments, and every product decision rests on their results.
+In [the deployment system](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#12-deep-dive-6-feature-flags), feature flags were a safety tool. Here we have a whole platform that answers the question **"did it get better?"**: hundreds of teams run thousands of experiments, and every product decision rests on their results.
 
 The engineering part (fast flag evaluation, group assignment, logs) is only half the problem. The other half is **statistical correctness**: a platform that systematically produces false "wins" is worse than no platform at all, because teams confidently make the wrong decisions.
 
@@ -309,7 +309,7 @@ Never reshuffle existing users — otherwise some will see both variants
 | Unit | When |
 |:-----|:-----|
 | **The user** | The main choice — stable across devices when signed in |
-| The device / a cookie | Logged-out users (accounting for stitching at sign-in — see [clickstream](../../4f-data-processing/05-clickstream-analytics/README.md#8-deep-dive-2-stream-processing-and-stitching-users)) |
+| The device / a cookie | Logged-out users (accounting for stitching at sign-in — see [clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md#8-deep-dive-2-stream-processing-and-stitching-users)) |
 | The session | Changes that don't affect long-term behavior |
 | The company (B2B) | Users at one company must see the same thing |
 | The city, the region | Marketplaces, where users affect one another |
@@ -536,7 +536,7 @@ The primary metric: +0.4% [−0.8%; +1.6%]
 | Exposures — a compact format, dedup in the stream | Billions per day |
 | **Precomputed per-user, per-day aggregates** | Results for 1,000 experiments = joining exposures with aggregates, not with raw events |
 | Incremental computation | Each day only the new day is added |
-| A batch engine (Spark) for final results | Terabytes (see [batch processing](../../4f-data-processing/02-batch-processing/README.md)) |
+| A batch engine (Spark) for final results | Terabytes (see [batch processing](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md)) |
 
 ---
 
@@ -577,11 +577,11 @@ The primary metric: +0.4% [−0.8%; +1.6%]
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Feature flags in deployment | [Tier 2 · 4G · 06](../06-zero-downtime-deployment/README.md) | The basis |
-| A/B tests for recommendations, interleaving | [Tier 2 · 4E · 07](../../4e-ai-ml-infra/07-recommender-system/README.md) | Methodology |
-| Sample size | [Tier 2 · 4E · 06](../../4e-ai-ml-infra/06-llm-eval-guardrails/README.md) | Power |
-| Stitching users | [Tier 2 · 4F · 05](../../4f-data-processing/05-clickstream-analytics/README.md) | The randomization unit |
-| Batch processing | [Tier 2 · 4F · 02](../../4f-data-processing/02-batch-processing/README.md) | Computing metrics |
+| Feature flags in deployment | [Tier 2 · 4G · 06](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md) | The basis |
+| A/B tests for recommendations, interleaving | [Tier 2 · 4E · 07](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md) | Methodology |
+| Sample size | [Tier 2 · 4E · 06](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md) | Power |
+| Stitching users | [Tier 2 · 4F · 05](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md) | The randomization unit |
+| Batch processing | [Tier 2 · 4F · 02](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md) | Computing metrics |
 
 ### New terms in this problem
 
@@ -608,7 +608,7 @@ The primary metric: +0.4% [−0.8%; +1.6%]
 <details>
 <summary><b>How does an A/B test differ from a multi-armed bandit?</b></summary>
 
-An A/B test keeps the shares fixed to estimate the effect precisely; a bandit shifts traffic toward the better variant as it goes, minimizing losses but estimating the effect size less well. Bandits are good for short-term optimizations (headlines, artwork — see [recommendations](../../4e-ai-ml-infra/07-recommender-system/README.md#10-deep-dive-4-artwork-personalization-and-bandits)); A/B tests for product decisions.
+An A/B test keeps the shares fixed to estimate the effect precisely; a bandit shifts traffic toward the better variant as it goes, minimizing losses but estimating the effect size less well. Bandits are good for short-term optimizations (headlines, artwork — see [recommendations](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md#10-deep-dive-4-artwork-personalization-and-bandits)); A/B tests for product decisions.
 </details>
 
 <details>
@@ -620,7 +620,7 @@ Changes on one side affect the other (discounts in the test group take inventory
 <details>
 <summary><b>How do you experiment with search or recommendation algorithms faster?</b></summary>
 
-Interleaving — the results of two algorithms are mixed into one list for the same user; it's far more sensitive and needs less traffic to weed out candidates, with the final decision confirmed by an A/B test (see [recommendations](../../4e-ai-ml-infra/07-recommender-system/README.md#13-deep-dive-7-evaluation-and-ab-tests)).
+Interleaving — the results of two algorithms are mixed into one list for the same user; it's far more sensitive and needs less traffic to weed out candidates, with the final decision confirmed by an A/B test (see [recommendations](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md#13-deep-dive-7-evaluation-and-ab-tests)).
 </details>
 
 <details>

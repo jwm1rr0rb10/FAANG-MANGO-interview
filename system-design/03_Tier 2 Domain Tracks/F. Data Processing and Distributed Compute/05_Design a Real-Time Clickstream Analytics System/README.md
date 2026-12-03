@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4F · 05. Real-Time Clickstream Analytics
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** collecting events via SDKs (batching, offline, clock correction), in-stream enrichment (dedup, schema, bots, geolocation), stitching anonymous and signed-in users, sessions, choosing an OLAP store (Druid / Pinot / ClickHouse), raw events versus pre-aggregates, segmentation, funnel and retention queries, approximate unique counts, real-time dashboards, data quality and the tracking plan, privacy and GDPR deletion, cost
-> **Builds on:** [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README.md#11-deep-dive-5-the-aggregate-store-and-queries), [Tier 2 · 4F · 01 Stream Processing](../01-stream-processing/README.md#9-deep-dive-3-windows-triggers-and-state), [Tier 2 · 4C · 06 Time-series](../../4c-storage-databases/06-time-series-db/README.md#13-deep-dive-8-when-you-dont-need-a-tsdb), [Tier 2 · 4F · 02 Batch](../02-batch-processing/README.md#13-deep-dive-7-the-optimizer-and-data-formats), [16-observability](../../../16-observability/README.md)
+> **Builds on:** [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md#11-deep-dive-5-the-aggregate-store-and-queries), [Tier 2 · 4F · 01 Stream Processing](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#9-deep-dive-3-windows-triggers-and-state), [Tier 2 · 4C · 06 Time-series](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#13-deep-dive-8-when-you-dont-need-a-tsdb), [Tier 2 · 4F · 02 Batch](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md#13-deep-dive-7-the-optimizer-and-data-formats), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-[The click aggregator](../../../tier-1/17-ad-click-aggregator/README.md) computed **predefined** metrics (clicks per ad per minute) with billing-grade accuracy. Product analytics (like Amplitude, Mixpanel, Google Analytics) is a different problem: analysts want to ask **arbitrary questions** about events — "how many users from Poland on Android added an item to the cart but didn't pay, after release 4.2?" — and get the answer within seconds over billions of events.
+[The click aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) computed **predefined** metrics (clicks per ad per minute) with billing-grade accuracy. Product analytics (like Amplitude, Mixpanel, Google Analytics) is a different problem: analysts want to ask **arbitrary questions** about events — "how many users from Poland on Android added an item to the cart but didn't pay, after release 4.2?" — and get the answer within seconds over billions of events.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -295,7 +295,7 @@ The corrected event time = timestamp + offset = 14:12:29
 
 | Step | How |
 |:-----|:----|
-| **Dedup** | By `event_id` over a window (e.g. 24 h) with per-key state (see [stream processing](../01-stream-processing/README.md#9-deep-dive-3-windows-triggers-and-state)) |
+| **Dedup** | By `event_id` over a window (e.g. 24 h) with per-key state (see [stream processing](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#9-deep-dive-3-windows-triggers-and-state)) |
 | **Schema validation** | Against the tracking plan: unknown events and wrong types go to quarantine, not the main table |
 | **Bots** | Lists of known agents, behavioral signs (hundreds of events per second from one device) |
 | **Geolocation** | Country and city from the IP, after which **the IP is dropped** (privacy) |
@@ -366,7 +366,7 @@ With stitching: all of a_9's and u_42's events belong to resolved_user_id = u_42
 | Speed and cost | More expensive | Hundreds of times cheaper |
 | Use | Exploration, funnels | Dashboards |
 
-📘 It's the same boundary as between [a TSDB and columnar databases](../../4c-storage-databases/06-time-series-db/README.md#13-deep-dive-8-when-you-dont-need-a-tsdb): pre-aggregates over bounded dimensions are cheap, while arbitrary high-cardinality slices need a columnar store of raw events.
+📘 It's the same boundary as between [a TSDB and columnar databases](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#13-deep-dive-8-when-you-dont-need-a-tsdb): pre-aggregates over bounded dimensions are cheap, while arbitrary high-cardinality slices need a columnar store of raw events.
 
 ---
 
@@ -547,11 +547,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Event aggregation and the aggregate store | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README.md) | Pre-aggregates |
-| Stream processing, session windows | [Tier 2 · 4F · 01](../01-stream-processing/README.md) | Enrichment and sessions |
-| TSDBs versus columnar databases | [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README.md) | Choosing a store |
-| Formats and the optimizer | [Tier 2 · 4F · 02](../02-batch-processing/README.md) | The data lake |
-| Metrics and alerts | [16-observability](../../../16-observability/README.md) | Monitoring data quality |
+| Event aggregation and the aggregate store | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) | Pre-aggregates |
+| Stream processing, session windows | [Tier 2 · 4F · 01](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) | Enrichment and sessions |
+| TSDBs versus columnar databases | [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md) | Choosing a store |
+| Formats and the optimizer | [Tier 2 · 4F · 02](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md) | The data lake |
+| Metrics and alerts | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | Monitoring data quality |
 
 ### New terms in this problem
 
@@ -648,4 +648,4 @@ Through sign-in: identify on each device links its anonymous ID to a single user
 - Yang et al., *Druid: A Real-time Analytical Data Store* (SIGMOD 2014)
 - ClickHouse documentation: MergeTree, windowFunnel, uniqHLL12
 - Flajolet et al., *HyperLogLog* (2007); Apache DataSketches documentation (theta)
-- The [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README.md) and [Tier 2 · 4F · 01](../01-stream-processing/README.md) walkthroughs
+- The [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) and [Tier 2 · 4F · 01](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) walkthroughs

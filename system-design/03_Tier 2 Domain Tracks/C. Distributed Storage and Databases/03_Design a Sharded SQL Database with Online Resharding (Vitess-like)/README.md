@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4C · 03. A Sharded SQL Database With Online Resharding (like Vitess)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** a SQL routing proxy, a topology service, choosing a sharding key, hashing into a keyspace and ranges, lookup indexes for other columns, co-locating related tables, single-shard queries and scatter-gather, cross-shard JOINs and aggregates, transactions, online resharding (copy + log catch-up + verification + cutover), online schema changes, connection pooling, failover
-> **Builds on:** [06-partitioning](../../../06-partitioning/README.md), [05-replication](../../../05-replication/README.md), [04-databases](../../../04-databases/README.md), [11-distributed-transactions](../../../11-distributed-transactions/README.md), [Tier 1 · 08 Instagram](../../../tier-1/08-instagram/README.md#13-deep-dive-7-sharding-and-ids)
+> **Builds on:** [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md), [05-replication](../../../01_Fundamentals/05_Replication/README.md), [04-databases](../../../01_Fundamentals/04_Databases/README.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md), [Tier 1 · 08 Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md#13-deep-dive-7-sharding-and-ids)
 
 ---
 
@@ -347,7 +347,7 @@ SELECT o.id, p.name FROM orders o JOIN products p ON o.product_id = p.id WHERE o
 |:-----|:---------|
 | A transaction in one shard | Full MySQL ACID |
 | A transaction across several shards, "one by one" mode | The router commits shards sequentially; a failure midway leaves some shards committed and others not — **not atomic** |
-| Two-phase commit (2PC) | Atomic, but slower, and blocking if the coordinator fails (see [11-distributed-transactions](../../../11-distributed-transactions/README.md)) |
+| Two-phase commit (2PC) | Atomic, but slower, and blocking if the coordinator fails (see [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md)) |
 | **The best path** | A data design where transactions are single-shard; cross-shard processes as sagas |
 
 ### Global uniqueness
@@ -361,11 +361,11 @@ SELECT o.id, p.name FROM orders o JOIN products p ON o.product_id = p.id WHERE o
 3. A conflict in the lookup → the email is taken
 ```
 
-It's the same "reserve → create" idea as for usernames in [the global profile service](../../4b-social-media/04-global-profile-service/README.md#11-deep-dive-5-globally-unique-usernames).
+It's the same "reserve → create" idea as for usernames in [the global profile service](../../B.%20Consumer-Scale%20Social%20and%20Media/04_Design%20a%20Global%20User%20Profile%20Service/README.md#11-deep-dive-5-globally-unique-usernames).
 
 ### Auto-increment
 
-📘 `AUTO_INCREMENT` in each shard produces repeating IDs. Fixes: **sequences** — a separate unsharded table handing out blocks of IDs (Vitess sequences), or Snowflake-like IDs (see [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README.md)).
+📘 `AUTO_INCREMENT` in each shard produces repeating IDs. Fixes: **sequences** — a separate unsharded table handing out blocks of IDs (Vitess sequences), or Snowflake-like IDs (see [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md)).
 
 ---
 
@@ -546,11 +546,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| The partition key, rebalancing, secondary indexes | [06-partitioning](../../../06-partitioning/README.md) | The basis of sharding |
-| Replication, failover | [05-replication](../../../05-replication/README.md) | A shard = a primary + replicas |
-| Transactions, locks | [04-databases](../../../04-databases/README.md) | ACID within a shard, online ALTERs |
-| 2PC, sagas, CDC | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | Cross-shard transactions, analytics |
-| The shard in the ID | [Tier 1 · 08](../../../tier-1/08-instagram/README.md#13-deep-dive-7-sharding-and-ids) | An alternative approach to routing |
+| The partition key, rebalancing, secondary indexes | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md) | The basis of sharding |
+| Replication, failover | [05-replication](../../../01_Fundamentals/05_Replication/README.md) | A shard = a primary + replicas |
+| Transactions, locks | [04-databases](../../../01_Fundamentals/04_Databases/README.md) | ACID within a shard, online ALTERs |
+| 2PC, sagas, CDC | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | Cross-shard transactions, analytics |
+| The shard in the ID | [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md#13-deep-dive-7-sharding-and-ids) | An alternative approach to routing |
 
 ### New terms in this problem
 
@@ -647,4 +647,4 @@ Send reads that need fresh data to the primary and the rest to replicas. Or pass
 - Sugu Sougoumarane's talks on building Vitess at YouTube
 - Slack Engineering, *Scaling Datastores at Slack with Vitess* (2020)
 - GitHub Engineering articles on gh-ost and scaling MySQL
-- The [06-partitioning](../../../06-partitioning/README.md) topic
+- The [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md) topic

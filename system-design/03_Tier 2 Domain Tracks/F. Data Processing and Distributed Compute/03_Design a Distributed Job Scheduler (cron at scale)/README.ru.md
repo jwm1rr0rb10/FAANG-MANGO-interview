@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~4–5 ч
 > **Ключевые аспекты:** поиск задач, которым пора запускаться, и колесо таймеров, пики «в начале часа», разделение задач между планировщиками и лизы с fencing, «ровно один раз» на практике (уникальный запуск + повторы + идемпотентность), очереди и воркеры с лизами, защита целевых систем, политики повторов, параллельных и пропущенных запусков, приоритеты и справедливость между арендаторами, часовые пояса и переход на летнее время, зависимости и наблюдаемость
-> **Опирается на:** [08-consensus](../../../08-consensus/README_RU.md#10-split-brain-и-fencing-токены), [10-idempotency](../../../10-idempotency/README_RU.md), [Tier 2 · 4C · 02 Coordination](../../4c-storage-databases/02-coordination-service/README_RU.md), [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#13-движки-рабочих-процессов), [Tier 1 · 18 Message Queue](../../../tier-1/18-distributed-message-queue/README_RU.md)
+> **Опирается на:** [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#10-split-brain-и-fencing-токены), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.ru.md), [Tier 2 · 4C · 02 Coordination](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#13-движки-рабочих-процессов), [Tier 1 · 18 Message Queue](../../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md)
 
 ---
 
@@ -296,8 +296,8 @@ flowchart TB
 
 | Решение | Почему |
 |:--------|:-------|
-| Лиза на шард с ограниченным сроком | Автоматический переход при отказе (см. [сервис координации](../../4c-storage-databases/02-coordination-service/README_RU.md)) |
-| **Fencing-токен** (эпоха лизы) в каждой записи | Планировщик, «проснувшийся» после паузы сборки мусора с истёкшей лизой, не сможет создать запуски — БД отклонит запись со старой эпохой (см. [08-consensus](../../../08-consensus/README_RU.md#10-split-brain-и-fencing-токены)) |
+| Лиза на шард с ограниченным сроком | Автоматический переход при отказе (см. [сервис координации](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md)) |
+| **Fencing-токен** (эпоха лизы) в каждой записи | Планировщик, «проснувшийся» после паузы сборки мусора с истёкшей лизой, не сможет создать запуски — БД отклонит запись со старой эпохой (см. [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#10-split-brain-и-fencing-токены)) |
 | Новый владелец сканирует шард от последнего зафиксированного времени | Запуски, которые должен был создать упавший планировщик, не теряются |
 | Балансировка шардов между планировщиками | Равномерная нагрузка |
 
@@ -342,7 +342,7 @@ sequenceDiagram
 ```
 
 > [!IMPORTANT]
-> **Сигнал Senior+:** честно сказать, что exactly-once выполнения не бывает, и собрать «эффективно один раз» из **уникального запуска + at-least-once выполнения + идемпотентности по run_id** на стороне цели (см. [10-idempotency](../../../10-idempotency/README_RU.md)).
+> **Сигнал Senior+:** честно сказать, что exactly-once выполнения не бывает, и собрать «эффективно один раз» из **уникального запуска + at-least-once выполнения + идемпотентности по run_id** на стороне цели (см. [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.ru.md)).
 
 | Тип задачи | Семантика |
 |:-----------|:----------|
@@ -426,7 +426,7 @@ sequenceDiagram
 | **Вытеснение** на общих пулах | Долгие низкоприоритетные задачи прерываются сигналом (с возможностью сохранить состояние), если нужны ресурсы для критичных |
 | Отдельные пулы для критичных задач | Изоляция |
 
-📘 Те же идеи, что в [GPU-кластере](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#9-deep-dive-3-мультиарендность-и-справедливость), только задачи короче и их намного больше.
+📘 Те же идеи, что в [GPU-кластере](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#9-deep-dive-3-мультиарендность-и-справедливость), только задачи короче и их намного больше.
 
 ---
 
@@ -465,7 +465,7 @@ sequenceDiagram
 
 ### Зависимости
 
-📘 «Задача B после успеха A» — уже **рабочий процесс** (DAG). Простые зависимости поддерживаются планировщиком (запуск по событию завершения), сложные — передаются движку рабочих процессов (Airflow, Temporal; см. [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#13-движки-рабочих-процессов)), а планировщик запускает весь процесс по расписанию.
+📘 «Задача B после успеха A» — уже **рабочий процесс** (DAG). Простые зависимости поддерживаются планировщиком (запуск по событию завершения), сложные — передаются движку рабочих процессов (Airflow, Temporal; см. [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#13-движки-рабочих-процессов)), а планировщик запускает весь процесс по расписанию.
 
 ### Наблюдаемость
 
@@ -524,11 +524,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Лизы и fencing | [08-consensus](../../../08-consensus/README_RU.md) | Владение шардами |
-| Идемпотентность | [10-idempotency](../../../10-idempotency/README_RU.md) | Эффективно один раз |
-| Сервис координации | [Tier 2 · 4C · 02](../../4c-storage-databases/02-coordination-service/README_RU.md) | Лизы шардов |
-| Движки рабочих процессов | [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md) | Зависимости |
-| Очереди с тайм-аутом видимости | [Tier 1 · 18](../../../tier-1/18-distributed-message-queue/README_RU.md) | Отправка запусков |
+| Лизы и fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | Владение шардами |
+| Идемпотентность | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.ru.md) | Эффективно один раз |
+| Сервис координации | [Tier 2 · 4C · 02](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md) | Лизы шардов |
+| Движки рабочих процессов | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md) | Зависимости |
+| Очереди с тайм-аутом видимости | [Tier 1 · 18](../../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md) | Отправка запусков |
 
 ### Новые понятия этой задачи
 
@@ -625,4 +625,4 @@ sequenceDiagram
 - Varghese, Lauck, *Hashed and Hierarchical Timing Wheels* (SOSP 1987)
 - Kleppmann, *How to do distributed locking* (2016) — лизы и fencing
 - Документация Kubernetes CronJob (политики concurrency и пропущенных запусков)
-- Разбор [Tier 1 · 18 Message Queue](../../../tier-1/18-distributed-message-queue/README_RU.md)
+- Разбор [Tier 1 · 18 Message Queue](../../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md)

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 05. A Safety-Critical Real-Time Control System
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** hard deadlines and the control loop's budget, determinism (WCET, static memory, time-triggered scheduling, priority inversion), the fault model (fail-stop, wrong output, radiation upsets, Byzantine faults), redundancy architectures (duplex, self-checking pairs, triple modular redundancy with voting), reliability in numbers, sensor redundancy and mid-value selection, common-mode failures and diversity, safe states and FDIR, deterministic networks and mixed-criticality partitioning, standards and verification
-> **Builds on:** [08-consensus](../../../08-consensus/README.md#2-why-its-hard-failure-models-and-flp) (failure models, 3f + 1), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [Tier 2 · 4J · 02 OTA](../02-ota-updates/README.md#9-deep-dive-3-ab-partitions-and-atomic-installation), [Tier 2 · 4J · 01 Telemetry](../01-telemetry-pipeline/README.md#14-deep-dive-8-rocket-telemetry-security-and-privacy), [Tier 2 · 4G · 05 Disaster Recovery](../../4g-networking-reliability/05-disaster-recovery/README.md)
+> **Builds on:** [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#2-why-its-hard-failure-models-and-flp) (failure models, 3f + 1), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [Tier 2 · 4J · 02 OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#9-deep-dive-3-ab-partitions-and-atomic-installation), [Tier 2 · 4J · 01 Telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#14-deep-dive-8-rocket-telemetry-security-and-privacy), [Tier 2 · 4G · 05 Disaster Recovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md)
 
 ---
 
@@ -303,7 +303,7 @@ flowchart LR
 
 ### Byzantine faults
 
-📘 If a faulty channel can tell channel 2 "the value is 100" and channel 3 "the value is 0", simple voting breaks: the channels see different pictures. Reaching agreement with f Byzantine faults requires **3f + 1** participants (as in [consensus](../../../08-consensus/README.md#2-why-its-hard-failure-models-and-flp)), or **signed messages** and broadcast buses where every recipient is guaranteed to see the same thing.
+📘 If a faulty channel can tell channel 2 "the value is 100" and channel 3 "the value is 0", simple voting breaks: the channels see different pictures. Reaching agreement with f Byzantine faults requires **3f + 1** participants (as in [consensus](../../../01_Fundamentals/08_Consensus/README.md#2-why-its-hard-failure-models-and-flp)), or **signed messages** and broadcast buses where every recipient is guaranteed to see the same thing.
 
 | Decision | Why |
 |:---------|:----|
@@ -485,9 +485,9 @@ stateDiagram-v2
 
 | Decision | Why |
 |:---------|:----|
-| Telemetry on the health of channels and sensors | Detecting degradation before a failure (see [telemetry](../01-telemetry-pipeline/README.md#14-deep-dive-8-rocket-telemetry-security-and-privacy)) |
+| Telemetry on the health of channels and sensors | Detecting degradation before a failure (see [telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#14-deep-dive-8-rocket-telemetry-security-and-privacy)) |
 | A "black box" | Investigations |
-| Updates — re-verified and gradual | Changing safety software requires the same process (see [OTA](../02-ota-updates/README.md#9-deep-dive-3-ab-partitions-and-atomic-installation)) |
+| Updates — re-verified and gradual | Changing safety software requires the same process (see [OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#9-deep-dive-3-ab-partitions-and-atomic-installation)) |
 
 ---
 
@@ -528,11 +528,11 @@ stateDiagram-v2
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Failure models, 3f + 1 | [08-consensus](../../../08-consensus/README.md) | Byzantine faults |
-| Reliability patterns | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | Detection and isolation |
-| A/B and automatic fallback | [Tier 2 · 4J · 02](../02-ota-updates/README.md) | Updating critical software |
-| Rocket telemetry | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Channel health |
-| Common-mode failures | [Tier 2 · 4G · 05](../../4g-networking-reliability/05-disaster-recovery/README.md) | Hidden dependencies |
+| Failure models, 3f + 1 | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Byzantine faults |
+| Reliability patterns | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | Detection and isolation |
+| A/B and automatic fallback | [Tier 2 · 4J · 02](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) | Updating critical software |
+| Rocket telemetry | [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) | Channel health |
+| Common-mode failures | [Tier 2 · 4G · 05](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md) | Hidden dependencies |
 
 ### New terms in this problem
 
@@ -635,4 +635,4 @@ A car is mass-produced and cheap — more often two self-checking pairs rather t
 - Lamport, Shostak, Pease, *The Byzantine Generals Problem* (1982)
 - Kopetz, *Real-Time Systems: Design Principles for Distributed Embedded Applications*
 - ISO 26262, DO-178C — overviews of the functional safety standards
-- The [08-consensus](../../../08-consensus/README.md) topic
+- The [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) topic

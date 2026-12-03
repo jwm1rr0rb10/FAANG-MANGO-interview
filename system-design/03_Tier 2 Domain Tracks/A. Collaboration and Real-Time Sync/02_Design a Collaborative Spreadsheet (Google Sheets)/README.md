@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4A · 02. Google Sheets (Collaborative Spreadsheets)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** cell-level conflicts, structural operations (inserting and deleting rows and columns), stable row and column identifiers, the formula dependency graph, incremental recalculation and topological sorting, circular references, range dependencies, where to compute — in the browser or on the server, storing large sheets in chunks
-> **Builds on:** [Tier 2 · 4A · 01 Google Docs](../01-google-docs/README.md) (OT, the document server, the log and snapshots), [12-communication](../../../12-communication/README.md#8-scaling-websockets), [08-consensus](../../../08-consensus/README.md#9-leases-and-leader-election-for-applications), [14-storage-types](../../../14-storage-types/README.md)
+> **Builds on:** [Tier 2 · 4A · 01 Google Docs](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.md) (OT, the document server, the log and snapshots), [12-communication](../../../01_Fundamentals/12_Communication/README.md#8-scaling-websockets), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#9-leases-and-leader-election-for-applications), [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md)
 
 ---
 
@@ -543,10 +543,10 @@ A snapshot = a set of chunks; when a chunk changes, only it is rewritten
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| The owning server, the log, snapshots, cursors | [Tier 2 · 4A · 01](../01-google-docs/README.md) | The system's skeleton |
-| OT for sequences | [Tier 2 · 4A · 01](../01-google-docs/README.md#8-deep-dive-2-operational-transformation) | Row and column order |
-| Leases and fencing | [08-consensus](../../../08-consensus/README.md#9-leases-and-leader-election-for-applications) | The sheet's owner |
-| Object storage | [14-storage-types](../../../14-storage-types/README.md) | Snapshot chunks |
+| The owning server, the log, snapshots, cursors | [Tier 2 · 4A · 01](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.md) | The system's skeleton |
+| OT for sequences | [Tier 2 · 4A · 01](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.md#8-deep-dive-2-operational-transformation) | Row and column order |
+| Leases and fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#9-leases-and-leader-election-for-applications) | The sheet's owner |
+| Object storage | [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md) | Snapshot chunks |
 
 ### New terms in this problem
 
@@ -637,7 +637,7 @@ You could: cells as LWW registers, row and column order as a CRDT sequence — t
 
 ### Further reading
 
-- The [Tier 2 · 4A · 01 Google Docs](../01-google-docs/README.md) walkthrough
+- The [Tier 2 · 4A · 01 Google Docs](../01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.md) walkthrough
 - Google Workspace Blog — articles on the Sheets calculation engine and WasmGC (2024)
 - Microsoft documentation on Excel's recalculation and calculation chain
 - Sestoft, *Spreadsheet Implementation Technology: Basics and Extensions* (MIT Press, 2014)

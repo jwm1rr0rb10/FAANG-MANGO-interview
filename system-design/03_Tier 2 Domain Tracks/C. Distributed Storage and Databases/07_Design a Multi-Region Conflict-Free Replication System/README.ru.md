@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** strong eventual consistency, CRDT на основе состояния, операций и дельт, отслеживание причинности (часы Лэмпорта, векторные часы, version vectors, dotted version vectors), каталог CRDT (счётчики, регистры, множества, карты, последовательности), причинная консистентность и причинная доставка, anti-entropy и синхронизация офлайн-устройств, сборка мусора метаданных и причинная стабильность, теорема CALM и инварианты, требующие координации
-> **Опирается на:** [Tier 2 · 4B · 05 Active-active Feed](../../4b-social-media/05-active-active-feed/README_RU.md#7-deep-dive-2-данные-без-конфликтов) (G-Counter, LWW, HLC), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README_RU.md#8-deep-dive-3-версии-и-конфликты) (векторные часы), [Tier 2 · 4A · 01 Google Docs](../../4a-realtime-collaboration/01-google-docs/README_RU.md#9-deep-dive-3-crdt) (CRDT для текста), [07-consistency-models](../../../07-consistency-models/README_RU.md), [08-consensus](../../../08-consensus/README_RU.md)
+> **Опирается на:** [Tier 2 · 4B · 05 Active-active Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.ru.md#7-deep-dive-2-данные-без-конфликтов) (G-Counter, LWW, HLC), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md#8-deep-dive-3-версии-и-конфликты) (векторные часы), [Tier 2 · 4A · 01 Google Docs](../../A.%20Collaboration%20and%20Real-Time%20Sync/01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.ru.md#9-deep-dive-3-crdt) (CRDT для текста), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md)
 
 ---
 
@@ -51,7 +51,7 @@
 
 ## 0. Чему учит эта задача
 
-В [active-active ленте](../../4b-social-media/05-active-active-feed/README_RU.md) мы применили несколько приёмов — G-Counter, LWW на маленьких ключах, гибридные часы — для конкретного продукта. Здесь задача шире: спроектировать **слой репликации общего назначения**, где каждый регион и даже офлайн-устройство принимает записи локально, а все реплики **гарантированно сходятся** — без координации и без потерь изменений.
+В [active-active ленте](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.ru.md) мы применили несколько приёмов — G-Counter, LWW на маленьких ключах, гибридные часы — для конкретного продукта. Здесь задача шире: спроектировать **слой репликации общего назначения**, где каждый регион и даже офлайн-устройство принимает записи локально, а все реплики **гарантированно сходятся** — без координации и без потерь изменений.
 
 Это задача про **теорию, применённую к системе**: какие математические свойства нужны операции слияния, как отслеживать причинность, как не утонуть в метаданных и где проходит граница того, что вообще можно сделать без координации.
 
@@ -336,7 +336,7 @@ B ≤ A?  US: 2 > 1 — нет
 
 ### Последовательности
 
-📘 Для списков и текста — RGA, YATA (Yjs), Logoot: каждый элемент имеет уникальный идентификатор и позицию относительно соседей (подробно — в [Google Docs](../../4a-realtime-collaboration/01-google-docs/README_RU.md#9-deep-dive-3-crdt)).
+📘 Для списков и текста — RGA, YATA (Yjs), Logoot: каждый элемент имеет уникальный идентификатор и позицию относительно соседей (подробно — в [Google Docs](../../A.%20Collaboration%20and%20Real-Time%20Sync/01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.ru.md#9-deep-dive-3-crdt)).
 
 ---
 
@@ -346,7 +346,7 @@ B ≤ A?  US: 2 > 1 — нет
 
 ### Причинная консистентность
 
-📘 **Причинная консистентность**: если B причинно зависит от A, любая реплика показывает B только после A. Одновременные (независимые) обновления могут появляться в разном порядке. Это **самая сильная модель, совместимая с доступностью** при разрывах сети (см. [07-consistency-models](../../../07-consistency-models/README_RU.md)).
+📘 **Причинная консистентность**: если B причинно зависит от A, любая реплика показывает B только после A. Одновременные (независимые) обновления могут появляться в разном порядке. Это **самая сильная модель, совместимая с доступностью** при разрывах сети (см. [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md)).
 
 | Гарантия | Пример |
 |:---------|:-------|
@@ -413,7 +413,7 @@ sequenceDiagram
 
 ### Anti-entropy между регионами
 
-📘 Причинная рассылка может терять сообщения при сбоях. **Anti-entropy** периодически сравнивает реплики (деревья Меркла по диапазонам ключей, как в [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README_RU.md#10-deep-dive-5-восстановление-реплик--read-repair-и-деревья-меркла)) и обменивается недостающими состояниями — для state/delta-CRDT это безопасно при любом порядке.
+📘 Причинная рассылка может терять сообщения при сбоях. **Anti-entropy** периодически сравнивает реплики (деревья Меркла по диапазонам ключей, как в [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md#10-deep-dive-5-восстановление-реплик--read-repair-и-деревья-меркла)) и обменивается недостающими состояниями — для state/delta-CRDT это безопасно при любом порядке.
 
 ---
 
@@ -547,11 +547,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| G-Counter, LWW, HLC | [Tier 2 · 4B · 05](../../4b-social-media/05-active-active-feed/README_RU.md) | Базовые приёмы |
-| Векторные часы, сиблинги | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README_RU.md#8-deep-dive-3-версии-и-конфликты) | Причинность |
-| CRDT для текста | [Tier 2 · 4A · 01](../../4a-realtime-collaboration/01-google-docs/README_RU.md#9-deep-dive-3-crdt) | Последовательности |
-| Модели консистентности | [07-consistency-models](../../../07-consistency-models/README_RU.md) | SEC, причинная консистентность |
-| Консенсус | [08-consensus](../../../08-consensus/README_RU.md) | Операции с инвариантами |
+| G-Counter, LWW, HLC | [Tier 2 · 4B · 05](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.ru.md) | Базовые приёмы |
+| Векторные часы, сиблинги | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md#8-deep-dive-3-версии-и-конфликты) | Причинность |
+| CRDT для текста | [Tier 2 · 4A · 01](../../A.%20Collaboration%20and%20Real-Time%20Sync/01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.ru.md#9-deep-dive-3-crdt) | Последовательности |
+| Модели консистентности | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md) | SEC, причинная консистентность |
+| Консенсус | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | Операции с инвариантами |
 
 ### Новые понятия этой задачи
 
@@ -595,7 +595,7 @@ LWW сходится, но теряет одновременные измене�
 <details>
 <summary><b>Можно ли получить причинную консистентность без векторов?</b></summary>
 
-Можно приблизиться, если у каждого объекта один «домашний» регион, через который проходят его записи (как в [сервисе профилей](../../4b-social-media/04-global-profile-service/README_RU.md)), — тогда порядок задаёт этот регион. Но для записей в любой регион и офлайн без отслеживания зависимостей не обойтись.
+Можно приблизиться, если у каждого объекта один «домашний» регион, через который проходят его записи (как в [сервисе профилей](../../B.%20Consumer-Scale%20Social%20and%20Media/04_Design%20a%20Global%20User%20Profile%20Service/README.ru.md)), — тогда порядок задаёт этот регион. Но для записей в любой регион и офлайн без отслеживания зависимостей не обойтись.
 </details>
 
 <details>

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 01. An LLM Serving System (like ChatGPT)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** the prefill and decode phases, why generation is bound by memory bandwidth, the KV cache and its size, PagedAttention, static and continuous batching, request scheduling, token streaming and cancellation, routing that accounts for the prefix cache, model parallelism, quantization and speculative decoding, GPU autoscaling and the cost per token, storing conversations and moderation
-> **Builds on:** [12-communication](../../../12-communication/README.md#7-server--client-polling-long-polling-sse-websocket), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README.md), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [Tier 2 · 4D · 07 RTB](../../4d-ecommerce-fintech/07-ad-auction-rtb/README.md#6-deep-dive-1-the-latency-budget), [01-scaling-basics](../../../01-scaling-basics/README.md)
+> **Builds on:** [12-communication](../../../01_Fundamentals/12_Communication/README.md#7-server--client-polling-long-polling-sse-websocket), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [Tier 2 · 4D · 07 RTB](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/07_Design%20an%20Ad%20Auction%20or%20Real-Time%20Bidding%20System/README.md#6-deep-dive-1-the-latency-budget), [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md)
 
 ---
 
@@ -397,7 +397,7 @@ sequenceDiagram
 
 | Decision | Why |
 |:---------|:----|
-| **SSE** (or WebSocket) | A server → client stream over ordinary HTTP (see [12-communication](../../../12-communication/README.md#7-server--client-polling-long-polling-sse-websocket)) |
+| **SSE** (or WebSocket) | A server → client stream over ordinary HTTP (see [12-communication](../../../01_Fundamentals/12_Communication/README.md#7-server--client-polling-long-polling-sse-websocket)) |
 | Sending small batches of tokens | Less overhead, smooth output |
 | **Cancelling when the connection closes** | No GPU time is spent on an answer nobody will read |
 | Backpressure | A slow client — a buffer in the orchestrator; generation doesn't wait for the client |
@@ -511,7 +511,7 @@ With a batch half that size (for latency) — the cost is roughly double
 
 ### Limits
 
-📘 Limits are counted **in tokens** (input + output per minute), not requests: a 100,000-token request costs hundreds of times more than a short one (see [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md)). Output tokens aren't known in advance — `max_tokens` is reserved, and the difference is returned after generation.
+📘 Limits are counted **in tokens** (input + output per minute), not requests: a 100,000-token request costs hundreds of times more than a short one (see [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md)). Output tokens aren't known in advance — `max_tokens` is reserved, and the difference is returned after generation.
 
 ---
 
@@ -584,10 +584,10 @@ TTFT, TPOT, tokens/s per node, GPU utilization, KV cache usage, queue depth and 
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| SSE and long-lived connections | [12-communication](../../../12-communication/README.md) | Token streaming |
-| Limits | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md) | Limits in tokens |
-| Load shedding, degradation | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | An overloaded cluster |
-| A latency budget | [Tier 2 · 4D · 07](../../4d-ecommerce-fintech/07-ad-auction-rtb/README.md) | TTFT and TPOT as SLOs |
+| SSE and long-lived connections | [12-communication](../../../01_Fundamentals/12_Communication/README.md) | Token streaming |
+| Limits | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md) | Limits in tokens |
+| Load shedding, degradation | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | An overloaded cluster |
+| A latency budget | [Tier 2 · 4D · 07](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/07_Design%20an%20Ad%20Auction%20or%20Real-Time%20Bidding%20System/README.md) | TTFT and TPOT as SLOs |
 
 ### New terms in this problem
 

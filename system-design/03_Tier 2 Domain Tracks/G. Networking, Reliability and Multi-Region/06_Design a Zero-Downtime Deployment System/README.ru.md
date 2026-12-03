@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** стратегии выкладки (rolling, blue-green, canary, теневой трафик, feature flags), механика постепенной замены и дренаж, canary с автоматическим анализом и статистикой, откат против исправления вперёд, совместимость версий N и N+1, миграции схемы по схеме expand–contract и онлайн-DDL, feature flags как отделение выкладки от релиза, волны по ячейкам и регионам, конфигурация как код, метрики DORA, stateful-сервисы
-> **Опирается на:** [Tier 2 · 4G · 04 Service Discovery](../04-service-discovery/README_RU.md#7-deep-dive-1-регистрация-и-снятие-с-учёта) (корректное завершение), [Tier 2 · 4G · 01 API Gateway](../01-api-gateway/README_RU.md#12-deep-dive-6-control-plane-и-конфигурация), [Tier 2 · 4E · 06 Eval](../../4e-ai-ml-infra/06-llm-eval-guardrails/README_RU.md#8-deep-dive-2-наборы-данных) (статистика), [Tier 2 · 4F · 06 Autoscaling](../../4f-data-processing/06-autoscaling/README_RU.md), [04-databases](../../../04-databases/README_RU.md)
+> **Опирается на:** [Tier 2 · 4G · 04 Service Discovery](../04_Design%20a%20Service%20Discovery%20System/README.ru.md#7-deep-dive-1-регистрация-и-снятие-с-учёта) (корректное завершение), [Tier 2 · 4G · 01 API Gateway](../01_Design%20an%20API%20Gateway/README.ru.md#12-deep-dive-6-control-plane-и-конфигурация), [Tier 2 · 4E · 06 Eval](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.ru.md#8-deep-dive-2-наборы-данных) (статистика), [Tier 2 · 4F · 06 Autoscaling](../../F.%20Data%20Processing%20and%20Distributed%20Compute/06_Design%20an%20Autoscaling%20System/README.ru.md), [04-databases](../../../01_Fundamentals/04_Databases/README.ru.md)
 
 ---
 
@@ -283,7 +283,7 @@ flowchart LR
 5. Процесс завершается
 ```
 
-📘 Подробно о корректном завершении и распространении изменений — в [service discovery](../04-service-discovery/README_RU.md#7-deep-dive-1-регистрация-и-снятие-с-учёта).
+📘 Подробно о корректном завершении и распространении изменений — в [service discovery](../04_Design%20a%20Service%20Discovery%20System/README.ru.md#7-deep-dive-1-регистрация-и-снятие-с-учёта).
 
 ### Новые поды
 
@@ -325,7 +325,7 @@ Canary (новая версия)               — 5% трафика
 
 ### Решение
 
-📘 Для каждой метрики — статистический тест (например, Манна — Уитни для распределений задержки), оценка «лучше / так же / хуже» и итоговая оценка. Как показали оценки, **мощность** теста зависит от трафика: для малонагруженных сервисов canary нужно больше процентов или больше времени (та же логика, что [размер выборки в оценках LLM](../../4e-ai-ml-infra/06-llm-eval-guardrails/README_RU.md#8-deep-dive-2-наборы-данных)).
+📘 Для каждой метрики — статистический тест (например, Манна — Уитни для распределений задержки), оценка «лучше / так же / хуже» и итоговая оценка. Как показали оценки, **мощность** теста зависит от трафика: для малонагруженных сервисов canary нужно больше процентов или больше времени (та же логика, что [размер выборки в оценках LLM](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.ru.md#8-deep-dive-2-наборы-данных)).
 
 ### Шаги и откат
 
@@ -485,7 +485,7 @@ flowchart LR
 
 ### Конфигурация — тоже выкладка
 
-📘 Многие крупные аварии вызваны изменением **конфигурации**, а не кода: неверное правило маршрутизации, лимит, флаг. Поэтому конфигурация идёт через тот же конвейер: ревью, проверки, волны, автоматический откат (см. [control plane шлюза](../01-api-gateway/README_RU.md#12-deep-dive-6-control-plane-и-конфигурация)).
+📘 Многие крупные аварии вызваны изменением **конфигурации**, а не кода: неверное правило маршрутизации, лимит, флаг. Поэтому конфигурация идёт через тот же конвейер: ревью, проверки, волны, автоматический откат (см. [control plane шлюза](../01_Design%20an%20API%20Gateway/README.ru.md#12-deep-dive-6-control-plane-и-конфигурация)).
 
 ### Цепочка поставки
 
@@ -566,11 +566,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Корректное завершение | [Tier 2 · 4G · 04](../04-service-discovery/README_RU.md) | Дренаж при замене |
-| Безопасная раздача конфигурации | [Tier 2 · 4G · 01](../01-api-gateway/README_RU.md) | Конфигурация как выкладка |
-| Статистика выборок | [Tier 2 · 4E · 06](../../4e-ai-ml-infra/06-llm-eval-guardrails/README_RU.md) | Мощность canary |
-| Ёмкость при выкладке | [Tier 2 · 4F · 06](../../4f-data-processing/06-autoscaling/README_RU.md) | maxSurge и запас |
-| Базы данных | [04-databases](../../../04-databases/README_RU.md) | Миграции |
+| Корректное завершение | [Tier 2 · 4G · 04](../04_Design%20a%20Service%20Discovery%20System/README.ru.md) | Дренаж при замене |
+| Безопасная раздача конфигурации | [Tier 2 · 4G · 01](../01_Design%20an%20API%20Gateway/README.ru.md) | Конфигурация как выкладка |
+| Статистика выборок | [Tier 2 · 4E · 06](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.ru.md) | Мощность canary |
+| Ёмкость при выкладке | [Tier 2 · 4F · 06](../../F.%20Data%20Processing%20and%20Distributed%20Compute/06_Design%20an%20Autoscaling%20System/README.ru.md) | maxSurge и запас |
+| Базы данных | [04-databases](../../../01_Fundamentals/04_Databases/README.ru.md) | Миграции |
 
 ### Новые понятия этой задачи
 
@@ -608,7 +608,7 @@ flowchart LR
 <details>
 <summary><b>Как выкатывать изменения модели машинного обучения?</b></summary>
 
-Как код: модель — артефакт с версией; теневой режим (предсказывает, но не используется), canary с бизнес-метриками и метриками качества, быстрый откат на предыдущую модель (см. [сервис инференса](../../4e-ai-ml-infra/09-ml-inference-service/README_RU.md#12-deep-dive-6-выкладка-и-горячая-замена-моделей)).
+Как код: модель — артефакт с версией; теневой режим (предсказывает, но не используется), canary с бизнес-метриками и метриками качества, быстрый откат на предыдущую модель (см. [сервис инференса](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.ru.md#12-deep-dive-6-выкладка-и-горячая-замена-моделей)).
 </details>
 
 <details>

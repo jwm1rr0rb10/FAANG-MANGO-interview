@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4D · 07. An Ad Auction / Real-Time Bidding
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** the RTB ecosystem (publisher, exchange, DSP), the OpenRTB protocol, a ~100 ms latency budget, fanning out bid requests with timeouts, auction mechanics (first and second price, floor prices), DSP internals (targeting, CTR prediction, computing the bid, bid shading), budget pacing, enforcing budgets in a distributed system, frequency capping, events and billing, scaling to millions of requests per second
-> **Builds on:** [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README.md), [Tier 2 · 4D · 05 Fraud](../05-fraud-detection/README.md#7-deep-dive-1-the-latency-budget-and-behavior-on-failure), [Tier 2 · 4B · 01 TikTok Feed](../../4b-social-media/01-tiktok-feed/README.md#9-deep-dive-3-multi-stage-ranking), [Tier 2 · 4C · 07 Conflict-free Replication](../../4c-storage-databases/07-conflict-free-replication/README.md#12-deep-dive-7-the-limits--invariants-and-coordination) (escrow), [13-reliability-patterns](../../../13-reliability-patterns/README.md)
+> **Builds on:** [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md), [Tier 2 · 4D · 05 Fraud](../05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md#7-deep-dive-1-the-latency-budget-and-behavior-on-failure), [Tier 2 · 4B · 01 TikTok Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md#9-deep-dive-3-multi-stage-ranking), [Tier 2 · 4C · 07 Conflict-free Replication](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md#12-deep-dive-7-the-limits--invariants-and-coordination) (escrow), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md)
 
 ---
 
@@ -333,7 +333,7 @@ Value €2.00:
 ```
 
 > [!TIP]
-> pCTR/pCVR models use the same multi-stage approach as in [the feed](../../4b-social-media/01-tiktok-feed/README.md#9-deep-dive-3-multi-stage-ranking): a cheap filter, then an accurate model on a few candidates. Calibrating the probabilities matters — the bid is directly proportional to them.
+> pCTR/pCVR models use the same multi-stage approach as in [the feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md#9-deep-dive-3-multi-stage-ranking): a cheap filter, then an accurate model on a few candidates. Calibrating the probabilities matters — the bid is directly proportional to them.
 
 ---
 
@@ -403,7 +403,7 @@ sequenceDiagram
 
 | Decision | Why |
 |:---------|:----|
-| **Budget shares (escrow)** handed to bidders | The bid decision is local, with no network call (the same technique as in [4C · 07](../../4c-storage-databases/07-conflict-free-replication/README.md#12-deep-dive-7-the-limits--invariants-and-coordination)) |
+| **Budget shares (escrow)** handed to bidders | The bid decision is local, with no network call (the same technique as in [4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md#12-deep-dive-7-the-limits--invariants-and-coordination)) |
 | A bidder counts **potential** spend from its bids, not just confirmed spend | Wins are confirmed with a delay |
 | **Shrinking shares** toward the end of the budget | The less that remains, the less each bidder gets — a more precise stop |
 | Stopping at a threshold | Once the global remainder is less than the sum of issued shares, no new ones are issued |
@@ -449,7 +449,7 @@ A conversion (hours to days later)    → attribution, pCVR training
 
 | Decision | Why |
 |:---------|:----|
-| Every event → Kafka → an aggregator | The same pipeline as in [the click aggregator](../../../tier-1/17-ad-click-aggregator/README.md): dedup, anti-fraud, event windows, reconciliation |
+| Every event → Kafka → an aggregator | The same pipeline as in [the click aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md): dedup, anti-fraud, event windows, reconciliation |
 | **Debiting the budget per impression** (or per the exchange's confirmation) | The advertiser pays for a real impression |
 | Dedup by impression ID | Repeated pixels don't debit twice |
 | Reconciling with the exchange | The exchange's win report versus the DSP's own accounting |
@@ -507,11 +507,11 @@ A conversion (hours to days later)    → attribution, pCVR training
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Click aggregation and billing | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README.md) | Events after the auction |
-| A latency budget on the critical path | [Tier 2 · 4D · 05](../05-fraud-detection/README.md) | Responding within tens of ms |
-| Multi-stage ranking | [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README.md) | Selecting and scoring ads |
-| Escrow | [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README.md) | Budget shares for bidders |
-| Load shedding | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | No-bids under overload |
+| Click aggregation and billing | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) | Events after the auction |
+| A latency budget on the critical path | [Tier 2 · 4D · 05](../05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.md) | Responding within tens of ms |
+| Multi-stage ranking | [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) | Selecting and scoring ads |
+| Escrow | [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md) | Budget shares for bidders |
+| Load shedding | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | No-bids under overload |
 
 ### New terms in this problem
 
@@ -608,4 +608,4 @@ From the history of its bids and outcomes (won or not, at what price, if the exc
 - Agarwal et al., *Budget Pacing for Targeted Online Advertisements at LinkedIn* (KDD 2014)
 - Google's articles on moving Ad Manager to a first-price auction (2019)
 - He et al., *Practical Lessons from Predicting Clicks on Ads at Facebook* (2014)
-- The [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README.md) walkthrough
+- The [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) walkthrough

@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** почему «озеро» из файлов ломается (листинг, неатомарность, частичные записи), табличный формат как слой метаданных над Parquet, дерево метаданных Iceberg и журнал Delta Lake, снимки и time travel, атомарный коммит через каталог или условную запись, оптимистичная конкурентность и разрешение конфликтов, планирование запроса по статистике манифестов, скрытое партиционирование и эволюция партиций, эволюция схемы по идентификаторам колонок, copy-on-write и merge-on-read, позиционные и equality-удаления, MERGE и CDC, обслуживание (слияние мелких файлов, истечение снимков, сироты), каталог, доступ и работа многих движков
-> **Опирается на:** [Tier 3 · 02 Columnar DB](../02-columnar-analytics-db/README_RU.md#13-deep-dive-7-загрузка-потоковая-вставка-и-изменения), [Tier 2 · 4C · 01 Object Storage](../../tier-2/4c-storage-databases/01-object-storage-s3/README_RU.md#9-deep-dive-3-строгая-консистентность), [Tier 2 · 4C · 02 Coordination](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md), [Tier 2 · 4F · 01 Stream Processing](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md#11-deep-dive-5-exactly-once-от-начала-до-конца), [Основы · 14 Хранилища](../../14-storage-types/README_RU.md#13-объектное-хранилище-для-аналитики)
+> **Опирается на:** [Tier 3 · 02 Columnar DB](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.ru.md#13-deep-dive-7-загрузка-потоковая-вставка-и-изменения), [Tier 2 · 4C · 01 Object Storage](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md#9-deep-dive-3-строгая-консистентность), [Tier 2 · 4C · 02 Coordination](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md), [Tier 2 · 4F · 01 Stream Processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#11-deep-dive-5-exactly-once-от-начала-до-конца), [Основы · 14 Хранилища](../../01_Fundamentals/14_Storage%20types/README.ru.md#13-объектное-хранилище-для-аналитики)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-В [прошлой задаче](../02-columnar-analytics-db/README_RU.md) хранилище данных было **закрытой системой**: свой формат файлов, свой сервис метаданных, свой движок. Это удобно, но данные заперты внутри: Spark, Flink, Trino и ML-фреймворки не могут читать их напрямую.
+В [прошлой задаче](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.ru.md) хранилище данных было **закрытой системой**: свой формат файлов, свой сервис метаданных, свой движок. Это удобно, но данные заперты внутри: Spark, Flink, Trino и ML-фреймворки не могут читать их напрямую.
 
 **Data lake** решал обратную задачу: данные лежат в открытых файлах (Parquet) в объектном хранилище, любой движок их читает. Но у озера не было главного, что есть у БД: **атомарности, согласованных снимков, безопасных изменений, схемы**. Две параллельные записи портили данные, читатель видел половину загрузки, удалить одну строку значило переписать каталог.
 
@@ -387,17 +387,17 @@ sequenceDiagram
 
 | Вариант | Как |
 |:--------|:----|
-| **Каталог-сервис** (REST, Nessie, Polaris, Glue, Hive Metastore) | Транзакционная БД или [сервис координации](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md) хранит указатель и выполняет CAS |
+| **Каталог-сервис** (REST, Nessie, Polaris, Glue, Hive Metastore) | Транзакционная БД или [сервис координации](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md) хранит указатель и выполняет CAS |
 | **Условная запись в объектное хранилище** | «Создать объект, только если его ещё нет» (put-if-absent): Delta создаёт `00…1044.json` — второй писатель получит отказ |
 | **Внешняя блокировка** | Раньше для S3 без условных записей Delta использовала DynamoDB как координатор |
 
 > [!IMPORTANT]
-> Сигнал Senior+: корректность зависит от **одной** атомарной операции, а всё остальное — неизменяемые объекты с уникальными именами. Именно поэтому строгая консистентность объектного хранилища ([4C · 01](../../tier-2/4c-storage-databases/01-object-storage-s3/README_RU.md#9-deep-dive-3-строгая-консистентность)) и атомарный put-if-absent так важны: без них два писателя могли бы оба «успешно» создать версию 1044.
+> Сигнал Senior+: корректность зависит от **одной** атомарной операции, а всё остальное — неизменяемые объекты с уникальными именами. Именно поэтому строгая консистентность объектного хранилища ([4C · 01](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md#9-deep-dive-3-строгая-консистентность)) и атомарный put-if-absent так важны: без них два писателя могли бы оба «успешно» создать версию 1044.
 
 ### Частота коммитов
 
 Одна таблица — один указатель. Если 100 потоковых писателей коммитят каждую секунду, большинство попыток конфликтует и повторяется. Решения:
-- **один коммиттер** на поток: параллельные задачи пишут файлы, а коммитит один координатор (так делает Flink-синк: файлы пишутся в чекпоинте, коммит — после него, [exactly-once](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md#11-deep-dive-5-exactly-once-от-начала-до-конца));
+- **один коммиттер** на поток: параллельные задачи пишут файлы, а коммитит один координатор (так делает Flink-синк: файлы пишутся в чекпоинте, коммит — после него, [exactly-once](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#11-deep-dive-5-exactly-once-от-начала-до-конца));
 - реже коммитить (раз в минуту, а не в секунду);
 - разные таблицы для разных потоков.
 
@@ -413,7 +413,7 @@ sequenceDiagram
 2. Manifest list → отбрасываем манифесты, чьи диапазоны партиций не пересекаются с фильтром.
 3. Оставшиеся манифесты → отбрасываем файлы по партиции и **статистике колонок** (min/max, NULL).
 4. Получаем список файлов (и связанных delete-файлов) → распределяем по задачам.
-5. Внутри файлов — отсечение групп строк по статистике Parquet ([как в колоночной БД](../02-columnar-analytics-db/README_RU.md#9-deep-dive-3-партиционирование-кластеризация-и-отсечение)).
+5. Внутри файлов — отсечение групп строк по статистике Parquet ([как в колоночной БД](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.ru.md#9-deep-dive-3-партиционирование-кластеризация-и-отсечение)).
 
 Ни одного LIST по каталогам данных.
 
@@ -534,7 +534,7 @@ sequenceDiagram
 
 ### GDPR и time travel
 
-Удаление строки делает её невидимой в новом снимке, но **старые снимки и файлы её содержат**. Полное удаление = DELETE → слияние, физически переписывающее файлы → истечение снимков старше срока → удаление старых файлов. Срок time travel должен укладываться в юридический срок удаления. Альтернатива — [криптоудаление](../../tier-2/4i-security-privacy/03-privacy-data-store/README_RU.md#9-deep-dive-3-криптоудаление) чувствительных колонок.
+Удаление строки делает её невидимой в новом снимке, но **старые снимки и файлы её содержат**. Полное удаление = DELETE → слияние, физически переписывающее файлы → истечение снимков старше срока → удаление старых файлов. Срок time travel должен укладываться в юридический срок удаления. Альтернатива — [криптоудаление](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md#9-deep-dive-3-криптоудаление) чувствительных колонок.
 
 ---
 
@@ -570,7 +570,7 @@ sequenceDiagram
 
 ### Сравнение с закрытым хранилищем
 
-| | Закрытое хранилище ([Tier 3 · 02](../02-columnar-analytics-db/README_RU.md)) | Lakehouse |
+| | Закрытое хранилище ([Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.ru.md)) | Lakehouse |
 |:-|:--------------------|:----------|
 | Формат | Внутренний | Открытый |
 | Движки | Один | Любые |
@@ -620,11 +620,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Колоночный формат, отсечение, векторы удалений | [Tier 3 · 02](../02-columnar-analytics-db/README_RU.md) | Файлы и чтение |
-| Строгая консистентность, листинг | [Tier 2 · 4C · 01](../../tier-2/4c-storage-databases/01-object-storage-s3/README_RU.md) | Основа атомарности |
-| CAS, координация | [Tier 2 · 4C · 02](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md) | Коммит в каталоге |
-| Exactly-once, двухфазный коммит синка | [Tier 2 · 4F · 01](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md) | Потоковая запись |
-| Криптоудаление | [Tier 2 · 4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README_RU.md) | GDPR |
+| Колоночный формат, отсечение, векторы удалений | [Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.ru.md) | Файлы и чтение |
+| Строгая консистентность, листинг | [Tier 2 · 4C · 01](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md) | Основа атомарности |
+| CAS, координация | [Tier 2 · 4C · 02](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md) | Коммит в каталоге |
+| Exactly-once, двухфазный коммит синка | [Tier 2 · 4F · 01](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) | Потоковая запись |
+| Криптоудаление | [Tier 2 · 4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md) | GDPR |
 
 ### Новые понятия этой задачи
 
@@ -729,4 +729,4 @@ sequenceDiagram
 - Armbrust et al., *Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics* (CIDR 2021)
 - Документация Apache Hudi (timeline, copy-on-write и merge-on-read)
 - Документация по условным записям в объектных хранилищах (S3 conditional writes)
-- Разбор [Tier 3 · 02](../02-columnar-analytics-db/README_RU.md) — колоночный формат и выполнение запросов
+- Разбор [Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.ru.md) — колоночный формат и выполнение запросов

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 03. A Fleet Management System
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** real-time vehicle tracking and a geospatial index, vehicle state (last known, data age), assigning jobs and consistency (one vehicle — one job), batch matching, routing and ETAs accounting for an EV's energy and charging stops, depot charging management under power limits and tariffs, remote commands (authorization, signatures, replay protection, TTLs, acknowledgments, safety on the vehicle's side), geofences with hysteresis, alerts and maintenance, working with offline vehicles, multi-tenancy and privacy
-> **Builds on:** [Tier 1 · 11 Uber](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes) ([matching](../../../tier-1/11-uber/README.md#10-deep-dive-4-matching-and-ride-offers)), [Tier 2 · 4J · 01 Telemetry](../01-telemetry-pipeline/README.md), [Tier 2 · 4J · 02 OTA](../02-ota-updates/README.md#7-deep-dive-1-supply-chain-security), [Tier 2 · 4G · 08 Multi-tenant](../../4g-networking-reliability/08-multi-tenant-saas/README.md), [10-idempotency](../../../10-idempotency/README.md)
+> **Builds on:** [Tier 1 · 11 Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#8-deep-dive-2-geospatial-indexes) ([matching](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#10-deep-dive-4-matching-and-ride-offers)), [Tier 2 · 4J · 01 Telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md), [Tier 2 · 4J · 02 OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#7-deep-dive-1-supply-chain-security), [Tier 2 · 4G · 08 Multi-tenant](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [Uber](../../../tier-1/11-uber/README.md) we found the nearest driver and ran a trip. Fleet management is broader: companies (delivery, car sharing, corporate fleets, robotaxis) manage **hundreds of thousands of vehicles** that must be visible in real time, assigned to jobs, **charged** within power limits and tariffs, remotely unlocked and immobilized, and serviced before they break down.
+In [Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md) we found the nearest driver and ran a trip. Fleet management is broader: companies (delivery, car sharing, corporate fleets, robotaxis) manage **hundreds of thousands of vehicles** that must be visible in real time, assigned to jobs, **charged** within power limits and tariffs, remotely unlocked and immobilized, and serviced before they break down.
 
 The specifics of EVs and remote control make the problem more interesting: a route must account for **battery charge and charging stops**, and a remote "unlock" command is **a physical action** with a real cost of error, so it requires strict security and accounting for the fact that the vehicle may be offline.
 
@@ -264,7 +264,7 @@ flowchart TB
 |:---------|:----|
 | **The last known state** in memory (sharded by vehicle_id) | Fast answers for the console and dispatching |
 | **The data's age** ("last contact 3 minutes ago") | Honesty: the vehicle may have moved on |
-| A geo index over **H3** cells | Nearby search — by the cells around a point (see [geo indexes](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes)) |
+| A geo index over **H3** cells | Nearby search — by the cells around a point (see [geo indexes](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#8-deep-dive-2-geospatial-indexes)) |
 | **Updating the index only on a cell change** | Most updates don't change the cell — less load |
 | Map matching to the road graph | An exact position on the road for routes and ETAs |
 
@@ -295,7 +295,7 @@ flowchart TB
 | Two dispatchers (or two processes) assign the same vehicle at once | **A conditional update**: `UPDATE vehicles SET job = J WHERE id = V AND job IS NULL` — the second gets a refusal |
 | The driver or vehicle didn't acknowledge the job | A timeout → the assignment is released, and the job goes to the next candidate |
 | A job mustn't get two vehicles | A uniqueness constraint on a job's active assignment |
-| A repeated assignment request | An idempotency key (see [10-idempotency](../../../10-idempotency/README.md)) |
+| A repeated assignment request | An idempotency key (see [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md)) |
 
 ### Greedy versus batch matching
 
@@ -304,7 +304,7 @@ flowchart TB
 | **Greedy** | Each job immediately gets the best available vehicle | Few jobs, speed matters |
 | **Batch** | Every few seconds, a set of jobs and vehicles is matched by optimization (the assignment problem, min-cost flow) | Many jobs: globally better (a greedy choice for the first job can "take" the vehicle that's ideal for the second) |
 
-📘 More on ride offers and matching in [Uber](../../../tier-1/11-uber/README.md#10-deep-dive-4-matching-and-ride-offers). A fleet adds energy, working hours and vehicle types.
+📘 More on ride offers and matching in [Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#10-deep-dive-4-matching-and-ride-offers). A fleet adds energy, working hours and vehicle types.
 
 ---
 
@@ -452,13 +452,13 @@ When a vehicle changes cells: check point containment only against that cell's p
 | Use at night | Movement outside working hours |
 | Leaving a zone | A geofence event |
 
-📘 Alerts go through dedup and grouping (as in [alerting](../../4h-observability/01-metrics-alerting/README.md)): a manager doesn't need 500 messages about one vehicle speeding in a day.
+📘 Alerts go through dedup and grouping (as in [alerting](../../H.%20Observability/01_Design%20a%20Metrics%20and%20Alerting%20System/README.md)): a manager doesn't need 500 messages about one vehicle speeding in a day.
 
 ### Maintenance
 
 | Decision | Why |
 |:---------|:----|
-| Predictive signals from telemetry (battery, brakes, tires) | Servicing before a breakdown (see [telemetry](../01-telemetry-pipeline/README.md#13-deep-dive-7-anomaly-detection)) |
+| Predictive signals from telemetry (battery, brakes, tires) | Servicing before a breakdown (see [telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#13-deep-dive-7-anomaly-detection)) |
 | Error codes (DTCs) → tickets | Creating service requests automatically |
 | Scheduling during idle time | The vehicle goes to service when it has no jobs |
 | Blocking faulty vehicles from assignment | Safety |
@@ -475,7 +475,7 @@ When a vehicle changes cells: check point containment only against that cell's p
 | An "offline" status after a threshold | Don't assign jobs to a vehicle that may be unreachable |
 | Jobs with an acknowledgment timeout | Assigned to an offline vehicle → no acknowledgment → reassignment |
 | **Commands with TTLs** | Stale commands aren't executed on reconnection |
-| An event buffer on the vehicle | When the connection returns — the trip history is sent (see [telemetry](../01-telemetry-pipeline/README.md)) |
+| An event buffer on the vehicle | When the connection returns — the trip history is sent (see [telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md)) |
 | **Reconciliation on reconnect** | The vehicle sends its current physical state, and the server sends current assignments and configuration |
 
 ### Who is the source of truth
@@ -497,7 +497,7 @@ When a vehicle changes cells: check point containment only against that cell's p
 
 | Decision | Why |
 |:---------|:----|
-| A customer (fleet) is a tenant, with isolated data and commands | See [multi-tenancy](../../4g-networking-reliability/08-multi-tenant-saas/README.md) |
+| A customer (fleet) is a tenant, with isolated data and commands | See [multi-tenancy](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) |
 | Roles: fleet administrator, dispatcher, driver, car sharing customer | Different permissions for commands and data |
 | API and command quotas | Noisy neighbors |
 | MQTT topics with a tenant ID + broker permissions | A vehicle sees only its own channel |
@@ -564,11 +564,11 @@ When a vehicle changes cells: check point containment only against that cell's p
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Geo indexes, matching | [Tier 1 · 11](../../../tier-1/11-uber/README.md) | Finding and assigning vehicles |
-| Telemetry, anomalies | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Maintenance, history |
-| Signatures and replay protection | [Tier 2 · 4J · 02](../02-ota-updates/README.md) | Commands |
-| Multi-tenancy | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README.md) | Customers' fleets |
-| Idempotency | [10-idempotency](../../../10-idempotency/README.md) | Assignments and commands |
+| Geo indexes, matching | [Tier 1 · 11](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md) | Finding and assigning vehicles |
+| Telemetry, anomalies | [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) | Maintenance, history |
+| Signatures and replay protection | [Tier 2 · 4J · 02](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) | Commands |
+| Multi-tenancy | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) | Customers' fleets |
+| Idempotency | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md) | Assignments and commands |
 
 ### New terms in this problem
 
@@ -666,4 +666,4 @@ Working hours and rest laws (limits on driving time), qualifications and permits
 - Geisberger et al., *Contraction Hierarchies* (2008) — fast routing
 - The Open Charge Point Protocol (OCPP) — controlling chargers
 - AWS IoT / MQTT: persistent sessions and device security
-- The [Tier 1 · 11 Uber](../../../tier-1/11-uber/README.md) and [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) walkthroughs
+- The [Tier 1 · 11 Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md) and [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) walkthroughs

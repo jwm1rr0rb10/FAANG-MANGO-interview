@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** сбор событий через SDK (пакеты, офлайн, коррекция часов), обогащение в потоке (дедупликация, схема, боты, геолокация), склейка анонимных и авторизованных пользователей, сессии, выбор OLAP-хранилища (Druid / Pinot / ClickHouse), сырые события против предагрегатов, запросы сегментации, воронок и удержания, приближённые уникальные значения, дашборды в реальном времени, качество данных и план трекинга, приватность и удаление по GDPR, стоимость
-> **Опирается на:** [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README_RU.md#11-deep-dive-5-хранилище-агрегатов-и-запросы), [Tier 2 · 4F · 01 Stream Processing](../01-stream-processing/README_RU.md#9-deep-dive-3-окна-триггеры-и-состояние), [Tier 2 · 4C · 06 Time-series](../../4c-storage-databases/06-time-series-db/README_RU.md#13-deep-dive-8-когда-нужна-не-tsdb), [Tier 2 · 4F · 02 Batch](../02-batch-processing/README_RU.md#13-deep-dive-7-оптимизатор-и-форматы-данных), [16-observability](../../../16-observability/README_RU.md)
+> **Опирается на:** [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md#11-deep-dive-5-хранилище-агрегатов-и-запросы), [Tier 2 · 4F · 01 Stream Processing](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#9-deep-dive-3-окна-триггеры-и-состояние), [Tier 2 · 4C · 06 Time-series](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#13-deep-dive-8-когда-нужна-не-tsdb), [Tier 2 · 4F · 02 Batch](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md#13-deep-dive-7-оптимизатор-и-форматы-данных), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-[Агрегатор кликов](../../../tier-1/17-ad-click-aggregator/README_RU.md) считал **заранее известные** метрики (клики по объявлению за минуту) с точностью для биллинга. Продуктовая аналитика (как Amplitude, Mixpanel, Google Analytics) — другая задача: аналитики хотят задавать **произвольные вопросы** к событиям — «сколько пользователей из Польши на Android добавили товар в корзину, но не оплатили, после релиза 4.2?» — и получать ответ за секунды по миллиардам событий.
+[Агрегатор кликов](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md) считал **заранее известные** метрики (клики по объявлению за минуту) с точностью для биллинга. Продуктовая аналитика (как Amplitude, Mixpanel, Google Analytics) — другая задача: аналитики хотят задавать **произвольные вопросы** к событиям — «сколько пользователей из Польши на Android добавили товар в корзину, но не оплатили, после релиза 4.2?» — и получать ответ за секунды по миллиардам событий.
 
 | Что проверяют | Где это в задаче |
 |:--------------|:-----------------|
@@ -295,7 +295,7 @@ received_at (часы сервера при приёме)         = 14:12:40
 
 | Шаг | Как |
 |:----|:----|
-| **Дедупликация** | По `event_id` в окне (например, 24 ч) с состоянием по ключу (см. [потоковая обработка](../01-stream-processing/README_RU.md#9-deep-dive-3-окна-триггеры-и-состояние)) |
+| **Дедупликация** | По `event_id` в окне (например, 24 ч) с состоянием по ключу (см. [потоковая обработка](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#9-deep-dive-3-окна-триггеры-и-состояние)) |
 | **Проверка схемы** | По плану трекинга: неизвестные события и неверные типы — в карантин, а не в основную таблицу |
 | **Боты** | Списки известных агентов, поведенческие признаки (сотни событий в секунду с одного устройства) |
 | **Геолокация** | Страна и город по IP, затем **IP удаляется** (приватность) |
@@ -366,7 +366,7 @@ received_at (часы сервера при приёме)         = 14:12:40
 | Скорость и стоимость | Дороже | В сотни раз дешевле |
 | Применение | Исследование, воронки | Дашборды |
 
-📘 Это та же граница, что между [TSDB и колоночными базами](../../4c-storage-databases/06-time-series-db/README_RU.md#13-deep-dive-8-когда-нужна-не-tsdb): предагрегаты по ограниченным измерениям — дёшево, произвольные высококардинальные срезы — колоночное хранилище сырых событий.
+📘 Это та же граница, что между [TSDB и колоночными базами](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#13-deep-dive-8-когда-нужна-не-tsdb): предагрегаты по ограниченным измерениям — дёшево, произвольные высококардинальные срезы — колоночное хранилище сырых событий.
 
 ---
 
@@ -547,11 +547,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Агрегация событий и хранилище агрегатов | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README_RU.md) | Предагрегаты |
-| Потоковая обработка, сессионные окна | [Tier 2 · 4F · 01](../01-stream-processing/README_RU.md) | Обогащение и сессии |
-| TSDB против колоночных баз | [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README_RU.md) | Выбор хранилища |
-| Форматы и оптимизатор | [Tier 2 · 4F · 02](../02-batch-processing/README_RU.md) | Озеро данных |
-| Метрики и алерты | [16-observability](../../../16-observability/README_RU.md) | Мониторинг качества данных |
+| Агрегация событий и хранилище агрегатов | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md) | Предагрегаты |
+| Потоковая обработка, сессионные окна | [Tier 2 · 4F · 01](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) | Обогащение и сессии |
+| TSDB против колоночных баз | [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md) | Выбор хранилища |
+| Форматы и оптимизатор | [Tier 2 · 4F · 02](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md) | Озеро данных |
+| Метрики и алерты | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md) | Мониторинг качества данных |
 
 ### Новые понятия этой задачи
 
@@ -648,4 +648,4 @@ flowchart LR
 - Yang et al., *Druid: A Real-time Analytical Data Store* (SIGMOD 2014)
 - Документация ClickHouse: MergeTree, windowFunnel, uniqHLL12
 - Flajolet et al., *HyperLogLog* (2007); документация Apache DataSketches (theta)
-- Разборы [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README_RU.md) и [Tier 2 · 4F · 01](../01-stream-processing/README_RU.md)
+- Разборы [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md) и [Tier 2 · 4F · 01](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md)

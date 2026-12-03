@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4G · 02. Global Load Balancing
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** the levels of balancing from DNS down to the service, GeoDNS and EDNS Client Subnet, DNS caching and failover delay, Anycast and BGP, TLS termination at the edge and the backbone, health checks from many vantage points and hysteresis, routing by latency (RUM) and capacity (spillover), N+1 planning, region failure and draining, the stampede on failover, regional L4 balancing (ECMP and consistent hashing), long-lived connections, change safety
-> **Builds on:** [01-scaling-basics](../../../01-scaling-basics/README.md#11-global-load-balancing-dns-and-anycast), [03-cdn](../../../03-cdn/README.md#3-how-users-reach-the-nearest-node), [Tier 2 · 4B · 05 Active-active](../../4b-social-media/05-active-active-feed/README.md#12-deep-dive-7-region-failure-and-traffic-shifting), [Tier 2 · 4G · 01 API Gateway](../01-api-gateway/README.md), [13-reliability-patterns](../../../13-reliability-patterns/README.md)
+> **Builds on:** [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md#11-global-load-balancing-dns-and-anycast), [03-cdn](../../../01_Fundamentals/03_CDN/README.md#3-how-users-reach-the-nearest-node), [Tier 2 · 4B · 05 Active-active](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md#12-deep-dive-7-region-failure-and-traffic-shifting), [Tier 2 · 4G · 01 API Gateway](../01_Design%20an%20API%20Gateway/README.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md)
 
 ---
 
@@ -54,7 +54,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 A user in Warsaw opens the app. Where does their request go: Frankfurt, Dublin or Virginia? What if Frankfurt is overloaded right now, or completely unavailable? Global load balancing solves three problems at once: **minimal latency** (the nearest region), **sufficient capacity** (don't overload the nearest one) and **resilience** (quickly move traffic out of a broken region).
 
-The basics — DNS and Anycast — are covered in [01-scaling-basics](../../../01-scaling-basics/README.md#11-global-load-balancing-dns-and-anycast). Here we build a complete system: the levels of balancing, measuring latency, spilling over by capacity, health checks and failover within a minute.
+The basics — DNS and Anycast — are covered in [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md#11-global-load-balancing-dns-and-anycast). Here we build a complete system: the levels of balancing, measuring latency, spilling over by capacity, health checks and failover within a minute.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -309,7 +309,7 @@ With an edge in Warsaw (RTT 10 ms) and a warm PoP → region connection:
 | **TLS termination at the PoP** | Handshakes over the short path |
 | **Warm connections** PoP → region (pools, HTTP/2) | No handshakes over the long leg |
 | **An own backbone** | Predictable latency and bandwidth, independent of the public internet |
-| An edge cache (CDN) | Some responses never reach the region at all (see [03-cdn](../../../03-cdn/README.md#3-how-users-reach-the-nearest-node)) |
+| An edge cache (CDN) | Some responses never reach the region at all (see [03-cdn](../../../01_Fundamentals/03_CDN/README.md#3-how-users-reach-the-nearest-node)) |
 | **Retrying in another region** at the edge | If a region returned a connection error, the request goes straight to the next one (for idempotent requests) |
 
 ---
@@ -413,7 +413,7 @@ Each region's normal utilization must be ≤ ~80% of capacity so as not to excee
 | A sudden ×1.25–1.5 load in the receiving regions | Capacity headroom, autoscaling (but it's slow — minutes) |
 | **Cold caches** for the arriving users | Shedding low-priority load, caches replicated across regions |
 | A flood of new connections and TLS handshakes | Gradual shifting, limits on new connections |
-| Sessions and data | The data must be available in the receiving region (see [active-active](../../4b-social-media/05-active-active-feed/README.md#12-deep-dive-7-region-failure-and-traffic-shifting)) |
+| Sessions and data | The data must be available in the receiving region (see [active-active](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md#12-deep-dive-7-region-failure-and-traffic-shifting)) |
 
 ### A planned drain
 
@@ -521,11 +521,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| DNS and Anycast | [01-scaling-basics](../../../01-scaling-basics/README.md) | The user's entry |
-| CDNs and PoPs | [03-cdn](../../../03-cdn/README.md) | The network edge |
-| Region failure in active-active | [Tier 2 · 4B · 05](../../4b-social-media/05-active-active-feed/README.md) | Data during failover |
-| The API gateway | [Tier 2 · 4G · 01](../01-api-gateway/README.md) | L7 in the region |
-| Load shedding | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | The stampede on failover |
+| DNS and Anycast | [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md) | The user's entry |
+| CDNs and PoPs | [03-cdn](../../../01_Fundamentals/03_CDN/README.md) | The network edge |
+| Region failure in active-active | [Tier 2 · 4B · 05](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md) | Data during failover |
+| The API gateway | [Tier 2 · 4G · 01](../01_Design%20an%20API%20Gateway/README.md) | L7 in the region |
+| Load shedding | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | The stampede on failover |
 
 ### New terms in this problem
 
@@ -622,4 +622,4 @@ Real signals (latency and errors) lower the region's weight gradually rather tha
 - The Google SRE Book, the chapter *Load Balancing at the Frontend*
 - RFC 7871 (*Client Subnet in DNS Queries*)
 - Cloudflare and Meta (Katran) documentation on Anycast and L4 load balancing
-- The [01-scaling-basics](../../../01-scaling-basics/README.md#11-global-load-balancing-dns-and-anycast) topic
+- The [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md#11-global-load-balancing-dns-and-anycast) topic

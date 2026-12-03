@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4G · 08. A Multi-Tenant SaaS Platform
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** isolation models (silo, pool, bridge), data isolation in a shared database (tenant_id, row-level security), the tenant context from the token, routing and placement across cells, shuffle sharding, large tenants and the long tail, noisy neighbors (quotas, fair queues, database limits), the tenant lifecycle (onboarding, migration, deletion), per-tenant encryption keys and BYOK, data residency, schema migrations across thousands of shards, per-tenant observability, usage metering and billing
-> **Builds on:** [Tier 2 · 4C · 03 Vitess](../../4c-storage-databases/03-sharded-sql-vitess/README.md#10-deep-dive-4-online-resharding) (sharding and [online schema changes](../../4c-storage-databases/03-sharded-sql-vitess/README.md#11-deep-dive-5-online-schema-changes)), [Tier 2 · 4G · 01 API Gateway](../01-api-gateway/README.md#10-deep-dive-4-rate-limits-and-quotas), [Tier 2 · 4G · 06 Deployment](../06-zero-downtime-deployment/README.md#13-deep-dive-7-deploying-at-scale), [Tier 2 · 4E · 11 GPU Orchestration](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#9-deep-dive-3-multi-tenancy-and-fairness), [06-partitioning](../../../06-partitioning/README.md)
+> **Builds on:** [Tier 2 · 4C · 03 Vitess](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md#10-deep-dive-4-online-resharding) (sharding and [online schema changes](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md#11-deep-dive-5-online-schema-changes)), [Tier 2 · 4G · 01 API Gateway](../01_Design%20an%20API%20Gateway/README.md#10-deep-dive-4-rate-limits-and-quotas), [Tier 2 · 4G · 06 Deployment](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#13-deep-dive-7-deploying-at-scale), [Tier 2 · 4E · 11 GPU Orchestration](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#9-deep-dive-3-multi-tenancy-and-fairness), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md)
 
 ---
 
@@ -364,7 +364,7 @@ The rest lose at most one of their two workers and keep working
 
 | Resource | Protection |
 |:---------|:-----------|
-| **The API** | Per-tenant rate and concurrency limits by plan (see [the gateway](../01-api-gateway/README.md#10-deep-dive-4-rate-limits-and-quotas)) |
+| **The API** | Per-tenant rate and concurrency limits by plan (see [the gateway](../01_Design%20an%20API%20Gateway/README.md#10-deep-dive-4-rate-limits-and-quotas)) |
 | **Background jobs** | A queue per tenant and **weighted fair selection** — one tenant's import doesn't block others' jobs |
 | **The database** | Per-tenant limits on connections and concurrent queries, query timeouts, heavy operations (imports, reports) on replicas or in separate windows |
 | The cache | Per-tenant memory quotas |
@@ -425,7 +425,7 @@ sequenceDiagram
     CP->>SRC: Delete the tenant's data after verification
 ```
 
-📘 It's the same technique as [online resharding](../../4c-storage-databases/03-sharded-sql-vitess/README.md#10-deep-dive-4-online-resharding): a copy + a change stream + a short switchover. Thanks to tenant_id in every table, a tenant's data is easy to extract.
+📘 It's the same technique as [online resharding](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md#10-deep-dive-4-online-resharding): a copy + a change stream + a short switchover. Thanks to tenant_id in every table, a tenant's data is easy to extract.
 
 ### Deletion
 
@@ -475,12 +475,12 @@ A tenant can export its data (portability, legal requirements) — a background 
 | Migrations are applied by **an orchestrator** to every shard and dedicated database | Doing it by hand is impossible |
 | A schema version per shard | Shows what's applied where |
 | Waves: the internal shard → small tenants → large → dedicated | Limiting the blast radius |
-| Idempotent and backward-compatible migrations (expand–contract) | Retries and mixed versions (see [deployment](../06-zero-downtime-deployment/README.md#11-deep-dive-5-database-schema-migrations)) |
+| Idempotent and backward-compatible migrations (expand–contract) | Retries and mixed versions (see [deployment](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#11-deep-dive-5-database-schema-migrations)) |
 | Online changes for large shards | No locks |
 
 ### Rollouts
 
-📘 Rollouts go **by cell**: first the cell with internal tenants (the company itself as a customer), then cells with small tenants, then enterprise and dedicated ones (see [deploying at scale](../06-zero-downtime-deployment/README.md#13-deep-dive-7-deploying-at-scale)). Enterprise customers may get updates later, after verification.
+📘 Rollouts go **by cell**: first the cell with internal tenants (the company itself as a customer), then cells with small tenants, then enterprise and dedicated ones (see [deploying at scale](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#13-deep-dive-7-deploying-at-scale)). Enterprise customers may get updates later, after verification.
 
 ### Per-tenant configuration
 
@@ -494,7 +494,7 @@ A tenant can export its data (portability, legal requirements) — a background 
 
 | Problem | Solution |
 |:--------|:---------|
-| `tenant_id` labels in metrics with 100,000 tenants | A cardinality explosion (see [the TSDB](../../4c-storage-databases/06-time-series-db/README.md)) → metrics with tenant_id only for large tenants; the rest — in logs and traces |
+| `tenant_id` labels in metrics with 100,000 tenants | A cardinality explosion (see [the TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md)) → metrics with tenant_id only for large tenants; the rest — in logs and traces |
 | "What's happening for tenant X right now?" | Traces and logs with tenant_id, searchable by tenant |
 | SLAs per tenant | Availability and latency for enterprise customers separately |
 
@@ -565,11 +565,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Sharding, online resharding | [Tier 2 · 4C · 03](../../4c-storage-databases/03-sharded-sql-vitess/README.md) | Placement and migration |
-| Limits and quotas | [Tier 2 · 4G · 01](../01-api-gateway/README.md) | Noisy neighbors |
-| Rollouts in waves, expand–contract | [Tier 2 · 4G · 06](../06-zero-downtime-deployment/README.md) | Operations |
-| Fairness, quotas | [Tier 2 · 4E · 11](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md) | Fair queues |
-| Partitioning | [06-partitioning](../../../06-partitioning/README.md) | The tenant key |
+| Sharding, online resharding | [Tier 2 · 4C · 03](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md) | Placement and migration |
+| Limits and quotas | [Tier 2 · 4G · 01](../01_Design%20an%20API%20Gateway/README.md) | Noisy neighbors |
+| Rollouts in waves, expand–contract | [Tier 2 · 4G · 06](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md) | Operations |
+| Fairness, quotas | [Tier 2 · 4E · 11](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md) | Fair queues |
+| Partitioning | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md) | The tenant key |
 
 ### New terms in this problem
 
@@ -666,4 +666,4 @@ In a cluster (Kubernetes, GPUs), tenants are teams within one company, and the m
 - The AWS Builders' Library, *Workload isolation using shuffle-sharding*
 - PostgreSQL documentation: Row Security Policies
 - Salesforce, *The Force.com Multitenant Architecture* (metadata and custom fields)
-- The [Tier 2 · 4C · 03 Vitess](../../4c-storage-databases/03-sharded-sql-vitess/README.md) and [Tier 2 · 4G · 06](../06-zero-downtime-deployment/README.md) walkthroughs
+- The [Tier 2 · 4C · 03 Vitess](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md) and [Tier 2 · 4G · 06](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md) walkthroughs

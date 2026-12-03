@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4B · 02. Live Streaming With Real-Time Reactions (Twitch / TikTok Live)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** ingesting the stream (RTMP, SRT, WebRTC), real-time transcoding, the glass-to-glass latency budget, low-latency HLS and chunked CMAF, WebRTC for interactivity, delivering live video via CDN and request coalescing, chat for millions of viewers and backpressure, gifts and interactivity, recording and clips, broadcast reliability
-> **Builds on:** [Tier 1 · 09 YouTube](../../../tier-1/09-youtube-netflix/README.md#9-deep-dive-3-adaptive-streaming) (ABR, HLS/DASH, CDN), [Tier 2 · 4A · 03 Live Comments](../../4a-realtime-collaboration/03-live-comments-reactions/README.md#7-deep-dive-1-hierarchical-distribution), [03-cdn](../../../03-cdn/README.md), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [Tier 1 · 20 Payments](../../../tier-1/20-payment-system/README.md)
+> **Builds on:** [Tier 1 · 09 YouTube](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#9-deep-dive-3-adaptive-streaming) (ABR, HLS/DASH, CDN), [Tier 2 · 4A · 03 Live Comments](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md#7-deep-dive-1-hierarchical-distribution), [03-cdn](../../../01_Fundamentals/03_CDN/README.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [Tier 1 · 20 Payments](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md) we served **finished** videos: they could be processed at leisure, cut into chunks and spread across caches. A live broadcast is different: the video **doesn't exist yet** — it's being created right now, and the viewer wants to see it within a second or two — and also to write in chat and send the streamer a gift they'll respond to on air.
+In [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md) we served **finished** videos: they could be processed at leisure, cut into chunks and spread across caches. A live broadcast is different: the video **doesn't exist yet** — it's being created right now, and the viewer wants to see it within a second or two — and also to write in chat and send the streamer a gift they'll respond to on air.
 
 | | Video on demand (Tier 1 · 09) | A live broadcast |
 |:-|:------------------------------|:-----------------|
@@ -270,7 +270,7 @@ Separately — **chat and gifts** (hierarchical distribution, as in live comment
 | Decision | Why |
 |:---------|:----|
 | **One pipeline per broadcast** (or per quality) | The stream is processed continuously |
-| **A quality ladder** (1080p60, 720p, 480p, 360p, 160p) | Adaptive bitrate for viewers (see [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md#8-deep-dive-2-the-transcoding-pipeline)) |
+| **A quality ladder** (1080p60, 720p, 480p, 360p, 160p) | Adaptive bitrate for viewers (see [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#8-deep-dive-2-the-transcoding-pipeline)) |
 | **Aligned keyframes** across every quality (every 1–2 s) | The player can switch quality at a part boundary without artifacts |
 | Accelerators (GPUs, hardware encoders) | Hundreds of thousands of broadcasts — CPU is too expensive |
 | Fast encoder presets | Latency matters more than maximum compression |
@@ -384,7 +384,7 @@ sequenceDiagram
 
 > 🎤 "Chat on a big broadcast. How does it differ from live comments, and what do you do about slow clients?"
 
-The basis is the same as in [live comments](../../4a-realtime-collaboration/03-live-comments-reactions/README.md#7-deep-dive-1-hierarchical-distribution): hierarchical distribution through relays and gateways, batches once a second, sampling for huge streams, slow mode and moderation. Twitch historically built its chat on the IRC protocol — an example of how distribution to millions can be built on top of a classic protocol.
+The basis is the same as in [live comments](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md#7-deep-dive-1-hierarchical-distribution): hierarchical distribution through relays and gateways, batches once a second, sampling for huge streams, slow mode and moderation. Twitch historically built its chat on the IRC protocol — an example of how distribution to millions can be built on top of a classic protocol.
 
 ### Backpressure
 
@@ -410,11 +410,11 @@ The basis is the same as in [live comments](../../4a-realtime-collaboration/03-l
 
 | Step | Solution |
 |:-----|:---------|
-| Buying in-app currency | A payment system with idempotency (see [Tier 1 · 20](../../../tier-1/20-payment-system/README.md)) |
+| Buying in-app currency | A payment system with idempotency (see [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md)) |
 | Sending a gift | Debiting the viewer's balance and crediting the streamer — one ledger transaction; an `Idempotency-Key` against sending twice |
 | The gift event | Into the broadcast's chat stream at high priority: an animation for every viewer |
 | A flood of gifts | Aggregation: "Anna sent 50 roses" instead of 50 events; big gifts as separate events |
-| The top gifters | A sorted set per broadcast (see [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README.md)) |
+| The top gifters | A sorted set per broadcast (see [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md)) |
 | Streamer payouts | Periodic, with a hold for refunds and fraud |
 
 ### Interactivity and latency
@@ -504,11 +504,11 @@ The basis is the same as in [live comments](../../4a-realtime-collaboration/03-l
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| ABR, HLS/DASH, CMAF, CDN | [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md) | The basis of delivery |
-| Hierarchical distribution, sampling | [Tier 2 · 4A · 03](../../4a-realtime-collaboration/03-live-comments-reactions/README.md) | Chat |
-| Request coalescing, origin shield | [03-cdn](../../../03-cdn/README.md) | Live delivery |
-| Redundancy, failover | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | Broadcast reliability |
-| Idempotent payments | [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) | Gifts |
+| ABR, HLS/DASH, CMAF, CDN | [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md) | The basis of delivery |
+| Hierarchical distribution, sampling | [Tier 2 · 4A · 03](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md) | Chat |
+| Request coalescing, origin shield | [03-cdn](../../../01_Fundamentals/03_CDN/README.md) | Live delivery |
+| Redundancy, failover | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | Broadcast reliability |
+| Idempotent payments | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) | Gifts |
 
 ### New terms in this problem
 
@@ -605,4 +605,4 @@ An unstable network and battery limits: adaptive bitrate on the streamer's side 
 - Twitch Engineering articles on transcoding, stream ingest and chat
 - SRT Alliance documentation and the WHIP (WebRTC-HTTP Ingestion Protocol) specification
 - Akamai, Cloudflare — material on live delivery and request coalescing
-- The [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md) and [Tier 2 · 4A · 03](../../4a-realtime-collaboration/03-live-comments-reactions/README.md) walkthroughs
+- The [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md) and [Tier 2 · 4A · 03](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md) walkthroughs

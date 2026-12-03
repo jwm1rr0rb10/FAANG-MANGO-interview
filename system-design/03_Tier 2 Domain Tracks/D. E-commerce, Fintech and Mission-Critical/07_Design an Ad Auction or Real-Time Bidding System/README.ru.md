@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** экосистема RTB (площадка, биржа, DSP), протокол OpenRTB, бюджет задержки ~100 мс, fan-out запросов ставок с таймаутами, механика аукциона (первая и вторая цена, минимальная цена), устройство DSP (таргетинг, предсказание CTR, расчёт ставки, bid shading), распределение бюджета (pacing), распределённое соблюдение бюджета, частотные ограничения, события и биллинг, масштаб миллионов запросов в секунду
-> **Опирается на:** [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README_RU.md), [Tier 2 · 4D · 05 Fraud](../05-fraud-detection/README_RU.md#7-deep-dive-1-бюджет-задержки-и-поведение-при-сбоях), [Tier 2 · 4B · 01 TikTok Feed](../../4b-social-media/01-tiktok-feed/README_RU.md#9-deep-dive-3-многоэтапное-ранжирование), [Tier 2 · 4C · 07 Conflict-free Replication](../../4c-storage-databases/07-conflict-free-replication/README_RU.md#12-deep-dive-7-пределы--инварианты-и-координация) (escrow), [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md)
+> **Опирается на:** [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md), [Tier 2 · 4D · 05 Fraud](../05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md#7-deep-dive-1-бюджет-задержки-и-поведение-при-сбоях), [Tier 2 · 4B · 01 TikTok Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md#9-deep-dive-3-многоэтапное-ранжирование), [Tier 2 · 4C · 07 Conflict-free Replication](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md#12-deep-dive-7-пределы--инварианты-и-координация) (escrow), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md)
 
 ---
 
@@ -333,7 +333,7 @@ flowchart LR
 ```
 
 > [!TIP]
-> Модели pCTR/pCVR — те же многоэтапные подходы, что в [ленте](../../4b-social-media/01-tiktok-feed/README_RU.md#9-deep-dive-3-многоэтапное-ранжирование): дешёвый отсев, затем точная модель на немногих кандидатах. Важно калибровать вероятности — ставка прямо пропорциональна им.
+> Модели pCTR/pCVR — те же многоэтапные подходы, что в [ленте](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md#9-deep-dive-3-многоэтапное-ранжирование): дешёвый отсев, затем точная модель на немногих кандидатах. Важно калибровать вероятности — ставка прямо пропорциональна им.
 
 ---
 
@@ -403,7 +403,7 @@ sequenceDiagram
 
 | Решение | Почему |
 |:--------|:-------|
-| **Доли бюджета (escrow)** выдаются бидерам | Решение о ставке — локально, без сетевого вызова (тот же приём, что в [4C · 07](../../4c-storage-databases/07-conflict-free-replication/README_RU.md#12-deep-dive-7-пределы--инварианты-и-координация)) |
+| **Доли бюджета (escrow)** выдаются бидерам | Решение о ставке — локально, без сетевого вызова (тот же приём, что в [4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md#12-deep-dive-7-пределы--инварианты-и-координация)) |
 | Бидер учитывает **возможные** траты по ставкам, а не только подтверждённые | Выигрыши подтверждаются с задержкой |
 | **Уменьшение долей** к концу бюджета | Чем меньше остаток, тем меньше выдаётся каждому бидеру — точнее остановка |
 | Остановка при пороге | Когда глобальный остаток меньше суммы выданных долей — новые не выдаются |
@@ -449,7 +449,7 @@ sequenceDiagram
 
 | Решение | Почему |
 |:--------|:-------|
-| Все события → Kafka → агрегатор | Тот же конвейер, что в [агрегаторе кликов](../../../tier-1/17-ad-click-aggregator/README_RU.md): дедупликация, антифрод, окна событий, сверка |
+| Все события → Kafka → агрегатор | Тот же конвейер, что в [агрегаторе кликов](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md): дедупликация, антифрод, окна событий, сверка |
 | **Списание бюджета — по показу** (или по подтверждению биржи) | Рекламодатель платит за реальный показ |
 | Дедупликация по ID показа | Повторные пиксели не списывают дважды |
 | Сверка с биржей | Отчёт биржи о выигрышах против собственного учёта DSP |
@@ -507,11 +507,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Агрегация кликов и биллинг | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README_RU.md) | События после аукциона |
-| Бюджет задержки на критическом пути | [Tier 2 · 4D · 05](../05-fraud-detection/README_RU.md) | Ответ за десятки мс |
-| Многоэтапное ранжирование | [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README_RU.md) | Отбор и скоринг объявлений |
-| Escrow | [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README_RU.md) | Доли бюджета у бидеров |
-| Load shedding | [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md) | Отказ от ставки при перегрузке |
+| Агрегация кликов и биллинг | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md) | События после аукциона |
+| Бюджет задержки на критическом пути | [Tier 2 · 4D · 05](../05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md) | Ответ за десятки мс |
+| Многоэтапное ранжирование | [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md) | Отбор и скоринг объявлений |
+| Escrow | [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md) | Доли бюджета у бидеров |
+| Load shedding | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md) | Отказ от ставки при перегрузке |
 
 ### Новые понятия этой задачи
 
@@ -608,4 +608,4 @@ sequenceDiagram
 - Agarwal et al., *Budget Pacing for Targeted Online Advertisements at LinkedIn* (KDD 2014)
 - Google, статьи о переходе Ad Manager на аукцион первой цены (2019)
 - He et al., *Practical Lessons from Predicting Clicks on Ads at Facebook* (2014)
-- Разбор [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README_RU.md)
+- Разбор [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md)

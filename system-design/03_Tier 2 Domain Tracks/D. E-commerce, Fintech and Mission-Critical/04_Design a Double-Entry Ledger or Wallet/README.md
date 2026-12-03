@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4D · 04. A Double-Entry Ledger and Wallet
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** the ledger as a standalone platform service, account types and the normal balance side, atomic posting without going negative, cross-shard transfers via a transit account, holds and the available balance, hot accounts, materialized balances and point-in-time balances, immutability and hash chains, corrections via reversals, reconciliation, currencies, archiving
-> **Builds on:** [Tier 1 · 20 Payments](../../../tier-1/20-payment-system/README.md#10-deep-dive-4-double-entry-bookkeeping) (double entry, reconciliation), [11-distributed-transactions](../../../11-distributed-transactions/README.md), [Tier 2 · 4C · 03 Vitess](../../4c-storage-databases/03-sharded-sql-vitess/README.md#9-deep-dive-3-transactions-and-uniqueness), [Tier 2 · 4D · 03 Inventory](../03-inventory-consistency/README.md#8-deep-dive-2-atomic-reservation-without-overselling), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README.md#14-deep-dive-8-storage-classes-replication-and-security)
+> **Builds on:** [Tier 1 · 20 Payments](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#10-deep-dive-4-double-entry-bookkeeping) (double entry, reconciliation), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md), [Tier 2 · 4C · 03 Vitess](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md#9-deep-dive-3-transactions-and-uniqueness), [Tier 2 · 4D · 03 Inventory](../03_Design%20an%20Inventory%20Consistency%20System/README.md#8-deep-dive-2-atomic-reservation-without-overselling), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md#14-deep-dive-8-storage-classes-replication-and-security)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [the payment system](../../../tier-1/20-payment-system/README.md) the ledger was one of the components. Here it's **a standalone platform service** through which all of a company's money flows: users' wallets, transfers, fees, card holds. Square, Stripe, Uber and Revolut build such services — and all of them face the same questions: how to guarantee a balance never goes negative, how to move money between shards without distributed transactions, what to do with an account that takes part in every operation, and how to prove to an auditor that history wasn't changed.
+In [the payment system](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) the ledger was one of the components. Here it's **a standalone platform service** through which all of a company's money flows: users' wallets, transfers, fees, card holds. Square, Stripe, Uber and Revolut build such services — and all of them face the same questions: how to guarantee a balance never goes negative, how to move money between shards without distributed transactions, what to do with an account that takes part in every operation, and how to prove to an auditor that history wasn't changed.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -275,7 +275,7 @@ flowchart TB
    Credit  wallet:anna                  50
 ```
 
-📘 The principles of double entry are covered in [the payment system](../../../tier-1/20-payment-system/README.md#10-deep-dive-4-double-entry-bookkeeping); what matters here is that **every product operation is a set of balanced entries**, and the ledger rejects any unbalanced transaction.
+📘 The principles of double entry are covered in [the payment system](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#10-deep-dive-4-double-entry-bookkeeping); what matters here is that **every product operation is a set of balanced entries**, and the ledger rejects any unbalanced transaction.
 
 ---
 
@@ -308,7 +308,7 @@ COMMIT;
 
 | Decision | Why |
 |:---------|:----|
-| A conditional update `WHERE available >= amount` | The check and the debit are atomic — the second payment sees the already-reduced balance (as with inventory, see [4D · 03](../03-inventory-consistency/README.md#8-deep-dive-2-atomic-reservation-without-overselling)) |
+| A conditional update `WHERE available >= amount` | The check and the debit are atomic — the second payment sees the already-reduced balance (as with inventory, see [4D · 03](../03_Design%20an%20Inventory%20Consistency%20System/README.md#8-deep-dive-2-atomic-reservation-without-overselling)) |
 | The balance and the entries in one transaction | The materialized balance always matches the entries |
 | Locking accounts in **a fixed order** (by account_id) | No deadlocks on transfers in opposite directions |
 | `account_seq` | A strict order of entries per account; the basis for statements and hash chains |
@@ -472,7 +472,7 @@ Changing e2 retroactively → hash2 differs → hash3 doesn't match → the tamp
 |:---------|:----|
 | An entry's hash includes the hash of the account's previous entry | Detecting changes and gaps |
 | **Periodically anchoring** a "root" hash (e.g. a hash over every account for the day) in external immutable storage | Even a database administrator can't rewrite history unnoticed |
-| An archive in WORM storage (object lock) | Regulatory retention requirements (see [4C · 01](../../4c-storage-databases/01-object-storage-s3/README.md#14-deep-dive-8-storage-classes-replication-and-security)) |
+| An archive in WORM storage (object lock) | Regulatory retention requirements (see [4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md#14-deep-dive-8-storage-classes-replication-and-security)) |
 
 > [!NOTE]
 > Specialized databases with verifiable history exist (e.g. Amazon QLDB, now discontinued), but the same effect is achieved with an ordinary database + insert-only permissions + a hash chain + external anchoring.
@@ -486,7 +486,7 @@ Changing e2 retroactively → hash2 differs → hash3 doesn't match → the tamp
 | Level | What's checked |
 |:------|:---------------|
 | **Internal** | Every transaction is balanced; the sum of balances per currency = 0; materialized balances = sums of entries; transit accounts are back to zero |
-| **With banks and card networks** | The `assets:bank` account versus the bank statement; holds and captures versus the networks' settlement files (see [Tier 1 · 20](../../../tier-1/20-payment-system/README.md#12-deep-dive-6-reconciliation)) |
+| **With banks and card networks** | The `assets:bank` account versus the bank statement; holds and captures versus the networks' settlement files (see [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#12-deep-dive-6-reconciliation)) |
 | **The sum of wallets** | The sum of all users' wallets = the money in the platform's safeguarded account (a regulatory requirement for holding customer funds) |
 
 ### Currencies
@@ -554,11 +554,11 @@ Each currency balances separately; the rate and its source are in the transactio
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Double entry, reconciliation | [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) | The basis of the ledger |
-| Sagas, the outbox | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | Cross-shard transfers, events |
-| Cross-shard transactions | [Tier 2 · 4C · 03](../../4c-storage-databases/03-sharded-sql-vitess/README.md) | Why they're best avoided |
-| An atomic check | [Tier 2 · 4D · 03](../03-inventory-consistency/README.md) | Debiting without going negative |
-| WORM storage | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README.md) | The archive |
+| Double entry, reconciliation | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) | The basis of the ledger |
+| Sagas, the outbox | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | Cross-shard transfers, events |
+| Cross-shard transactions | [Tier 2 · 4C · 03](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md) | Why they're best avoided |
+| An atomic check | [Tier 2 · 4D · 03](../03_Design%20an%20Inventory%20Consistency%20System/README.md) | Debiting without going negative |
+| WORM storage | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | The archive |
 
 ### New terms in this problem
 
@@ -653,4 +653,4 @@ Separate entries: holding the disputed amount on the merchant's or wallet's acco
 - Square Engineering, *Books: an immutable double-entry accounting database service*
 - Uber Engineering articles on LedgerStore
 - Modern Treasury's article series on designing ledgers
-- The [Tier 1 · 20 Payment System](../../../tier-1/20-payment-system/README.md) walkthrough
+- The [Tier 1 · 20 Payment System](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) walkthrough

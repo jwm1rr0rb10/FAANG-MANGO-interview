@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** модель трассы и спанов, инструментирование (автоматическое и ручное, OpenTelemetry), передача контекста (W3C traceparent, асинхронный код, очереди, связи спанов, baggage), сэмплирование (head-based, tail-based, адаптивное), двухуровневый конвейер сбора с маршрутизацией по trace_id, хранение и поиск трасс, сборка трассы (опоздавшие спаны, расхождение часов), метрики из спанов до сэмплирования, граф зависимостей, связь с метриками и логами, накладные расходы и безопасность
-> **Опирается на:** [16-observability](../../../16-observability/README_RU.md#6-распределённые-трейсы), [Tier 2 · 4H · 01 Metrics](../01-metrics-alerting/README_RU.md#10-deep-dive-4-что-алертить--slo-и-burn-rate), [Tier 2 · 4H · 02 Logs](../02-log-aggregation/README_RU.md#8-deep-dive-2-структура-и-обработка-логов), [Tier 2 · 4C · 04 Wide-column](../../4c-storage-databases/04-wide-column-db/README_RU.md), [Tier 2 · 4G · 01 API Gateway](../../4g-networking-reliability/01-api-gateway/README_RU.md#14-deep-dive-8-надёжность-шлюза-безопасность-и-наблюдаемость)
+> **Опирается на:** [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md#6-распределённые-трейсы), [Tier 2 · 4H · 01 Metrics](../01_Design%20a%20Metrics%20and%20Alerting%20System/README.ru.md#10-deep-dive-4-что-алертить--slo-и-burn-rate), [Tier 2 · 4H · 02 Logs](../02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md#8-deep-dive-2-структура-и-обработка-логов), [Tier 2 · 4C · 04 Wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md), [Tier 2 · 4G · 01 API Gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.ru.md#14-deep-dive-8-надёжность-шлюза-безопасность-и-наблюдаемость)
 
 ---
 
@@ -418,7 +418,7 @@ flowchart LR
 
 | Подход | Как | Особенности |
 |:-------|:----|:------------|
-| Wide-column (Cassandra) | Ключ строки — trace_id, спаны — колонки (см. [wide-column](../../4c-storage-databases/04-wide-column-db/README_RU.md)) | Быстро по trace_id; поиск — отдельные таблицы-индексы |
+| Wide-column (Cassandra) | Ключ строки — trace_id, спаны — колонки (см. [wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md)) | Быстро по trace_id; поиск — отдельные таблицы-индексы |
 | **Объектное хранилище блоками** (подход Grafana Tempo) | Блоки трасс + bloom-фильтр trace_id на блок; минимальный индекс | Очень дёшево; поиск по trace_id — проверка bloom-фильтров блоков за период |
 | Колоночное (ClickHouse) | Спаны как строки с колонками атрибутов | Быстрый поиск и агрегации по атрибутам |
 | Elasticsearch | Полнотекстовый индекс спанов | Гибкий поиск, дорого |
@@ -463,7 +463,7 @@ flowchart LR
 | Переход | Механизм |
 |:--------|:---------|
 | **Метрика → трасса** | **Exemplars**: к точке гистограммы задержки прикрепляется trace_id одного из запросов; на графике p99 можно кликнуть и открыть пример |
-| **Лог → трасса** | trace_id и span_id в каждой строке лога (см. [логи](../02-log-aggregation/README_RU.md#8-deep-dive-2-структура-и-обработка-логов)) |
+| **Лог → трасса** | trace_id и span_id в каждой строке лога (см. [логи](../02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md#8-deep-dive-2-структура-и-обработка-логов)) |
 | **Трасса → логи** | Запрос логов по trace_id за время трассы |
 | Ответ пользователю → трасса | trace_id в заголовке ответа (или в тексте ошибки) — поддержка находит трассу по жалобе |
 | Трасса → профиль | Связь спана с профилем CPU в тот же момент |
@@ -541,11 +541,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Основы трейсов | [16-observability](../../../16-observability/README_RU.md) | База |
-| Метрики и SLO | [Tier 2 · 4H · 01](../01-metrics-alerting/README_RU.md) | Метрики из спанов, exemplars |
-| Структурированные логи | [Tier 2 · 4H · 02](../02-log-aggregation/README_RU.md) | trace_id в логах |
-| Wide-column хранилища | [Tier 2 · 4C · 04](../../4c-storage-databases/04-wide-column-db/README_RU.md) | Хранение по trace_id |
-| Шлюз как начало трассы | [Tier 2 · 4G · 01](../../4g-networking-reliability/01-api-gateway/README_RU.md) | Край и доверие |
+| Основы трейсов | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md) | База |
+| Метрики и SLO | [Tier 2 · 4H · 01](../01_Design%20a%20Metrics%20and%20Alerting%20System/README.ru.md) | Метрики из спанов, exemplars |
+| Структурированные логи | [Tier 2 · 4H · 02](../02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md) | trace_id в логах |
+| Wide-column хранилища | [Tier 2 · 4C · 04](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md) | Хранение по trace_id |
+| Шлюз как начало трассы | [Tier 2 · 4G · 01](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.ru.md) | Край и доверие |
 
 ### Новые понятия этой задачи
 
@@ -589,7 +589,7 @@ SDK в браузере или приложении создаёт корнев�
 <details>
 <summary><b>Что делать с очень долгими процессами (заказ, идущий дни)?</b></summary>
 
-Одна трасса на дни неудобна: её нельзя «завершить» для tail sampling. Каждый шаг процесса — отдельная трасса, связанные ссылками (links) и общим идентификатором процесса в атрибутах (см. [workflow](../../4f-data-processing/04-workflow-orchestration/README_RU.md)).
+Одна трасса на дни неудобна: её нельзя «завершить» для tail sampling. Каждый шаг процесса — отдельная трасса, связанные ссылками (links) и общим идентификатором процесса в атрибутах (см. [workflow](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md)).
 </details>
 
 <details>
@@ -642,4 +642,4 @@ SDK в браузере или приложении создаёт корнев�
 - W3C Trace Context (рекомендация)
 - Документация OpenTelemetry: SDK, Collector, tail sampling processor
 - Документация Jaeger и Grafana Tempo
-- Тема [16-observability](../../../16-observability/README_RU.md)
+- Тема [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)

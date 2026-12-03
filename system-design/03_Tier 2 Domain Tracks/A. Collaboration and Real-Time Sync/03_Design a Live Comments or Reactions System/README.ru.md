@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** fan-out на миллионы зрителей одной трансляции, иерархическая рассылка pub/sub, сэмплирование и ранжирование комментариев, агрегация реакций, путь записи и горячие партиции, модерация, ветки ответов, SSE против WebSocket, синхронизация комментариев с видео после эфира
-> **Опирается на:** [12-communication](../../../12-communication/README_RU.md#7-сервер--клиент-polling-long-polling-sse-websocket), [Tier 1 · 07 News Feed](../../../tier-1/07-news-feed/README_RU.md#7-deep-dive-1-fan-out-на-запись-на-чтение-и-гибрид), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README_RU.md#9-deep-dive-4-горячие-ключи), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README_RU.md), [Tier 1 · 06 Chat](../../../tier-1/06-chat-system/README_RU.md)
+> **Опирается на:** [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#7-сервер--клиент-polling-long-polling-sse-websocket), [Tier 1 · 07 News Feed](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.ru.md#7-deep-dive-1-fan-out-на-запись-на-чтение-и-гибрид), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#9-deep-dive-4-горячие-ключи), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md), [Tier 1 · 06 Chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.ru.md)
 
 ---
 
@@ -298,7 +298,7 @@ flowchart TB
 
 | Инструмент | Эффект |
 |:-----------|:-------|
-| **Медленный режим** | Каждый зритель может писать не чаще раза в N секунд (rate limit на пользователя, см. [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md)) |
+| **Медленный режим** | Каждый зритель может писать не чаще раза в N секунд (rate limit на пользователя, см. [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md)) |
 | Только подписчики / только проверенные | Сужение круга авторов |
 | Закрепить комментарий | Показывается всем вне выборки |
 
@@ -338,7 +338,7 @@ flowchart LR
 
 | Решение | Почему |
 |:--------|:-------|
-| Итоговые счётчики — в шардированных счётчиках или Redis, периодическая запись в БД | Миллионы инкрементов в секунду в одну строку БД невозможны (см. [Tier 1 · 07](../../../tier-1/07-news-feed/README_RU.md#13-deep-dive-7-горячие-посты-и-счётчики)) |
+| Итоговые счётчики — в шардированных счётчиках или Redis, периодическая запись в БД | Миллионы инкрементов в секунду в одну строку БД невозможны (см. [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.ru.md#13-deep-dive-7-горячие-посты-и-счётчики)) |
 | Реакции на трансляции не идемпотентны по пользователю | Можно жать сколько угодно — это «аплодисменты» |
 | Реакции на посты (лайки) — уникальная пара (пользователь, пост) | Один лайк от человека, можно отменить |
 | Точность | Небольшая потеря при сбое агрегатора допустима |
@@ -354,7 +354,7 @@ flowchart LR
 | Одна партиция Kafka на трансляцию (ключ = live_id) | Для вирусной трансляции — **соление ключа**: `live_id#0 … live_id#N`; сервис потока читает все части |
 | Одна партиция Cassandra на трансляцию | Ключ партиции `(live_id, minute_bucket, shard)`: комментарии распределяются по минутам и N шардам |
 | Повторная отправка клиентом | Идемпотентность по `client_comment_id` |
-| ID комментария | Snowflake: уникален и примерно упорядочен по времени (см. [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README_RU.md)) |
+| ID комментария | Snowflake: уникален и примерно упорядочен по времени (см. [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.ru.md)) |
 | Время относительно видео | `video_offset` — позиция в видео в момент комментария, для просмотра после эфира |
 
 📘 **Почему ответ `202`.** Комментарий принят и будет сохранён, но в общий поток может и не попасть (выборка). Автор видит свой комментарий сразу локально, а остальные — если он попал в выборку.
@@ -438,7 +438,7 @@ sequenceDiagram
 | Прокси и CDN | Работает через обычную HTTP-инфраструктуру | Иногда проблемы |
 | Отправка комментария | Отдельным HTTP-запросом — комментарии редки по сравнению с получением | Тем же соединением |
 
-🗣️ «Зрители в основном **получают**, поэтому для потока достаточно **SSE**, а комментарии и реакции отправляются обычными HTTP-запросами (подробнее о выборе — [12-communication](../../../12-communication/README_RU.md#7-сервер--клиент-polling-long-polling-sse-websocket))».
+🗣️ «Зрители в основном **получают**, поэтому для потока достаточно **SSE**, а комментарии и реакции отправляются обычными HTTP-запросами (подробнее о выборе — [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#7-сервер--клиент-polling-long-polling-sse-websocket))».
 
 ### Подключение посреди эфира
 
@@ -507,11 +507,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| SSE, WebSocket, шлюзы | [12-communication](../../../12-communication/README_RU.md) | Поток зрителям |
-| Fan-out | [Tier 1 · 07](../../../tier-1/07-news-feed/README_RU.md#7-deep-dive-1-fan-out-на-запись-на-чтение-и-гибрид) | Рассылка на миллионы |
-| Горячие ключи, предагрегация | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README_RU.md#9-deep-dive-4-горячие-ключи) | Запись и реакции |
-| Rate limiting | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md) | Медленный режим, антиспам |
-| Snowflake ID | [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README_RU.md) | ID комментариев |
+| SSE, WebSocket, шлюзы | [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md) | Поток зрителям |
+| Fan-out | [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.ru.md#7-deep-dive-1-fan-out-на-запись-на-чтение-и-гибрид) | Рассылка на миллионы |
+| Горячие ключи, предагрегация | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#9-deep-dive-4-горячие-ключи) | Запись и реакции |
+| Rate limiting | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md) | Медленный режим, антиспам |
+| Snowflake ID | [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.ru.md) | ID комментариев |
 
 ### Новые понятия этой задачи
 
@@ -603,4 +603,4 @@ Push-уведомления — для событий вне приложени�
 - LinkedIn Engineering, статьи о live-видео и real-time доставке (SSE, Play/Akka)
 - Facebook Engineering, статьи о Facebook Live и масштабировании real-time доставки
 - Twitch Engineering, статьи о масштабировании чата
-- Тема [12-communication](../../../12-communication/README_RU.md) — выбор SSE и WebSocket
+- Тема [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md) — выбор SSE и WebSocket

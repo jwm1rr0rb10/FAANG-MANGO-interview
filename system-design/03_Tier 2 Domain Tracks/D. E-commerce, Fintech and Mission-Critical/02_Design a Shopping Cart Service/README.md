@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4D · 02. A Cart Service
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~3–4 h
 > **Key aspects:** why availability beats consistency, the cart data model, concurrent changes from several tabs and devices, guest carts and merging on sign-in, syncing across devices, prices and stock in the cart, storage and scaling, events and abandoned carts, the boundary between the cart and checkout
-> **Builds on:** [Tier 2 · 4D · 01 E-commerce](../01-ecommerce-platform/README.md#11-deep-dive-5-the-cart-and-checkout), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md#8-deep-dive-3-versions-and-conflicts), [Tier 2 · 4C · 07 Conflict-free Replication](../../4c-storage-databases/07-conflict-free-replication/README.md#8-deep-dive-3-a-catalog-of-crdts), [10-idempotency](../../../10-idempotency/README.md), [02-caching](../../../02-caching/README.md)
+> **Builds on:** [Tier 2 · 4D · 01 E-commerce](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.md#11-deep-dive-5-the-cart-and-checkout), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#8-deep-dive-3-versions-and-conflicts), [Tier 2 · 4C · 07 Conflict-free Replication](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md#8-deep-dive-3-a-catalog-of-crdts), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md), [02-caching](../../../01_Fundamentals/02_Caching/README.md)
 
 ---
 
@@ -188,7 +188,7 @@ Attributes:        quantity, added_at, price_seen (the price when added),
 Cart metadata (a separate row): owner_type, merged_from, version, ttl
 ```
 
-📘 The "row per item" model within one partition is the "wide row" from [wide-column](../../4c-storage-databases/04-wide-column-db/README.md#4-the-wide-column-data-model): the whole cart is read in one query, while changes to different items don't interfere.
+📘 The "row per item" model within one partition is the "wide row" from [wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#4-the-wide-column-data-model): the whole cart is read in one query, while changes to different items don't interfere.
 
 ---
 
@@ -232,7 +232,7 @@ flowchart TB
 | Decision | Why |
 |:---------|:----|
 | Replicas in 3 zones | A zone failure doesn't stop writes |
-| Writes acknowledged by a quorum, or a "sloppy quorum" | Availability during node failures (see [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#9-deep-dive-4-temporary-failures--sloppy-quorums-and-hinted-handoff)) |
+| Writes acknowledged by a quorum, or a "sloppy quorum" | Availability during node failures (see [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#9-deep-dive-4-temporary-failures--sloppy-quorums-and-hinted-handoff)) |
 | Quorum reads for your own cart | Usually fresh; on divergence — a merge |
 | Managed options | DynamoDB (Amazon uses it for carts too), Cassandra with LOCAL_QUORUM |
 
@@ -255,7 +255,7 @@ flowchart TB
 |:----------|:----------------------------|:---------------|
 | "Add +1" in two tabs | Expected: +2 | A counter (an increment), not an overwrite |
 | "Set to 2" and "set to 3" | The latest intent wins | LWW by time, or a conditional write with a version |
-| Removed in one tab, added in another | Add-wins: the item stays | OR-Set semantics (see [4C · 07](../../4c-storage-databases/07-conflict-free-replication/README.md#8-deep-dive-3-a-catalog-of-crdts)) |
+| Removed in one tab, added in another | Add-wins: the item stays | OR-Set semantics (see [4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md#8-deep-dive-3-a-catalog-of-crdts)) |
 
 ### A conditional write with a version
 
@@ -340,12 +340,12 @@ The union:            headphones ×1, keyboard ×1, cable — ?
 
 ### Why not reserve items in the cart
 
-📘 Most carts are **abandoned**. If items were reserved on add, abandoned carts would lock up stock, and the item would appear "sold out" to people ready to buy. So reservation happens **at checkout**, with a short TTL (see [4D · 01](../01-ecommerce-platform/README.md#11-deep-dive-5-the-cart-and-checkout)).
+📘 Most carts are **abandoned**. If items were reserved on add, abandoned carts would lock up stock, and the item would appear "sold out" to people ready to buy. So reservation happens **at checkout**, with a short TTL (see [4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.md#11-deep-dive-5-the-cart-and-checkout)).
 
 | Exception | Solution |
 |:----------|:---------|
 | A flash sale with limited quantity | A reservation for a few minutes on add ("this item is held for you for 10 minutes") |
-| Tickets, time slots | A hold, as in [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md) |
+| Tickets, time slots | A hold, as in [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md) |
 
 ### Limits
 
@@ -363,7 +363,7 @@ The union:            headphones ×1, keyboard ×1, cable — ?
 | A summary cache (the item count) | Hundreds of thousands of reads per second for the site header; invalidated on writes |
 | A TTL on guest carts | Automatic cleanup |
 | Archiving old account carts | Carts unchanged for a year — moved to cheap storage or deleted per policy |
-| **The cart's region** | A user's cart lives in their home region (see [profiles](../../4b-social-media/04-global-profile-service/README.md#7-deep-dive-1-where-a-users-data-lives)); while traveling — writes via the home region, or a CRDT model for writes in any region |
+| **The cart's region** | A user's cart lives in their home region (see [profiles](../../B.%20Consumer-Scale%20Social%20and%20Media/04_Design%20a%20Global%20User%20Profile%20Service/README.md#7-deep-dive-1-where-a-users-data-lives)); while traveling — writes via the home region, or a CRDT model for writes in any region |
 
 📘 **There are almost no hot keys**: carts belong to different users. A sales peak means many writes to **different** partitions, which scales horizontally well.
 
@@ -451,11 +451,11 @@ After the order: remove the headphones (from the snapshot) → the cable stays i
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| The cart and checkout | [Tier 2 · 4D · 01](../01-ecommerce-platform/README.md) | The cart's place in the platform |
-| Dynamo, quorums, conflicts | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md) | An AP store |
-| OR-Sets, counters | [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README.md) | Concurrent changes |
-| Idempotency | [10-idempotency](../../../10-idempotency/README.md) | Adding and merging |
-| Caching | [02-caching](../../../02-caching/README.md) | The cart summary |
+| The cart and checkout | [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.md) | The cart's place in the platform |
+| Dynamo, quorums, conflicts | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md) | An AP store |
+| OR-Sets, counters | [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md) | Concurrent changes |
+| Idempotency | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md) | Adding and merging |
+| Caching | [02-caching](../../../01_Fundamentals/02_Caching/README.md) | The cart summary |
 
 ### New terms in this problem
 
@@ -544,4 +544,4 @@ A separate checkout path with a temporary one-item cart (or a quote directly by 
 
 - DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* (SOSP 2007) — the cart example
 - Amazon DynamoDB documentation: conditional writes, TTL
-- The [Tier 2 · 4D · 01](../01-ecommerce-platform/README.md) and [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README.md) walkthroughs
+- The [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.md) and [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md) walkthroughs

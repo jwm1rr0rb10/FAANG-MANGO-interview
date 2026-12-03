@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** решение на критическом пути платежа с бюджетом задержки, поведение при сбоях (fail open или fail closed), признаки (транзакционные, скоростные, поведенческие, графовые), потоковый расчёт признаков и feature store, движок правил и ML-модель, политика решений и ожидаемые потери, запаздывающие метки и обратная связь, безопасный выпуск правил и моделей, графы мошеннических сетей, разбор случаев и объяснимость
-> **Опирается на:** [Tier 1 · 20 Payments](../../../tier-1/20-payment-system/README_RU.md#14-deep-dive-8-безопасность-антифрод-и-надёжность), [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README_RU.md#10-deep-dive-4-мошеннические-клики), [Tier 2 · 4B · 01 TikTok Feed](../../4b-social-media/01-tiktok-feed/README_RU.md#10-deep-dive-4-персонализация-в-реальном-времени) (feature store, training-serving skew), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README_RU.md#7-deep-dive-2-скользящие-окна-и-затухание), [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md)
+> **Опирается на:** [Tier 1 · 20 Payments](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md#14-deep-dive-8-безопасность-антифрод-и-надёжность), [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md#10-deep-dive-4-мошеннические-клики), [Tier 2 · 4B · 01 TikTok Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md#10-deep-dive-4-персонализация-в-реальном-времени) (feature store, training-serving skew), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#7-deep-dive-2-скользящие-окна-и-затухание), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-Антифрод в [платёжной системе](../../../tier-1/20-payment-system/README_RU.md) был одной строкой схемы. Здесь это отдельная система, которая за **десятки миллисекунд** решает судьбу каждого платежа: пропустить, отклонить, запросить дополнительную проверку или отправить на ручной разбор. Ошибка в одну сторону — украденные деньги и чарджбэки; в другую — отклонённые честные покупатели, которые уйдут к конкурентам.
+Антифрод в [платёжной системе](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md) был одной строкой схемы. Здесь это отдельная система, которая за **десятки миллисекунд** решает судьбу каждого платежа: пропустить, отклонить, запросить дополнительную проверку или отправить на ручной разбор. Ошибка в одну сторону — украденные деньги и чарджбэки; в другую — отклонённые честные покупатели, которые уйдут к конкурентам.
 
 | Что проверяют | Где это в задаче |
 |:--------------|:-----------------|
@@ -303,7 +303,7 @@ flowchart TB
 
 ### Скользящие окна
 
-📘 Как в [Top-K](../../../tier-1/16-top-k-leaderboard/README_RU.md#7-deep-dive-2-скользящие-окна-и-затухание): окно делится на корзины (например, по минутам), счётчик окна — сумма корзин. Каждая корзина — ключ с TTL.
+📘 Как в [Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#7-deep-dive-2-скользящие-окна-и-затухание): окно делится на корзины (например, по минутам), счётчик окна — сумма корзин. Каждая корзина — ключ с TTL.
 
 ```
 card:tok_77:count:2026-11-30T14:05  = 2     (TTL 1 ч)
@@ -325,7 +325,7 @@ card:tok_77:count:2026-11-30T14:06  = 3
 
 | Проблема | Решение |
 |:---------|:--------|
-| При обучении признак посчитан пакетно, при обслуживании — потоково, значения расходятся | **Feature store** с единым определением признака (см. [видеолента](../../4b-social-media/01-tiktok-feed/README_RU.md#10-deep-dive-4-персонализация-в-реальном-времени)) |
+| При обучении признак посчитан пакетно, при обслуживании — потоково, значения расходятся | **Feature store** с единым определением признака (см. [видеолента](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md#10-deep-dive-4-персонализация-в-реальном-времени)) |
 | **Утечка будущего**: при обучении признак посчитан с данными после события | **Логирование признаков в момент решения** — модель учится ровно на том, что видела в продакшене (point-in-time correctness) |
 
 ---
@@ -524,11 +524,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Антифрод платежей, 3-D Secure | [Tier 1 · 20](../../../tier-1/20-payment-system/README_RU.md) | Место в платёжном потоке |
-| Слои антифрода, ML офлайн | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README_RU.md#10-deep-dive-4-мошеннические-клики) | Похожая структура |
-| Feature store, training-serving skew | [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README_RU.md) | Признаки модели |
-| Скользящие окна | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README_RU.md) | Скоростные счётчики |
-| Таймауты, деградация, предохранители | [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md) | Критический путь |
+| Антифрод платежей, 3-D Secure | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md) | Место в платёжном потоке |
+| Слои антифрода, ML офлайн | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md#10-deep-dive-4-мошеннические-клики) | Похожая структура |
+| Feature store, training-serving skew | [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md) | Признаки модели |
+| Скользящие окна | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md) | Скоростные счётчики |
+| Таймауты, деградация, предохранители | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md) | Критический путь |
 
 ### Новые понятия этой задачи
 
@@ -624,4 +624,4 @@ flowchart LR
 - Uber Engineering, статьи о системах риска и графах связей
 - PayPal / Feedzai, материалы о скоринге транзакций в реальном времени
 - Feature store: документация Feast, Tecton
-- Разборы [Tier 1 · 20](../../../tier-1/20-payment-system/README_RU.md) и [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README_RU.md)
+- Разборы [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md) и [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md)

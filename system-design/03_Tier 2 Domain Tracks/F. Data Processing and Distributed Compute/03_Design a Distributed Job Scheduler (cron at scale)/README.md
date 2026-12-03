@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4F · 03. A Distributed Job Scheduler (Cron at Scale)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~4–5 h
 > **Key aspects:** finding jobs that are due and the timing wheel, "top of the hour" peaks, splitting jobs among schedulers with leases and fencing, "exactly once" in practice (a unique run + retries + idempotency), queues and workers with leases, protecting target systems, policies for retries, overlapping runs and missed runs, priorities and fairness between tenants, time zones and daylight saving time, dependencies and observability
-> **Builds on:** [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens), [10-idempotency](../../../10-idempotency/README.md), [Tier 2 · 4C · 02 Coordination](../../4c-storage-databases/02-coordination-service/README.md), [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines), [Tier 1 · 18 Message Queue](../../../tier-1/18-distributed-message-queue/README.md)
+> **Builds on:** [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md), [Tier 2 · 4C · 02 Coordination](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines), [Tier 1 · 18 Message Queue](../../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md)
 
 ---
 
@@ -296,8 +296,8 @@ A scheduler renews its leases; if it fails, the leases expire and other schedule
 
 | Decision | Why |
 |:---------|:----|
-| A time-limited lease per shard | Automatic failover (see [the coordination service](../../4c-storage-databases/02-coordination-service/README.md)) |
-| **A fencing token** (the lease's epoch) in every write | A scheduler that "wakes up" after a garbage collection pause with an expired lease can't create runs — the DB rejects a write with an old epoch (see [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens)) |
+| A time-limited lease per shard | Automatic failover (see [the coordination service](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md)) |
+| **A fencing token** (the lease's epoch) in every write | A scheduler that "wakes up" after a garbage collection pause with an expired lease can't create runs — the DB rejects a write with an old epoch (see [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens)) |
 | The new owner scans the shard from the last committed time | Runs the failed scheduler should have created aren't lost |
 | Balancing shards among schedulers | Even load |
 
@@ -342,7 +342,7 @@ sequenceDiagram
 ```
 
 > [!IMPORTANT]
-> **Senior+ signal:** say honestly that exactly-once execution doesn't exist, and assemble "effectively once" from **a unique run + at-least-once execution + idempotency by run_id** on the target's side (see [10-idempotency](../../../10-idempotency/README.md)).
+> **Senior+ signal:** say honestly that exactly-once execution doesn't exist, and assemble "effectively once" from **a unique run + at-least-once execution + idempotency by run_id** on the target's side (see [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md)).
 
 | Job type | Semantics |
 |:---------|:----------|
@@ -426,7 +426,7 @@ sequenceDiagram
 | **Preemption** on shared pools | Long low-priority jobs are interrupted with a signal (with a chance to save state) if resources are needed for critical ones |
 | Separate pools for critical jobs | Isolation |
 
-📘 The same ideas as in [the GPU cluster](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#9-deep-dive-3-multi-tenancy-and-fairness), except that jobs are shorter and there are far more of them.
+📘 The same ideas as in [the GPU cluster](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#9-deep-dive-3-multi-tenancy-and-fairness), except that jobs are shorter and there are far more of them.
 
 ---
 
@@ -465,7 +465,7 @@ In autumn, from 03:00 back to 02:00 → 02:30 happens TWICE
 
 ### Dependencies
 
-📘 "Job B after A succeeds" is already **a workflow** (a DAG). Simple dependencies are supported by the scheduler (triggering on a completion event); complex ones are handed to a workflow engine (Airflow, Temporal; see [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines)), with the scheduler launching the whole workflow on schedule.
+📘 "Job B after A succeeds" is already **a workflow** (a DAG). Simple dependencies are supported by the scheduler (triggering on a completion event); complex ones are handed to a workflow engine (Airflow, Temporal; see [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines)), with the scheduler launching the whole workflow on schedule.
 
 ### Observability
 
@@ -524,11 +524,11 @@ In autumn, from 03:00 back to 02:00 → 02:30 happens TWICE
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Leases and fencing | [08-consensus](../../../08-consensus/README.md) | Shard ownership |
-| Idempotency | [10-idempotency](../../../10-idempotency/README.md) | Effectively once |
-| A coordination service | [Tier 2 · 4C · 02](../../4c-storage-databases/02-coordination-service/README.md) | Shard leases |
-| Workflow engines | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | Dependencies |
-| Queues with a visibility timeout | [Tier 1 · 18](../../../tier-1/18-distributed-message-queue/README.md) | Dispatching runs |
+| Leases and fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Shard ownership |
+| Idempotency | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md) | Effectively once |
+| A coordination service | [Tier 2 · 4C · 02](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) | Shard leases |
+| Workflow engines | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | Dependencies |
+| Queues with a visibility timeout | [Tier 1 · 18](../../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md) | Dispatching runs |
 
 ### New terms in this problem
 
@@ -625,4 +625,4 @@ For most jobs a second is enough. If milliseconds are needed — preload runs in
 - Varghese, Lauck, *Hashed and Hierarchical Timing Wheels* (SOSP 1987)
 - Kleppmann, *How to do distributed locking* (2016) — leases and fencing
 - Kubernetes CronJob documentation (the concurrency and missed-run policies)
-- The [Tier 1 · 18 Message Queue](../../../tier-1/18-distributed-message-queue/README.md) walkthrough
+- The [Tier 1 · 18 Message Queue](../../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md) walkthrough

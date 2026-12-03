@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4B · 05. An Active-Active Multi-Region News Feed
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** active-passive versus active-active, designing data without conflicts (immutable events, CRDTs, LWW with hybrid clocks), cross-region replication, fan-out in every region, read-your-writes on failover, conflict resolution, failover and traffic shifting, N+1 capacity headroom, region evacuation drills, what must not be active-active
-> **Builds on:** [Tier 1 · 07 News Feed](../../../tier-1/07-news-feed/README.md), [05-replication](../../../05-replication/README.md), [07-consistency-models](../../../07-consistency-models/README.md), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md#8-deep-dive-3-versions-and-conflicts) (LWW, CRDTs), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [Tier 2 · 4B · 04 Profiles](../04-global-profile-service/README.md#7-deep-dive-1-where-a-users-data-lives)
+> **Builds on:** [Tier 1 · 07 News Feed](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md), [05-replication](../../../01_Fundamentals/05_Replication/README.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#8-deep-dive-3-versions-and-conflicts) (LWW, CRDTs), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [Tier 2 · 4B · 04 Profiles](../04_Design%20a%20Global%20User%20Profile%20Service/README.md#7-deep-dive-1-where-a-users-data-lives)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [Tier 1 · 07](../../../tier-1/07-news-feed/README.md) we designed a news feed. Here the same feed must run in **several regions at once**, with **every region accepting both reads and writes**, and the failure of any region must not stop the product.
+In [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md) we designed a news feed. Here the same feed must run in **several regions at once**, with **every region accepting both reads and writes**, and the failure of any region must not stop the product.
 
 The key idea: active-active isn't a database setting — it's **a way of designing data**. Each kind of data must be designed so that concurrent writes in different regions either don't conflict at all or converge automatically.
 
@@ -176,7 +176,7 @@ Capacity headroom (N+1):
 | **Follows** | A set of edges | **An LWW set** (or OR-Set): additions and removals with timestamps |
 | **Comments** | Created once | Like posts: a unique ID, no creation conflicts |
 | **Feeds (timelines)** | Derived data | **Not replicated**: each region builds them itself from replicated posts and follows |
-| **Profiles** | One author | A home region (see [Tier 2 · 4B · 04](../04-global-profile-service/README.md)) or per-field LWW |
+| **Profiles** | One author | A home region (see [Tier 2 · 4B · 04](../04_Design%20a%20Global%20User%20Profile%20Service/README.md)) or per-field LWW |
 | **Usernames** | Global uniqueness | **Not active-active**: a global index on consensus |
 
 > [!IMPORTANT]
@@ -240,7 +240,7 @@ flowchart TB
 
 🗣️ "Active-passive is simpler, but it has two weaknesses: distant users write slowly, and a standby region that never takes real traffic easily turns out not to be ready exactly when disaster strikes. Active-active solves both — at the cost of designing conflict-free data."
 
-📘 **A middle ground — "active-active for reads"**: every region serves reads, while writes go to one region (or the user's home region, as in [Tier 2 · 4B · 04](../04-global-profile-service/README.md)). It's a good choice when writes are few or hard to make conflict-free.
+📘 **A middle ground — "active-active for reads"**: every region serves reads, while writes go to one region (or the user's home region, as in [Tier 2 · 4B · 04](../04_Design%20a%20Global%20User%20Profile%20Service/README.md)). It's a good choice when writes are few or hard to make conflict-free.
 
 ---
 
@@ -250,7 +250,7 @@ flowchart TB
 
 ### Technique 1: immutable events with unique IDs
 
-📘 A post is created once. If its ID is globally unique (a Snowflake with region bits, see [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README.md)), two regions can't create "the same" post. Creating posts and comments is **conflict-free by definition** — it's just adding to a shared set.
+📘 A post is created once. If its ID is globally unique (a Snowflake with region bits, see [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md)), two regions can't create "the same" post. Creating posts and comments is **conflict-free by definition** — it's just adding to a shared set.
 
 ### Technique 2: commutative operations (CRDTs)
 
@@ -268,7 +268,7 @@ Merging replicas: for each region, take the maximum of its value
 → the result doesn't depend on the order updates arrive in
 ```
 
-For decrements (removing a like) — **a PN-Counter**: two G-Counters, for increments and decrements (see [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#8-deep-dive-3-versions-and-conflicts)).
+For decrements (removing a like) — **a PN-Counter**: two G-Counters, for increments and decrements (see [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#8-deep-dive-3-versions-and-conflicts)).
 
 ### Technique 3: "last write wins" on a small key
 
@@ -292,7 +292,7 @@ For decrements (removing a like) — **a PN-Counter**: two G-Counters, for incre
 
 | Option | How |
 |:-------|:----|
-| **A multi-DC store** | Cassandra/ScyllaDB with cross-datacenter replication: writes at `LOCAL_QUORUM`, async to the other DCs (see [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#13-deep-dive-8-tunable-consistency-and-multiple-data-centers)) |
+| **A multi-DC store** | Cassandra/ScyllaDB with cross-datacenter replication: writes at `LOCAL_QUORUM`, async to the other DCs (see [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#13-deep-dive-8-tunable-consistency-and-multiple-data-centers)) |
 | **A cross-region change stream** | Each region writes to its own database; CDC → Kafka → replicating topics to other regions → applying them there |
 
 ### Order and time
@@ -358,7 +358,7 @@ flowchart LR
 | **Region affinity** | In normal operation a user is always served by one region (sticky); their writes and reads happen there |
 | Your own post goes synchronously into your own feed | In the region of publication (as in Tier 1) |
 | **The client keeps its recent writes** | The app shows its own posts from a local cache until the server returns them itself |
-| **A version token** | As with [profiles](../04-global-profile-service/README.md#9-deep-dive-3-read-your-writes-across-regions): a new region seeing a token newer than its replica waits for replication or proxies the request |
+| **A version token** | As with [profiles](../04_Design%20a%20Global%20User%20Profile%20Service/README.md#9-deep-dive-3-read-your-writes-across-regions): a new region seeing a token newer than its replica waits for replication or proxies the request |
 | Region switches are rare | Only on a failure or a move — so these situations are rare and brief |
 
 ---
@@ -440,8 +440,8 @@ sequenceDiagram
 | Data | Invariant | Solution |
 |:-----|:----------|:---------|
 | Unique usernames | At most one owner per name | A global index on consensus |
-| Payments, balances | You can't spend more than you have | A single master per account, or consensus (see [Tier 1 · 20](../../../tier-1/20-payment-system/README.md)) |
-| Inventory, tickets | You can't sell more than you have | A single master per item or event (see [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md)) |
+| Payments, balances | You can't spend more than you have | A single master per account, or consensus (see [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md)) |
+| Inventory, tickets | You can't sell more than you have | A single master per item or event (see [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md)) |
 | Admin permissions | Security | Strong consistency |
 
 📘 You can mix: the product overall is active-active, while specific operations (renaming, payment) call a global strict service, accepting cross-region latency **only for them**.
@@ -484,11 +484,11 @@ sequenceDiagram
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| The news feed, fan-out | [Tier 1 · 07](../../../tier-1/07-news-feed/README.md) | The basis of the system |
-| Async replication, multi-master | [05-replication](../../../05-replication/README.md) | Cross-region replication |
-| LWW, CRDTs, tombstones | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md) | Conflict-free data |
-| Read-your-writes, a version token | [Tier 2 · 4B · 04](../04-global-profile-service/README.md) | Your own writes after a switch |
-| Chaos engineering, capacity headroom | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | Evacuation drills |
+| The news feed, fan-out | [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md) | The basis of the system |
+| Async replication, multi-master | [05-replication](../../../01_Fundamentals/05_Replication/README.md) | Cross-region replication |
+| LWW, CRDTs, tombstones | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md) | Conflict-free data |
+| Read-your-writes, a version token | [Tier 2 · 4B · 04](../04_Design%20a%20Global%20User%20Profile%20Service/README.md) | Your own writes after a switch |
+| Chaos engineering, capacity headroom | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | Evacuation drills |
 
 ### New terms in this problem
 

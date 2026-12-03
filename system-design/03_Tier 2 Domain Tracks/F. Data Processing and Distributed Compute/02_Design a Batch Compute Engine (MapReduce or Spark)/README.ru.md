@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** модель MapReduce и её пределы, DAG стадий и границы shuffle (узкие и широкие зависимости), планирование задач и локальность данных, устройство shuffle, соединения (broadcast, sort-merge) и перекос данных, отказоустойчивость через lineage и спекулятивное выполнение, фиксация результатов, управление памятью и сброс на диск, оптимизатор запросов и адаптивное выполнение, форматы файлов, управление кластером и мультиарендность
-> **Опирается на:** [Tier 2 · 4C · 05 Distributed FS](../../4c-storage-databases/05-distributed-file-system/README_RU.md#14-deep-dive-8-мелкие-файлы-локальность-данных-и-эволюция), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README_RU.md), [Tier 2 · 4F · 01 Stream Processing](../01-stream-processing/README_RU.md#7-deep-dive-1-граф-потока-данных-и-параллелизм), [Tier 2 · 4C · 03 Vitess](../../4c-storage-databases/03-sharded-sql-vitess/README_RU.md#8-deep-dive-2-маршрутизация-запросов), [Tier 2 · 4E · 11 GPU Orchestration](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#9-deep-dive-3-мультиарендность-и-справедливость)
+> **Опирается на:** [Tier 2 · 4C · 05 Distributed FS](../../C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.ru.md#14-deep-dive-8-мелкие-файлы-локальность-данных-и-эволюция), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md), [Tier 2 · 4F · 01 Stream Processing](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#7-deep-dive-1-граф-потока-данных-и-параллелизм), [Tier 2 · 4C · 03 Vitess](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.ru.md#8-deep-dive-2-маршрутизация-запросов), [Tier 2 · 4E · 11 GPU Orchestration](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#9-deep-dive-3-мультиарендность-и-справедливость)
 
 ---
 
@@ -54,7 +54,7 @@
 
 Пакетная обработка — фундамент аналитики, отчётности и подготовки данных для ML: каждую ночь тысячи задач читают петабайты и вычисляют агрегаты, соединяют таблицы, строят признаки. Движок вроде Spark должен **разбить работу на сотни тысяч задач, переслать между ними десятки терабайт и пережить отказы машин**, не перезапуская многочасовую задачу с нуля.
 
-В [потоковой обработке](../01-stream-processing/README_RU.md) данные бесконечны, а задержка — секунды. Здесь данные **конечны**, и главное — **пропускная способность и стоимость**: обработать как можно больше данных на как можно меньшем железе.
+В [потоковой обработке](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) данные бесконечны, а задержка — секунды. Здесь данные **конечны**, и главное — **пропускная способность и стоимость**: обработать как можно больше данных на как можно меньшем железе.
 
 | Что проверяют | Где это в задаче |
 |:--------------|:-----------------|
@@ -305,7 +305,7 @@ flowchart LR
 | **Локальность** | Предпочтения: в процессе (данные в кэше исполнителя) → на узле → в стойке → где угодно |
 | **Отложенное планирование** (delay scheduling) | Немного подождать слот с локальными данными, прежде чем запустить задачу на нелокальном |
 
-📘 С объектным хранилищем вместо HDFS данные **не лежат на машинах вычислений**, поэтому локальность чтения входа почти не важна — решающими становятся сетевая пропускная способность и shuffle (см. эволюцию в [распределённой ФС](../../4c-storage-databases/05-distributed-file-system/README_RU.md#14-deep-dive-8-мелкие-файлы-локальность-данных-и-эволюция)).
+📘 С объектным хранилищем вместо HDFS данные **не лежат на машинах вычислений**, поэтому локальность чтения входа почти не важна — решающими становятся сетевая пропускная способность и shuffle (см. эволюцию в [распределённой ФС](../../C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.ru.md#14-deep-dive-8-мелкие-файлы-локальность-данных-и-эволюция)).
 
 ---
 
@@ -467,7 +467,7 @@ Shuffle по user_id: 5 000 reduce-задач
 |:--------|:-------|
 | Менеджер кластера (Kubernetes, YARN) | Выделение ресурсов исполнителям |
 | **Динамическое выделение** | Число исполнителей растёт с числом ожидающих задач и уменьшается при простое (нужен внешний сервис shuffle) |
-| Очереди с квотами и справедливым распределением | Команды делят кластер (тот же подход, что в [GPU-кластере](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#9-deep-dive-3-мультиарендность-и-справедливость)) |
+| Очереди с квотами и справедливым распределением | Команды делят кластер (тот же подход, что в [GPU-кластере](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#9-deep-dive-3-мультиарендность-и-справедливость)) |
 | **Прерываемые машины для исполнителей** | Дешевле в разы; потери исполнителей переживаются lineage; драйвер — на обычной машине |
 | Оркестрация задач (Airflow и подобные) | Зависимости между ночными задачами, сроки (SLA), повторы |
 | Учёт стоимости задачи | Ядро-часы, прочитанные и пересланные байты |
@@ -520,11 +520,11 @@ Shuffle по user_id: 5 000 reduce-задач
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Распределённая ФС, локальность | [Tier 2 · 4C · 05](../../4c-storage-databases/05-distributed-file-system/README_RU.md) | Хранение и чтение входа |
-| Объектное хранилище | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README_RU.md) | Озеро данных |
-| Граф операторов, горячие ключи | [Tier 2 · 4F · 01](../01-stream-processing/README_RU.md) | Сравнение с потоками |
-| Распределённые запросы | [Tier 2 · 4C · 03](../../4c-storage-databases/03-sharded-sql-vitess/README_RU.md) | Scatter-gather, соединения |
-| Квоты и справедливость | [Tier 2 · 4E · 11](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md) | Мультиарендность |
+| Распределённая ФС, локальность | [Tier 2 · 4C · 05](../../C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.ru.md) | Хранение и чтение входа |
+| Объектное хранилище | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md) | Озеро данных |
+| Граф операторов, горячие ключи | [Tier 2 · 4F · 01](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) | Сравнение с потоками |
+| Распределённые запросы | [Tier 2 · 4C · 03](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.ru.md) | Scatter-gather, соединения |
+| Квоты и справедливость | [Tier 2 · 4E · 11](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md) | Мультиарендность |
 
 ### Новые понятия этой задачи
 

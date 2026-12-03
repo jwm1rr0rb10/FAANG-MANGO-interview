@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4I · 02. A Secrets Management System (like Vault)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~4–5 h
 > **Key aspects:** the "secret zero" problem and workload identity, envelope encryption and sealing (Shamir, auto-unseal via KMS/HSM), path-based access policies, versioned static secrets, dynamic secrets with leases, rotation with two active versions, encryption as a service and key rotation, an internal PKI with short-lived certificates, a Raft cluster and replication, caching agents, an audit log with HMACs that fails closed, integrating with applications and responding to leaks
-> **Builds on:** [Tier 2 · 4I · 01 Auth](../01-auth-system/README.md#13-deep-dive-7-services-and-enterprise-sign-in) (service identity), [Tier 2 · 4G · 05 Disaster Recovery](../../4g-networking-reliability/05-disaster-recovery/README.md#11-deep-dive-5-dependencies-and-the-recovery-order), [08-consensus](../../../08-consensus/README.md), [Tier 2 · 4C · 02 Coordination](../../4c-storage-databases/02-coordination-service/README.md), [Tier 2 · 4G · 08 Multi-tenant](../../4g-networking-reliability/08-multi-tenant-saas/README.md#12-deep-dive-6-security-and-compliance)
+> **Builds on:** [Tier 2 · 4I · 01 Auth](../01_Design%20an%20Authentication%20and%20Authorization%20System/README.md#13-deep-dive-7-services-and-enterprise-sign-in) (service identity), [Tier 2 · 4G · 05 Disaster Recovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md#11-deep-dive-5-dependencies-and-the-recovery-order), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md), [Tier 2 · 4C · 02 Coordination](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md), [Tier 2 · 4G · 08 Multi-tenant](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md#12-deep-dive-6-security-and-compliance)
 
 ---
 
@@ -250,7 +250,7 @@ flowchart TB
 | **Kubernetes** | The pod's service account token (short-lived, with an audience) | Via the Kubernetes API (TokenReview) or the cluster's public keys |
 | **Cloud** | A signed VM identity document or an IAM role | Verifying the provider's signature |
 | **SPIFFE** | A short-lived certificate with a SPIFFE ID | Verifying the chain of trust |
-| **People** | Sign-in via corporate SSO + MFA | An OIDC provider (see [authentication](../01-auth-system/README.md#13-deep-dive-7-services-and-enterprise-sign-in)) |
+| **People** | Sign-in via corporate SSO + MFA | An OIDC provider (see [authentication](../01_Design%20an%20Authentication%20and%20Authorization%20System/README.md#13-deep-dive-7-services-and-enterprise-sign-in)) |
 
 ```
 Pod orders-7f9c (service account orders in namespace prod):
@@ -441,7 +441,7 @@ No downtime: at every moment at least one key is active and known to everyone
 
 | Decision | Why |
 |:---------|:----|
-| 3–5 nodes with **Raft** storage | Consensus, surviving a minority failure (see [08-consensus](../../../08-consensus/README.md)) |
+| 3–5 nodes with **Raft** storage | Consensus, surviving a minority failure (see [08-consensus](../../../01_Fundamentals/08_Consensus/README.md)) |
 | One active node handles writes | Consistency |
 | **Standby nodes serve reads** | Scaling reads |
 | Nodes in different zones | Zone failures |
@@ -460,7 +460,7 @@ No downtime: at every moment at least one key is active and known to everyone
 | **Client-side agents cache** valid secrets and renew them ahead of time | A brief system outage doesn't stop services |
 | Lease durations considerably longer than a possible outage | Time to recover |
 | Jitter and limits during mass startup | A storm of requests after an outage doesn't take the system down |
-| The secrets system comes **first** in the recovery order | Nothing starts without it (see [DR](../../4g-networking-reliability/05-disaster-recovery/README.md#11-deep-dive-5-dependencies-and-the-recovery-order)) |
+| The secrets system comes **first** in the recovery order | Nothing starts without it (see [DR](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md#11-deep-dive-5-dependencies-and-the-recovery-order)) |
 
 > [!WARNING]
 > The trade-off: a client-side cache means a revoked secret may still be used from the cache for a while. So lifetimes are kept short, and for urgent revocations agents receive notifications.
@@ -546,11 +546,11 @@ A key was found in a public repository (a secret scanner in CI or an external se
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Service identity, SPIFFE, SSO | [Tier 2 · 4I · 01](../01-auth-system/README.md) | Signing in workloads and people |
-| The recovery order | [Tier 2 · 4G · 05](../../4g-networking-reliability/05-disaster-recovery/README.md) | Secrets come first |
-| Raft | [08-consensus](../../../08-consensus/README.md) | The cluster |
-| A coordination service | [Tier 2 · 4C · 02](../../4c-storage-databases/02-coordination-service/README.md) | A similar architecture |
-| Per-tenant keys, BYOK | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README.md) | Envelope encryption |
+| Service identity, SPIFFE, SSO | [Tier 2 · 4I · 01](../01_Design%20an%20Authentication%20and%20Authorization%20System/README.md) | Signing in workloads and people |
+| The recovery order | [Tier 2 · 4G · 05](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md) | Secrets come first |
+| Raft | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | The cluster |
+| A coordination service | [Tier 2 · 4C · 02](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) | A similar architecture |
+| Per-tenant keys, BYOK | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) | Envelope encryption |
 
 ### New terms in this problem
 

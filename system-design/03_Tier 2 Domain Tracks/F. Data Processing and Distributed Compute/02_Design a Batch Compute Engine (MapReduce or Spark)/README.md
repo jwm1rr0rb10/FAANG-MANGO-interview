@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4F · 02. A Batch Processing Engine (MapReduce / Spark)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** the MapReduce model and its limits, a DAG of stages and shuffle boundaries (narrow and wide dependencies), task scheduling and data locality, how shuffle works, joins (broadcast, sort-merge) and data skew, fault tolerance via lineage and speculative execution, committing results, memory management and spilling to disk, the query optimizer and adaptive execution, file formats, cluster management and multi-tenancy
-> **Builds on:** [Tier 2 · 4C · 05 Distributed FS](../../4c-storage-databases/05-distributed-file-system/README.md#14-deep-dive-8-small-files-data-locality-and-evolution), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README.md), [Tier 2 · 4F · 01 Stream Processing](../01-stream-processing/README.md#7-deep-dive-1-the-dataflow-graph-and-parallelism), [Tier 2 · 4C · 03 Vitess](../../4c-storage-databases/03-sharded-sql-vitess/README.md#8-deep-dive-2-query-routing), [Tier 2 · 4E · 11 GPU Orchestration](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#9-deep-dive-3-multi-tenancy-and-fairness)
+> **Builds on:** [Tier 2 · 4C · 05 Distributed FS](../../C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.md#14-deep-dive-8-small-files-data-locality-and-evolution), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md), [Tier 2 · 4F · 01 Stream Processing](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#7-deep-dive-1-the-dataflow-graph-and-parallelism), [Tier 2 · 4C · 03 Vitess](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md#8-deep-dive-2-query-routing), [Tier 2 · 4E · 11 GPU Orchestration](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#9-deep-dive-3-multi-tenancy-and-fairness)
 
 ---
 
@@ -54,7 +54,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 Batch processing is the foundation of analytics, reporting and data preparation for ML: every night thousands of jobs read petabytes and compute aggregates, join tables, build features. An engine like Spark must **split the work into hundreds of thousands of tasks, move tens of terabytes between them, and survive machine failures** without restarting a multi-hour job from scratch.
 
-In [stream processing](../01-stream-processing/README.md) the data is infinite and latency is seconds. Here the data is **finite**, and what matters most is **throughput and cost**: processing as much data as possible on as little hardware as possible.
+In [stream processing](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) the data is infinite and latency is seconds. Here the data is **finite**, and what matters most is **throughput and cost**: processing as much data as possible on as little hardware as possible.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -305,7 +305,7 @@ flowchart LR
 | **Locality** | Preferences: in-process (data in the executor's cache) → on the node → in the rack → anywhere |
 | **Delay scheduling** | Wait a little for a slot with local data before running the task on a non-local one |
 
-📘 With object storage instead of HDFS, the data **doesn't live on the compute machines**, so input read locality barely matters — network bandwidth and shuffle become decisive (see the evolution in [the distributed FS](../../4c-storage-databases/05-distributed-file-system/README.md#14-deep-dive-8-small-files-data-locality-and-evolution)).
+📘 With object storage instead of HDFS, the data **doesn't live on the compute machines**, so input read locality barely matters — network bandwidth and shuffle become decisive (see the evolution in [the distributed FS](../../C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.md#14-deep-dive-8-small-files-data-locality-and-evolution)).
 
 ---
 
@@ -467,7 +467,7 @@ One "user" (a bot or a test account) accounts for 30% of events
 |:---------|:----|
 | A cluster manager (Kubernetes, YARN) | Allocating resources to executors |
 | **Dynamic allocation** | The number of executors grows with pending tasks and shrinks when idle (requires an external shuffle service) |
-| Queues with quotas and fair sharing | Teams share the cluster (the same approach as in [the GPU cluster](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#9-deep-dive-3-multi-tenancy-and-fairness)) |
+| Queues with quotas and fair sharing | Teams share the cluster (the same approach as in [the GPU cluster](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#9-deep-dive-3-multi-tenancy-and-fairness)) |
 | **Preemptible machines for executors** | Several times cheaper; lost executors are survived via lineage; the driver runs on a regular machine |
 | Job orchestration (Airflow and the like) | Dependencies between nightly jobs, deadlines (SLAs), retries |
 | Tracking a job's cost | Core-hours, bytes read and moved |
@@ -520,11 +520,11 @@ One "user" (a bot or a test account) accounts for 30% of events
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| A distributed FS, locality | [Tier 2 · 4C · 05](../../4c-storage-databases/05-distributed-file-system/README.md) | Storing and reading input |
-| Object storage | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README.md) | The data lake |
-| An operator graph, hot keys | [Tier 2 · 4F · 01](../01-stream-processing/README.md) | The comparison with streaming |
-| Distributed queries | [Tier 2 · 4C · 03](../../4c-storage-databases/03-sharded-sql-vitess/README.md) | Scatter-gather, joins |
-| Quotas and fairness | [Tier 2 · 4E · 11](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md) | Multi-tenancy |
+| A distributed FS, locality | [Tier 2 · 4C · 05](../../C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.md) | Storing and reading input |
+| Object storage | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | The data lake |
+| An operator graph, hot keys | [Tier 2 · 4F · 01](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) | The comparison with streaming |
+| Distributed queries | [Tier 2 · 4C · 03](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md) | Scatter-gather, joins |
+| Quotas and fairness | [Tier 2 · 4E · 11](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md) | Multi-tenancy |
 
 ### New terms in this problem
 

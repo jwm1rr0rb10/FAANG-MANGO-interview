@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4D · 05. Real-Time Fraud Detection
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** a decision on the payment's critical path with a latency budget, behavior on failure (fail open or fail closed), features (transactional, velocity, behavioral, graph), streaming feature computation and a feature store, a rules engine and an ML model, a decision policy and expected losses, delayed labels and feedback, safely rolling out rules and models, graphs of fraud rings, case review and explainability
-> **Builds on:** [Tier 1 · 20 Payments](../../../tier-1/20-payment-system/README.md#14-deep-dive-8-security-anti-fraud-and-reliability), [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README.md#10-deep-dive-4-fraudulent-clicks), [Tier 2 · 4B · 01 TikTok Feed](../../4b-social-media/01-tiktok-feed/README.md#10-deep-dive-4-real-time-personalization) (a feature store, training-serving skew), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README.md#7-deep-dive-2-sliding-windows-and-decay), [13-reliability-patterns](../../../13-reliability-patterns/README.md)
+> **Builds on:** [Tier 1 · 20 Payments](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#14-deep-dive-8-security-anti-fraud-and-reliability), [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md#10-deep-dive-4-fraudulent-clicks), [Tier 2 · 4B · 01 TikTok Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md#10-deep-dive-4-real-time-personalization) (a feature store, training-serving skew), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#7-deep-dive-2-sliding-windows-and-decay), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-Anti-fraud in [the payment system](../../../tier-1/20-payment-system/README.md) was one line on the diagram. Here it's a separate system that decides the fate of every payment within **tens of milliseconds**: approve, decline, request additional verification, or send it for manual review. An error one way means stolen money and chargebacks; the other way — declined honest customers who'll go to a competitor.
+Anti-fraud in [the payment system](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) was one line on the diagram. Here it's a separate system that decides the fate of every payment within **tens of milliseconds**: approve, decline, request additional verification, or send it for manual review. An error one way means stolen money and chargebacks; the other way — declined honest customers who'll go to a competitor.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -303,7 +303,7 @@ A €799 payment for a laptop:
 
 ### Sliding windows
 
-📘 As in [Top-K](../../../tier-1/16-top-k-leaderboard/README.md#7-deep-dive-2-sliding-windows-and-decay): the window is split into buckets (e.g. per minute), and the window's counter is the sum of the buckets. Each bucket is a key with a TTL.
+📘 As in [Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#7-deep-dive-2-sliding-windows-and-decay): the window is split into buckets (e.g. per minute), and the window's counter is the sum of the buckets. Each bucket is a key with a TTL.
 
 ```
 card:tok_77:count:2026-11-30T14:05  = 2     (a 1 h TTL)
@@ -325,7 +325,7 @@ The count for the hour = the sum of 60 buckets (or a sliding aggregate in Flink)
 
 | Problem | Solution |
 |:--------|:---------|
-| For training a feature is computed in batch, for serving — in a stream, and the values diverge | **A feature store** with a single feature definition (see [the video feed](../../4b-social-media/01-tiktok-feed/README.md#10-deep-dive-4-real-time-personalization)) |
+| For training a feature is computed in batch, for serving — in a stream, and the values diverge | **A feature store** with a single feature definition (see [the video feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md#10-deep-dive-4-real-time-personalization)) |
 | **Future leakage**: for training, a feature is computed with data from after the event | **Logging features at decision time** — the model learns from exactly what it saw in production (point-in-time correctness) |
 
 ---
@@ -524,11 +524,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Payment anti-fraud, 3-D Secure | [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) | The place in the payment flow |
-| Anti-fraud layers, offline ML | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README.md#10-deep-dive-4-fraudulent-clicks) | A similar structure |
-| A feature store, training-serving skew | [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README.md) | The model's features |
-| Sliding windows | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README.md) | Velocity counters |
-| Timeouts, degradation, circuit breakers | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | The critical path |
+| Payment anti-fraud, 3-D Secure | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) | The place in the payment flow |
+| Anti-fraud layers, offline ML | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md#10-deep-dive-4-fraudulent-clicks) | A similar structure |
+| A feature store, training-serving skew | [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) | The model's features |
+| Sliding windows | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md) | Velocity counters |
+| Timeouts, degradation, circuit breakers | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | The critical path |
 
 ### New terms in this problem
 
@@ -624,4 +624,4 @@ The source is a versioned DB; changes are published as an event, and each instan
 - Uber Engineering articles on risk systems and link graphs
 - PayPal / Feedzai material on real-time transaction scoring
 - Feature stores: the Feast and Tecton documentation
-- The [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) and [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README.md) walkthroughs
+- The [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) and [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) walkthroughs

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4B · 03. A Social Graph Store (like Meta TAO)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** objects and associations as the data model, sharding by object and storing association lists alongside their source, inverse associations, a two-tier cache (follower and leader), consistency and read-after-write, multi-region with a master region per shard, hot objects and vertices with enormous degree, friends-of-friends queries, non-atomic writes of edge pairs
-> **Builds on:** [02-caching](../../../02-caching/README.md), [Tier 1 · 03 Distributed Cache](../../../tier-1/03-distributed-cache/README.md#10-deep-dive-5-consistency-with-the-database), [06-partitioning](../../../06-partitioning/README.md), [05-replication](../../../05-replication/README.md), [Tier 1 · 04 ID Generator](../../../tier-1/04-unique-id-generator/README.md), [Tier 1 · 07 News Feed](../../../tier-1/07-news-feed/README.md)
+> **Builds on:** [02-caching](../../../01_Fundamentals/02_Caching/README.md), [Tier 1 · 03 Distributed Cache](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.md#10-deep-dive-5-consistency-with-the-database), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md), [05-replication](../../../01_Fundamentals/05_Replication/README.md), [Tier 1 · 04 ID Generator](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md), [Tier 1 · 07 News Feed](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md)
 
 ---
 
@@ -265,7 +265,7 @@ flowchart TB
 |:----------------------------|:--------|:------------------|
 | **Lists are cached whole** | A new like → the whole "who liked it" list must be invalidated and reread from the database | The cache understands association list structure: adding an edge **updates** the cached list rather than invalidating it |
 | **Caching logic in every web server** | Thousands of servers handle the cache differently — consistency bugs | The logic lives inside TAO; web servers use a simple API |
-| **A flood of misses** | A popular key expired — thousands of requests to the database | The shard's leader coalesces misses (see leases in [Tier 1 · 03](../../../tier-1/03-distributed-cache/README.md#10-deep-dive-5-consistency-with-the-database)) |
+| **A flood of misses** | A popular key expired — thousands of requests to the database | The shard's leader coalesces misses (see leases in [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.md#10-deep-dive-5-consistency-with-the-database)) |
 | **Consistency across regions** | Stale data lingers in another region's cache | Invalidations from the database's replication log |
 
 > [!IMPORTANT]
@@ -279,7 +279,7 @@ flowchart TB
 
 ### The ID contains the shard
 
-📘 On creation an object gets an ID that encodes its **logical shard** number (as in [Instagram](../../../tier-1/08-instagram/README.md#13-deep-dive-7-sharding-and-ids) and the [ID generator](../../../tier-1/04-unique-id-generator/README.md)). The ID immediately tells you where the object lives — with no lookup.
+📘 On creation an object gets an ID that encodes its **logical shard** number (as in [Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md#13-deep-dive-7-sharding-and-ids) and the [ID generator](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md)). The ID immediately tells you where the object lives — with no lookup.
 
 ### Associations live in the source's shard
 
@@ -381,7 +381,7 @@ sequenceDiagram
 | **Protection from stale overwrites** | Object versions: a cache update with an older version is ignored |
 
 > [!WARNING]
-> The author sees their like immediately, but their friend in another region sees it a fraction of a second later. That's a deliberate trade-off: a social network doesn't need strong consistency, and a round trip to the master region on every read would make pages several times slower (see [07-consistency-models](../../../07-consistency-models/README.md)).
+> The author sees their like immediately, but their friend in another region sees it a fraction of a second later. That's a deliberate trade-off: a social network doesn't need strong consistency, and a round trip to the master region on every read would make pages several times slower (see [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md)).
 
 ---
 
@@ -529,11 +529,11 @@ Anna sees Boris among her friends, but Boris doesn't see Anna
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Caching, lookaside, leases | [02-caching](../../../02-caching/README.md), [Tier 1 · 03](../../../tier-1/03-distributed-cache/README.md) | The two-tier cache |
-| Sharding, logical shards | [06-partitioning](../../../06-partitioning/README.md) | The shard in an object's ID |
-| Leader-follower replication | [05-replication](../../../05-replication/README.md) | The master region, replicas |
-| Eventual consistency, read-your-writes | [07-consistency-models](../../../07-consistency-models/README.md) | The graph's guarantees |
-| IDs with an embedded shard | [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README.md), [Tier 1 · 08](../../../tier-1/08-instagram/README.md) | Routing without a lookup |
+| Caching, lookaside, leases | [02-caching](../../../01_Fundamentals/02_Caching/README.md), [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.md) | The two-tier cache |
+| Sharding, logical shards | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md) | The shard in an object's ID |
+| Leader-follower replication | [05-replication](../../../01_Fundamentals/05_Replication/README.md) | The master region, replicas |
+| Eventual consistency, read-your-writes | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md) | The graph's guarantees |
+| IDs with an embedded shard | [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md), [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md) | Routing without a lookup |
 
 ### New terms in this problem
 
@@ -575,7 +575,7 @@ Deletion is an async process: the object is marked deleted (it stops being shown
 <details>
 <summary><b>How do you build a news feed on top of such a graph?</b></summary>
 
-The graph answers "whom does the user follow" and "the author's latest posts" (`assoc_range(author, "authored", …)`). The feed (see [Tier 1 · 07](../../../tier-1/07-news-feed/README.md)) gathers candidates with these queries and ranks them; Facebook described a separate system (Multifeed) for aggregating feeds.
+The graph answers "whom does the user follow" and "the author's latest posts" (`assoc_range(author, "authored", …)`). The feed (see [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md)) gathers candidates with these queries and ranks them; Facebook described a separate system (Multifeed) for aggregating feeds.
 </details>
 
 <details>
@@ -628,4 +628,4 @@ LinkedIn also built its own graph services, emphasizing 2–3-hop queries ("seco
 - Nishtala et al., *Scaling Memcache at Facebook* (NSDI 2013)
 - Curtiss et al., *Unicorn: A System for Searching the Social Graph* (VLDB 2013)
 - Meta Engineering articles on TAO and cache consistency
-- Fundamentals topics: [02-caching](../../../02-caching/README.md), [07-consistency-models](../../../07-consistency-models/README.md)
+- Fundamentals topics: [02-caching](../../../01_Fundamentals/02_Caching/README.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md)

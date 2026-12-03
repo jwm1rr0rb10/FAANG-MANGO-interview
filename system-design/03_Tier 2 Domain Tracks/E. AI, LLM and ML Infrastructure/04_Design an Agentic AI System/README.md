@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 04. An Agentic AI System
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** the agent loop and stopping conditions, durable execution of long tasks, a tool registry and tool schemas, idempotency of side-effecting actions, permissions on the user's behalf, injections via tool results, sandboxed code execution, memory and context management, human approval, multi-agent patterns, observability, evaluation and budgets
-> **Builds on:** [Tier 2 · 4E · 02 LLM Gateway](../02-llm-gateway/README.md), [Tier 2 · 4E · 03 RAG](../03-rag-pipeline/README.md#12-deep-dive-6-access-permissions-and-safety), [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines), [10-idempotency](../../../10-idempotency/README.md), [Tier 2 · 4B · 06 Media Pipeline](../../4b-social-media/06-media-processing-pipeline/README.md#7-deep-dive-1-upload-validation-and-security) (sandboxes)
+> **Builds on:** [Tier 2 · 4E · 02 LLM Gateway](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md), [Tier 2 · 4E · 03 RAG](../03_Design%20a%20RAG%20Pipeline/README.md#12-deep-dive-6-access-permissions-and-safety), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md), [Tier 2 · 4B · 06 Media Pipeline](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.md#7-deep-dive-1-upload-validation-and-security) (sandboxes)
 
 ---
 
@@ -255,7 +255,7 @@ flowchart LR
 
 ### Durable execution
 
-📘 A process that keeps state in memory loses the run when it restarts. So the loop runs on **a durable workflow engine** (Temporal and the like, see [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines)): each step is a log record; after a failure, the engine rebuilds the state from the log and continues.
+📘 A process that keeps state in memory loses the run when it restarts. So the loop runs on **a durable workflow engine** (Temporal and the like, see [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines)): each step is a log record; after a failure, the engine rebuilds the state from the log and continues.
 
 | An agent-specific issue | Solution |
 |:------------------------|:---------|
@@ -294,7 +294,7 @@ flowchart LR
 | **Good descriptions** | The model chooses a tool by its description — it's part of the "prompt" |
 | A few well-defined tools | Dozens of similar tools confuse the model |
 | Timeouts and retries for transient errors | External APIs are unreliable |
-| **An idempotency key** for side-effecting actions | `run_id + step_id`: a retry after a failure won't send the email twice (see [10-idempotency](../../../10-idempotency/README.md)) |
+| **An idempotency key** for side-effecting actions | `run_id + step_id`: a retry after a failure won't send the email twice (see [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md)) |
 | **Truncating and summarizing results** | A 2 MB API response mustn't land in the context whole: a summary + a link to the full result in storage |
 | A standard connection protocol | E.g. the Model Context Protocol (MCP) — an open protocol for connecting tools and data sources to models |
 
@@ -364,7 +364,7 @@ flowchart LR
 | A sandbox lives for the duration of the agent run | Variables and files persist between steps |
 | Destroyed after the run or after an idle timeout | Resources and safety |
 
-📘 It's the same idea of isolating untrusted code as in processing uploaded files in [the media pipeline](../../4b-social-media/06-media-processing-pipeline/README.md#7-deep-dive-1-upload-validation-and-security), except here the untrusted thing is the executed code itself.
+📘 It's the same idea of isolating untrusted code as in processing uploaded files in [the media pipeline](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.md#7-deep-dive-1-upload-validation-and-security), except here the untrusted thing is the executed code itself.
 
 ---
 
@@ -379,7 +379,7 @@ flowchart LR
 | **Compressing history** | Old steps are replaced with a brief summary; the last N steps stay in full |
 | **Truncating results** | The context holds a summary and an ID; the full result is in storage, and the agent can request it with a tool |
 | **A plan and notes** | The agent keeps a short plan ("done / remaining") — this helps it not lose the goal after compression |
-| A prefix cache | The unchanging part (the system prompt, tool descriptions) goes first in the context, which is cheaper on repeated calls (see [4E · 01](../01-llm-serving/README.md#11-deep-dive-5-routing-and-the-prefix-cache)) |
+| A prefix cache | The unchanging part (the system prompt, tool descriptions) goes first in the context, which is cheaper on repeated calls (see [4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#11-deep-dive-5-routing-and-the-prefix-cache)) |
 
 ### Long-term memory
 
@@ -387,7 +387,7 @@ flowchart LR
 |:-------|:---------|
 | What to store | Stable facts and preferences ("customer X prefers emails in English"), conclusions from past tasks |
 | How to write it | An explicit "remember" tool, or extraction after the run |
-| How to use it | Retrieving relevant entries at the start of a run (as in [RAG](../03-rag-pipeline/README.md)) |
+| How to use it | Retrieving relevant entries at the start of a run (as in [RAG](../03_Design%20a%20RAG%20Pipeline/README.md)) |
 | Privacy | Memory is scoped to the user or organization; the user can see and delete it; retention periods |
 | Quality | Stale and false entries do harm — updates, plus a source and date on each entry |
 
@@ -465,7 +465,7 @@ sequenceDiagram
 | Measure | How |
 |:--------|:----|
 | Per-run limits | Steps, tokens, $, time |
-| Per-tenant limits | A monthly budget (via [the gateway](../02-llm-gateway/README.md)) |
+| Per-tenant limits | A monthly budget (via [the gateway](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md)) |
 | **Loop detection** | Identical calls in a row, no new facts → stop |
 | Model routing | Simple steps (parsing, formatting) — with a cheap model |
 | Caching tool results | Repeated identical read requests within a run |
@@ -508,11 +508,11 @@ sequenceDiagram
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Workflow engines | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | Durable execution |
-| Idempotency | [10-idempotency](../../../10-idempotency/README.md) | Side-effecting actions |
-| The LLM gateway | [Tier 2 · 4E · 02](../02-llm-gateway/README.md) | Model calls, budgets |
-| RAG and injections | [Tier 2 · 4E · 03](../03-rag-pipeline/README.md) | Long-term memory, untrusted data |
-| Isolating untrusted code | [Tier 2 · 4B · 06](../../4b-social-media/06-media-processing-pipeline/README.md) | Sandboxes |
+| Workflow engines | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | Durable execution |
+| Idempotency | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md) | Side-effecting actions |
+| The LLM gateway | [Tier 2 · 4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md) | Model calls, budgets |
+| RAG and injections | [Tier 2 · 4E · 03](../03_Design%20a%20RAG%20Pipeline/README.md) | Long-term memory, untrusted data |
+| Isolating untrusted code | [Tier 2 · 4B · 06](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.md) | Sandboxes |
 
 ### New terms in this problem
 
@@ -563,7 +563,7 @@ A scheduler creates a run on schedule with a key of (agent, period) — a schedu
 <details>
 <summary><b>How do you limit which data within the company an agent can access?</b></summary>
 
-The permissions of the user it acts on behalf of (no broader), plus restrictions in the agent's configuration (only certain sources and tools), plus filtering at the tool level (the same principle as the permission filter in [RAG](../03-rag-pipeline/README.md#12-deep-dive-6-access-permissions-and-safety)).
+The permissions of the user it acts on behalf of (no broader), plus restrictions in the agent's configuration (only certain sources and tools), plus filtering at the tool level (the same principle as the permission filter in [RAG](../03_Design%20a%20RAG%20Pipeline/README.md#12-deep-dive-6-access-permissions-and-safety)).
 </details>
 
 ---

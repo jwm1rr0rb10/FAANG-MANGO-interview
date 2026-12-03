@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 06. Edge AI Inference on Vehicles and Satellites
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** why inference runs on the device, hardware constraints (compute, memory, energy, heat), the end-to-end latency budget from camera to actuator, optimizing models (quantization, distillation, compilation), scheduling several models on one accelerator by criticality, pipelining across cameras and frames, determinism and redundant computers, degrading instead of failing, the cloud only for non-critical work, on-device monitoring and shadow mode, the specifics of satellites (filtering images on board, radiation, energy), security and privacy
-> **Builds on:** [Tier 2 · 4E · 09 ML Inference](../../4e-ai-ml-infra/09-ml-inference-service/README.md#10-deep-dive-4-optimizing-models), [Tier 2 · 4J · 05 Safety-critical](../05-safety-critical-control/README.md#7-deep-dive-1-determinism-and-real-time), [Tier 2 · 4J · 01 Telemetry](../01-telemetry-pipeline/README.md#9-deep-dive-3-selective-upload-and-fleet-campaigns), [Tier 2 · 4E · 01 LLM Serving](../../4e-ai-ml-infra/01-llm-serving/README.md), [Tier 2 · 4G · 03 CDN Edge](../../4g-networking-reliability/03-cdn-edge-compute/README.md)
+> **Builds on:** [Tier 2 · 4E · 09 ML Inference](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md#10-deep-dive-4-optimizing-models), [Tier 2 · 4J · 05 Safety-critical](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md#7-deep-dive-1-determinism-and-real-time), [Tier 2 · 4J · 01 Telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#9-deep-dive-3-selective-upload-and-fleet-campaigns), [Tier 2 · 4E · 01 LLM Serving](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md), [Tier 2 · 4G · 03 CDN Edge](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-[An inference service](../../4e-ai-ml-infra/09-ml-inference-service/README.md) in a data center can be scaled: add GPUs, increase the batch, wait out a peak. A vehicle and a satellite have none of that: **one fixed computer**, limited **energy** and **cooling**, **a hard deadline** (a car at 100 km/h covers almost 3 meters in 100 ms), and a link to the cloud that's unreliable or absent altogether.
+[An inference service](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md) in a data center can be scaled: add GPUs, increase the batch, wait out a peak. A vehicle and a satellite have none of that: **one fixed computer**, limited **energy** and **cooling**, **a hard deadline** (a car at 100 km/h covers almost 3 meters in 100 ms), and a link to the cloud that's unreliable or absent altogether.
 
 So the main questions here are: **what must run on the device**, how to fit models into the time and energy budget, how to **share one accelerator** between critical and non-critical tasks, and what to do when something doesn't finish in time or breaks.
 
@@ -174,9 +174,9 @@ The satellite:    the sensor captures ~1 TB of images a day, while ~100 GB can b
 |:----------|:---------|:-----------|
 | Cameras → computer | Timestamped frames | Cameras synchronized in time |
 | Perception → prediction → planning | Objects, lanes, free space, trajectories | A fixed format, every step |
-| Planning → motion controller | A target trajectory, commands | Into [the safety-critical loop](../05-safety-critical-control/README.md) |
+| Planning → motion controller | A target trajectory, commands | Into [the safety-critical loop](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md) |
 | Models ↔ cloud | Non-critical feature requests, model downloads, data collection | Asynchronous, tolerating no connectivity |
-| Monitor → telemetry | Missed deadlines, confidence, temperatures | See [telemetry](../01-telemetry-pipeline/README.md) |
+| Monitor → telemetry | Missed deadlines, confidence, temperatures | See [telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) |
 
 ---
 
@@ -239,7 +239,7 @@ Slack                                      ~47 ms
 Total                                     < 100 ms
 ```
 
-📘 At 100 km/h a car covers ~2.8 m in 100 ms. Every 10 ms of latency is another ~28 cm of braking distance. So the budget is computed **for the worst case**, as in [real-time systems](../05-safety-critical-control/README.md#7-deep-dive-1-determinism-and-real-time).
+📘 At 100 km/h a car covers ~2.8 m in 100 ms. Every 10 ms of latency is another ~28 cm of braking distance. So the budget is computed **for the worst case**, as in [real-time systems](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md#7-deep-dive-1-determinism-and-real-time).
 
 | Decision | Why |
 |:---------|:----|
@@ -267,7 +267,7 @@ Total                                     < 100 ms
 | **A shared backbone** | One base for detection, lanes, depth and so on | The backbone is computed once | The heads become coupled when updating |
 | Choosing resolution and rate per camera | The long-range front camera — high resolution, the side ones — lower | Compute where it matters most | Misses at the edges |
 
-📘 More on optimizing models for server-side inference in [the inference service](../../4e-ai-ml-infra/09-ml-inference-service/README.md#10-deep-dive-4-optimizing-models). On the device, add fixed hardware and the requirement to **validate the accuracy of the optimized model**, not the original one.
+📘 More on optimizing models for server-side inference in [the inference service](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md#10-deep-dive-4-optimizing-models). On the device, add fixed hardware and the requirement to **validate the accuracy of the optimized model**, not the original one.
 
 > [!IMPORTANT]
 > **Senior+ signal:** evaluate the quality of **the quantized and compiled** model on the device (or an exact emulator of it), including on **rare and hard cases**. Average quality after quantization may barely change, while quality on rare objects may drop noticeably.
@@ -292,7 +292,7 @@ Total                                     < 100 ms
 | Accounting for **memory bandwidth** | Models interfere not only through compute but through memory access |
 | Limiting the number of models loaded at once | Device memory |
 
-📘 It's the same idea of [mixed-criticality partitioning](../05-safety-critical-control/README.md#13-deep-dive-7-networks-and-mixed-criticality-partitioning) as for ordinary code: infotainment mustn't affect the brakes — and on the accelerator too.
+📘 It's the same idea of [mixed-criticality partitioning](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md#13-deep-dive-7-networks-and-mixed-criticality-partitioning) as for ordinary code: infotainment mustn't affect the brakes — and on the accelerator too.
 
 ---
 
@@ -346,7 +346,7 @@ Total                                     < 100 ms
 | Map updates, traffic forecasts | The cloud → cached on the device | The last downloaded data |
 | Training and improving models | The cloud (on collected data) | — |
 
-📘 The principle: **the cloud can do better, but the device must cope without it**. It's the same static stability as in [the CDN](../../4g-networking-reliability/03-cdn-edge-compute/README.md) and the charging network: the edge operates autonomously.
+📘 The principle: **the cloud can do better, but the device must cope without it**. It's the same static stability as in [the CDN](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.md) and the charging network: the edge operates autonomously.
 
 ---
 
@@ -364,7 +364,7 @@ Total                                     < 100 ms
 | Driver interventions (abruptly taking over control) | A signal that the system's behavior was unexpected |
 | Temperature and throttling | The effect on the budget |
 
-📘 Metrics are aggregated on the device and sent as [telemetry](../01-telemetry-pipeline/README.md); raw data — only via triggers.
+📘 Metrics are aggregated on the device and sent as [telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md); raw data — only via triggers.
 
 ### Shadow mode
 
@@ -378,7 +378,7 @@ Hard disagreements → a snapshot of the inputs → upload for analysis (like ca
 | Decision | Why |
 |:---------|:----|
 | The shadow model runs only on spare resources | Not interfering with critical work |
-| Collecting **hard cases** via triggers | Training data (see [campaigns](../01-telemetry-pipeline/README.md#9-deep-dive-3-selective-upload-and-fleet-campaigns)) |
+| Collecting **hard cases** via triggers | Training data (see [campaigns](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#9-deep-dive-3-selective-upload-and-fleet-campaigns)) |
 | Evaluating a new model on real roads before enabling it | A safe path to rollout (in detail — the next problem) |
 
 ---
@@ -409,7 +409,7 @@ About 2/3 of the Earth's surface is under clouds at any moment → most images a
 |:-----------|:---------|
 | **Energy** (solar panels, the Earth's shadow) | Running inference according to illumination and battery charge |
 | **Heat** with no air | Limiting power, spreading the load over time |
-| **Radiation** | Ordinary accelerators + fault detection: checking outputs, re-running, ECC, voting (see [safety-critical](../05-safety-critical-control/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults)) |
+| **Radiation** | Ordinary accelerators + fault detection: checking outputs, re-running, ECC, voting (see [safety-critical](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults)) |
 | Updating models over a narrow link | Small models, deltas, verification on a ground twin (the next problem) |
 | A model error discards a valuable image | A conservative threshold, keeping discarded images at low quality, sending a sample for checking |
 
@@ -484,11 +484,11 @@ About 2/3 of the Earth's surface is under clouds at any moment → most images a
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Optimizing models, runtimes | [Tier 2 · 4E · 09](../../4e-ai-ml-infra/09-ml-inference-service/README.md) | Quantization and compilation |
-| Real time, redundancy, mixed criticality | [Tier 2 · 4J · 05](../05-safety-critical-control/README.md) | Budgets and reliability |
-| Collecting data via triggers | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Hard cases |
-| Serving large models | [Tier 2 · 4E · 01](../../4e-ai-ml-infra/01-llm-serving/README.md) | The cloud side |
-| Autonomy at the edge | [Tier 2 · 4G · 03](../../4g-networking-reliability/03-cdn-edge-compute/README.md) | Working without the cloud |
+| Optimizing models, runtimes | [Tier 2 · 4E · 09](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md) | Quantization and compilation |
+| Real time, redundancy, mixed criticality | [Tier 2 · 4J · 05](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md) | Budgets and reliability |
+| Collecting data via triggers | [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) | Hard cases |
+| Serving large models | [Tier 2 · 4E · 01](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) | The cloud side |
+| Autonomy at the edge | [Tier 2 · 4G · 03](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.md) | Working without the cloud |
 
 ### New terms in this problem
 
@@ -587,4 +587,4 @@ Fixed hardware, limited energy and heat, unreliable connectivity, the need to de
 - NVIDIA TensorRT and Apache TVM documentation — compiling models
 - Public talks by driver assistance system developers on multi-camera perception
 - ESA materials on the Φ-sat-1 mission (on-board AI for selecting cloud-free images)
-- The [Tier 2 · 4E · 09](../../4e-ai-ml-infra/09-ml-inference-service/README.md) and [Tier 2 · 4J · 05](../05-safety-critical-control/README.md) walkthroughs
+- The [Tier 2 · 4E · 09](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md) and [Tier 2 · 4J · 05](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md) walkthroughs

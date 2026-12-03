@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** устройство PoP изнутри, распределение кэша внутри PoP консистентным хэшированием, иерархия кэшей и origin shield, объединение запросов, вытеснение и допуск в кэш, большие файлы и запросы диапазонов, очистка по всему миру за секунды и теги, TLS для миллионов доменов, edge-функции (изоляты против контейнеров), данные на краю, конфигурация и мультиарендность, защита и журналы
-> **Опирается на:** [03-cdn](../../../03-cdn/README_RU.md#5-путь-запроса-hit-miss-и-origin-shield) (основы: ключ кэша, TTL, [purge](../../../03-cdn/README_RU.md#8-purge-и-инвалидация), [динамика на edge](../../../03-cdn/README_RU.md#9-динамический-контент-на-edge)), [Tier 2 · 4G · 02 Global LB](../02-global-load-balancing/README_RU.md#8-deep-dive-2-anycast), [Tier 1 · 03 Distributed Cache](../../../tier-1/03-distributed-cache/README_RU.md), [Tier 2 · 4B · 06 Media Pipeline](../../4b-social-media/06-media-processing-pipeline/README_RU.md), [02-caching](../../../02-caching/README_RU.md)
+> **Опирается на:** [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md#5-путь-запроса-hit-miss-и-origin-shield) (основы: ключ кэша, TTL, [purge](../../../01_Fundamentals/03_CDN/README.ru.md#8-purge-и-инвалидация), [динамика на edge](../../../01_Fundamentals/03_CDN/README.ru.md#9-динамический-контент-на-edge)), [Tier 2 · 4G · 02 Global LB](../02_Design%20a%20Global%20Load%20Balancing%20System/README.ru.md#8-deep-dive-2-anycast), [Tier 1 · 03 Distributed Cache](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.ru.md), [Tier 2 · 4B · 06 Media Pipeline](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.ru.md), [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-В фундаментальной теме [03-cdn](../../../03-cdn/README_RU.md) мы смотрели на CDN глазами клиента: как настроить ключ кэша, TTL, очистку. Здесь нужно **построить саму CDN**: сотни точек присутствия по миру, тысячи серверов, десятки терабит в секунду, миллионы доменов клиентов со своими сертификатами — и платформу, где клиенты запускают **свой код** на краю сети в миллисекундах от пользователя.
+В фундаментальной теме [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md) мы смотрели на CDN глазами клиента: как настроить ключ кэша, TTL, очистку. Здесь нужно **построить саму CDN**: сотни точек присутствия по миру, тысячи серверов, десятки терабит в секунду, миллионы доменов клиентов со своими сертификатами — и платформу, где клиенты запускают **свой код** на краю сети в миллисекундах от пользователя.
 
 | Что проверяют | Где это в задаче |
 |:--------------|:-----------------|
@@ -231,7 +231,7 @@ flowchart TB
 ```
 
 🗣️ «Ключевые решения:
-- **вход** по Anycast в ближайший PoP (см. [глобальная балансировка](../02-global-load-balancing/README_RU.md#8-deep-dive-2-anycast));
+- **вход** по Anycast в ближайший PoP (см. [глобальная балансировка](../02_Design%20a%20Global%20Load%20Balancing%20System/README.ru.md#8-deep-dive-2-anycast));
 - **внутри PoP**: L4 распределяет соединения по фронтендам; фронтенды терминируют TLS, применяют WAF и edge-функции, а запрос за объектом отправляют на **кэш-сервер, которому принадлежит ключ** (консистентное хэширование) — объект хранится в PoP один раз, а не на каждом сервере;
 - **промах** идёт на **региональный уровень / origin shield**, и только потом к источнику;
 - **control plane** раздаёт конфигурацию, сертификаты, код функций и команды очистки во все PoP».
@@ -295,7 +295,7 @@ flowchart TB
 | Региональный | Больше объём, «длинный хвост» |
 | **Origin shield** | Единая точка перед источником клиента (близко к источнику); собирает промахи всех PoP |
 
-📘 Подробнее о пути запроса и origin shield с позиции клиента — в [03-cdn](../../../03-cdn/README_RU.md#5-путь-запроса-hit-miss-и-origin-shield).
+📘 Подробнее о пути запроса и origin shield с позиции клиента — в [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md#5-путь-запроса-hit-miss-и-origin-shield).
 
 ### Объединение запросов
 
@@ -348,7 +348,7 @@ flowchart TB
 |:---------|:--------|
 | 10 ГБ файл целиком в кэш одного сервера | **Деление на фрагменты** (например, по 2 МБ); каждый фрагмент — отдельный ключ и распределяется по серверам PoP |
 | Запрос диапазона `Range: bytes=…` (докачка, видео) | Отдаются нужные фрагменты; недостающие запрашиваются у источника тоже диапазонами |
-| Видео: сегменты HLS/DASH | Уже нарезаны мелкими файлами (см. [медиа-пайплайн](../../4b-social-media/06-media-processing-pipeline/README_RU.md)) |
+| Видео: сегменты HLS/DASH | Уже нарезаны мелкими файлами (см. [медиа-пайплайн](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.ru.md)) |
 
 ---
 
@@ -474,7 +474,7 @@ sequenceDiagram
 | Явно документированная задержка распространения | Клиенты должны понимать eventual consistency |
 | Горячие ключи — в памяти PoP | Миллионы чтений в секунду |
 
-📘 Это та же развилка, что в [CRDT и escrow](../../4c-storage-databases/07-conflict-free-replication/README_RU.md): быстрые локальные чтения и eventual consistency против строгости с координацией через одного владельца.
+📘 Это та же развилка, что в [CRDT и escrow](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md): быстрые локальные чтения и eventual consistency против строгости с координацией через одного владельца.
 
 ---
 
@@ -550,11 +550,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Основы CDN, ключ кэша, TTL, purge | [03-cdn](../../../03-cdn/README_RU.md) | Взгляд клиента |
-| Anycast, PoP | [Tier 2 · 4G · 02](../02-global-load-balancing/README_RU.md) | Вход пользователя |
-| Распределённый кэш | [Tier 1 · 03](../../../tier-1/03-distributed-cache/README_RU.md) | Консистентное хэширование в PoP |
-| Политики кэширования | [02-caching](../../../02-caching/README_RU.md) | Вытеснение |
-| Сегменты видео | [Tier 2 · 4B · 06](../../4b-social-media/06-media-processing-pipeline/README_RU.md) | Отдача медиа |
+| Основы CDN, ключ кэша, TTL, purge | [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md) | Взгляд клиента |
+| Anycast, PoP | [Tier 2 · 4G · 02](../02_Design%20a%20Global%20Load%20Balancing%20System/README.ru.md) | Вход пользователя |
+| Распределённый кэш | [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.ru.md) | Консистентное хэширование в PoP |
+| Политики кэширования | [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md) | Вытеснение |
+| Сегменты видео | [Tier 2 · 4B · 06](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.ru.md) | Отдача медиа |
 
 ### Новые понятия этой задачи
 
@@ -593,7 +593,7 @@ sequenceDiagram
 <details>
 <summary><b>Как работает multi-CDN?</b></summary>
 
-Клиент использует несколько CDN и распределяет трафик между ними по DNS или на уровне приложения — по цене, качеству в регионе и доступности. Сложности: разные возможности, очистка во всех, разные журналы. Подробнее с позиции клиента — в [03-cdn](../../../03-cdn/README_RU.md).
+Клиент использует несколько CDN и распределяет трафик между ними по DNS или на уровне приложения — по цене, качеству в регионе и доступности. Сложности: разные возможности, очистка во всех, разные журналы. Подробнее с позиции клиента — в [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md).
 </details>
 
 <details>
@@ -652,4 +652,4 @@ sequenceDiagram
 - Einziger, Friedman, Manes, *TinyLFU: A Highly Efficient Cache Admission Policy* (2017)
 - Cloudflare Blog: Workers и изоляты V8, Keyless SSL, архитектура кэша
 - Netflix: Open Connect
-- Фундаментальная тема [03-cdn](../../../03-cdn/README_RU.md)
+- Фундаментальная тема [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md)

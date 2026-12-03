@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4I · 03. A Privacy-Aware User Data Store
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** inventorying and classifying personal data, data lineage, minimization, field-level encryption with a per-user key, tokenization, searching encrypted fields, crypto-shredding, orchestrating data subject requests (erasure and export) across hundreds of systems, purpose-based access and an access log, data residency in regional cells, consent and retention, pseudonymization, logs, analytics, ML and responding to breaches
-> **Builds on:** [Tier 2 · 4I · 02 Secrets](../02-secrets-management/README.md#12-deep-dive-6-encryption-as-a-service-and-pki) (envelope encryption, data keys), [Tier 2 · 4F · 04 Workflow](../../4f-data-processing/04-workflow-orchestration/README.md), [Tier 2 · 4G · 08 Multi-tenant](../../4g-networking-reliability/08-multi-tenant-saas/README.md#11-deep-dive-5-the-tenant-lifecycle) (crypto-shredding, cells), [Tier 2 · 4H · 02 Logs](../../4h-observability/02-log-aggregation/README.md#13-deep-dive-7-multi-tenancy-security-and-privacy), [Tier 2 · 4G · 05 DR](../../4g-networking-reliability/05-disaster-recovery/README.md)
+> **Builds on:** [Tier 2 · 4I · 02 Secrets](../02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md#12-deep-dive-6-encryption-as-a-service-and-pki) (envelope encryption, data keys), [Tier 2 · 4F · 04 Workflow](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md), [Tier 2 · 4G · 08 Multi-tenant](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md#11-deep-dive-5-the-tenant-lifecycle) (crypto-shredding, cells), [Tier 2 · 4H · 02 Logs](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.md#13-deep-dive-7-multi-tenancy-security-and-privacy), [Tier 2 · 4G · 05 DR](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md)
 
 ---
 
@@ -360,7 +360,7 @@ flowchart LR
 
 | Decision | Why |
 |:---------|:----|
-| **A workflow orchestrator** (durable execution) | The process lasts days, survives failures, retries steps (see [workflows](../../4f-data-processing/04-workflow-orchestration/README.md)) |
+| **A workflow orchestrator** (durable execution) | The process lasts days, survives failures, retries steps (see [workflows](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md)) |
 | The list of systems comes **from the catalog** | No system is forgotten |
 | **An idempotent** delete contract | Retries are safe |
 | Statuses: done / scheduled until a date / no data | An honest picture, including for immutable stores |
@@ -412,7 +412,7 @@ flowchart LR
 | Decision | How |
 |:---------|:----|
 | The user's **home region** | Determined at sign-up (country), stored in a global catalog: user_id → region |
-| **Regional cells** | The profile, content, the user's keys and their backups — only in the region's cells (see [cells](../../4g-networking-reliability/08-multi-tenant-saas/README.md#9-deep-dive-3-routing-and-placing-tenants)) |
+| **Regional cells** | The profile, content, the user's keys and their backups — only in the region's cells (see [cells](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md#9-deep-dive-3-routing-and-placing-tenants)) |
 | A global catalog with no personal data | Only a pseudonymous id and the region |
 | Cross-region requests | A service in another region asks the home region for data, rather than copying it locally |
 | **A KMS in each region** | Keys don't leave the jurisdiction |
@@ -456,7 +456,7 @@ flowchart LR
 
 | Area | Solution |
 |:-----|:---------|
-| **Logs** | Minimal personal data, redaction in the pipeline, short retention (see [logs](../../4h-observability/02-log-aggregation/README.md#13-deep-dive-7-multi-tenancy-security-and-privacy)) |
+| **Logs** | Minimal personal data, redaction in the pipeline, short retention (see [logs](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.md#13-deep-dive-7-multi-tenancy-security-and-privacy)) |
 | **The data lake** | Pseudonymous identifiers, sensitive fields encrypted, row-level deletes and compaction |
 | **ML** | Versioned training sets with lineage; erased users are excluded from subsequent training |
 | Test environments | No production data — synthetic or anonymized |
@@ -518,11 +518,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Envelope encryption, data keys | [Tier 2 · 4I · 02](../02-secrets-management/README.md) | A per-user key |
-| Durable execution | [Tier 2 · 4F · 04](../../4f-data-processing/04-workflow-orchestration/README.md) | Orchestrating erasure |
-| Cells, crypto-shredding tenants | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README.md) | Regions and erasure |
-| Redaction in logs | [Tier 2 · 4H · 02](../../4h-observability/02-log-aggregation/README.md) | Logs |
-| Backups | [Tier 2 · 4G · 05](../../4g-networking-reliability/05-disaster-recovery/README.md) | Immutable copies |
+| Envelope encryption, data keys | [Tier 2 · 4I · 02](../02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md) | A per-user key |
+| Durable execution | [Tier 2 · 4F · 04](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md) | Orchestrating erasure |
+| Cells, crypto-shredding tenants | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) | Regions and erasure |
+| Redaction in logs | [Tier 2 · 4H · 02](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.md) | Logs |
+| Backups | [Tier 2 · 4G · 05](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md) | Immutable copies |
 
 ### New terms in this problem
 
@@ -621,4 +621,4 @@ Data keys are cheap (tens of bytes); what would be expensive is KMS calls — so
 - Meta Engineering articles on its data deletion system (the Deletion Framework) and privacy infrastructure
 - Uber / LinkedIn Engineering articles on data catalogs and lineage
 - PCI DSS: tokenization and scope reduction
-- The [Tier 2 · 4I · 02 Secrets](../02-secrets-management/README.md) walkthrough
+- The [Tier 2 · 4I · 02 Secrets](../02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md) walkthrough

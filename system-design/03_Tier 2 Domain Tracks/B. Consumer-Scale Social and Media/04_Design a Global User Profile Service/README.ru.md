@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** домашний регион пользователя, единственный писатель для данных пользователя, глобальные чтения через реплики и кэши, read-your-writes между регионами, локализация данных и классификация полей, глобальная уникальность имени пользователя, события изменений и денормализованные копии, перенос пользователя между регионами, отказ региона
-> **Опирается на:** [05-replication](../../../05-replication/README_RU.md), [07-consistency-models](../../../07-consistency-models/README_RU.md#7-сессионные-гарантии), [08-consensus](../../../08-consensus/README_RU.md), [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture), [02-caching](../../../02-caching/README_RU.md), [Tier 2 · 4B · 03 TAO](../03-social-graph-tao/README_RU.md#10-deep-dive-4-консистентность-и-несколько-регионов)
+> **Опирается на:** [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md#7-сессионные-гарантии), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture), [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md), [Tier 2 · 4B · 03 TAO](../03_Design%20a%20Social%20Graph%20Storage%20%28Meta%20TAO-like%29/README.ru.md#10-deep-dive-4-консистентность-и-несколько-регионов)
 
 ---
 
@@ -315,7 +315,7 @@ flowchart LR
     Q2 -->|"нет"| H["Проксировать<br/>в домашний регион"]
 ```
 
-📘 Это сессионная гарантия **read-your-writes** (см. [07-consistency-models](../../../07-consistency-models/README_RU.md#7-сессионные-гарантии)): пользователь всегда видит свои изменения, а остальные — с небольшой задержкой.
+📘 Это сессионная гарантия **read-your-writes** (см. [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md#7-сессионные-гарантии)): пользователь всегда видит свои изменения, а остальные — с небольшой задержкой.
 
 > [!IMPORTANT]
 > **Сигнал Senior+:** разделить гарантии по тому, **кто читает**: чужие профили — eventual consistency и всегда локально; свой профиль — read-your-writes через токен версии. Строгая консистентность для всех чтений сделала бы систему медленной без пользы.
@@ -410,7 +410,7 @@ sequenceDiagram
 
 ### Ссылка, а не копия
 
-📘 Лучший вариант — **не копировать** имя автора в каждый пост, а хранить `author_id` и подтягивать профиль при показе (гидратация, см. [Tier 1 · 07](../../../tier-1/07-news-feed/README_RU.md#9-deep-dive-3-чтение-ленты-и-гидратация)). Тогда изменение имени видно везде сразу, как только обновится кэш профилей.
+📘 Лучший вариант — **не копировать** имя автора в каждый пост, а хранить `author_id` и подтягивать профиль при показе (гидратация, см. [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.ru.md#9-deep-dive-3-чтение-ленты-и-гидратация)). Тогда изменение имени видно везде сразу, как только обновится кэш профилей.
 
 ### Где копии всё же нужны
 
@@ -431,9 +431,9 @@ sequenceDiagram
 
 | Решение | Почему |
 |:--------|:-------|
-| События из **CDC** (журнала базы), а не из кода приложения | Не теряются при сбоях (см. [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture)) |
+| События из **CDC** (журнала базы), а не из кода приложения | Не теряются при сбоях (см. [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture)) |
 | **Номер версии** в событии | Защита от применения старого события после нового |
-| Аватар — **неизменяемый URL** с версией | Новый аватар — новый URL; CDN не нужно инвалидировать (см. [Tier 1 · 08](../../../tier-1/08-instagram/README_RU.md#8-deep-dive-2-доставка-медиа)) |
+| Аватар — **неизменяемый URL** с версией | Новый аватар — новый URL; CDN не нужно инвалидировать (см. [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.ru.md#8-deep-dive-2-доставка-медиа)) |
 
 ---
 
@@ -520,11 +520,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Репликация, задержка репликации | [05-replication](../../../05-replication/README_RU.md) | Реплики публичных проекций |
-| Read-your-writes | [07-consistency-models](../../../07-consistency-models/README_RU.md#7-сессионные-гарантии) | Свои чтения из другого региона |
-| Консенсус | [08-consensus](../../../08-consensus/README_RU.md) | Глобальный индекс имён |
-| CDC | [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture) | Поток изменений |
-| Мастер-регион на сущность | [Tier 2 · 4B · 03](../03-social-graph-tao/README_RU.md#10-deep-dive-4-консистентность-и-несколько-регионов) | Домашний регион пользователя |
+| Репликация, задержка репликации | [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md) | Реплики публичных проекций |
+| Read-your-writes | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md#7-сессионные-гарантии) | Свои чтения из другого региона |
+| Консенсус | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | Глобальный индекс имён |
+| CDC | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture) | Поток изменений |
+| Мастер-регион на сущность | [Tier 2 · 4B · 03](../03_Design%20a%20Social%20Graph%20Storage%20%28Meta%20TAO-like%29/README.ru.md#10-deep-dive-4-консистентность-и-несколько-регионов) | Домашний регион пользователя |
 
 ### Новые понятия этой задачи
 
@@ -558,7 +558,7 @@ sequenceDiagram
 <details>
 <summary><b>Как реализовать «показывать мой профиль только друзьям»?</b></summary>
 
-Настройка приватности хранится в профиле; при чтении сервис профилей проверяет отношение зрителя к владельцу (через граф, см. [TAO](../03-social-graph-tao/README_RU.md)) и отдаёт только разрешённые поля. Кэшировать нужно полный профиль, а фильтрацию выполнять при выдаче.
+Настройка приватности хранится в профиле; при чтении сервис профилей проверяет отношение зрителя к владельцу (через граф, см. [TAO](../03_Design%20a%20Social%20Graph%20Storage%20%28Meta%20TAO-like%29/README.ru.md)) и отдаёт только разрешённые поля. Кэшировать нужно полный профиль, а фильтрацию выполнять при выдаче.
 </details>
 
 <details>
@@ -617,4 +617,4 @@ sequenceDiagram
 - Meta Engineering, статьи о многорегиональной инфраструктуре и локализации данных
 - Регламент GDPR (Regulation (EU) 2016/679) — главы о передаче данных и правах субъектов
 - Martin Kleppmann, *Designing Data-Intensive Applications* — главы 5 и 9
-- Темы Fundamentals: [05-replication](../../../05-replication/README_RU.md), [07-consistency-models](../../../07-consistency-models/README_RU.md)
+- Темы Fundamentals: [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md)

@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** точный и приближённый поиск ближайших соседей, метрики расстояния, HNSW изнутри, IVF и квантизация PQ, индексы в памяти и на SSD (DiskANN), фильтрация по метаданным во время поиска, путь записи (журнал, растущие и запечатанные сегменты), удаления и уплотнение, уровни консистентности, шардирование и scatter-gather, мультиарендность, гибридный поиск, бенчмаркинг recall против QPS
-> **Опирается на:** [15-search-basics](../../../15-search-basics/README_RU.md#11-векторный-поиск), [Tier 2 · 4E · 03 RAG](../03-rag-pipeline/README_RU.md#9-deep-dive-3-эмбеддинги-и-векторный-индекс), [Tier 2 · 4C · 04 Wide-column](../../4c-storage-databases/04-wide-column-db/README_RU.md#7-deep-dive-1-путь-записи-в-lsm) (сегменты, как в LSM), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README_RU.md), [06-partitioning](../../../06-partitioning/README_RU.md)
+> **Опирается на:** [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md#11-векторный-поиск), [Tier 2 · 4E · 03 RAG](../03_Design%20a%20RAG%20Pipeline/README.ru.md#9-deep-dive-3-эмбеддинги-и-векторный-индекс), [Tier 2 · 4C · 04 Wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md#7-deep-dive-1-путь-записи-в-lsm) (сегменты, как в LSM), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-В [RAG](../03-rag-pipeline/README_RU.md) векторный индекс был готовым блоком. Здесь нужно **построить его самому**: хранить миллиард векторов, находить ближайшие за десятки миллисекунд, принимать тысячи записей в секунду, фильтровать по метаданным и не разориться на памяти.
+В [RAG](../03_Design%20a%20RAG%20Pipeline/README.ru.md) векторный индекс был готовым блоком. Здесь нужно **построить его самому**: хранить миллиард векторов, находить ближайшие за десятки миллисекунд, принимать тысячи записей в секунду, фильтровать по метаданным и не разориться на памяти.
 
 Задача сочетает **алгоритмы** (графовые индексы, кластеризацию, квантизацию) с **классической инфраструктурой баз данных** (журнал, сегменты, уплотнение, шардирование). Хороший ответ показывает понимание обоих.
 
@@ -197,7 +197,7 @@ POST /v1/collections/docs/query
   битовая маска удалений
 ```
 
-📘 Структура «растущий сегмент + неизменяемые сегменты + уплотнение» — та же идея, что LSM-дерево в [wide-column БД](../../4c-storage-databases/04-wide-column-db/README_RU.md#7-deep-dive-1-путь-записи-в-lsm), только вместо SSTable — сегменты с векторным индексом.
+📘 Структура «растущий сегмент + неизменяемые сегменты + уплотнение» — та же идея, что LSM-дерево в [wide-column БД](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md#7-deep-dive-1-путь-записи-в-lsm), только вместо SSTable — сегменты с векторным индексом.
 
 ---
 
@@ -509,7 +509,7 @@ sequenceDiagram
 
 ### Гибридный поиск
 
-📘 Плотные векторы ловят смысл, **разреженные** (BM25 или обученные, как SPLADE) — точные термины. База хранит оба типа и выполняет оба поиска, сливая результаты RRF (как в [RAG](../03-rag-pipeline/README_RU.md#10-deep-dive-4-гибридный-поиск-и-реранкинг)). Хранение разреженных векторов — по сути инвертированный индекс.
+📘 Плотные векторы ловят смысл, **разреженные** (BM25 или обученные, как SPLADE) — точные термины. База хранит оба типа и выполняет оба поиска, сливая результаты RRF (как в [RAG](../03_Design%20a%20RAG%20Pipeline/README.ru.md#10-deep-dive-4-гибридный-поиск-и-реранкинг)). Хранение разреженных векторов — по сути инвертированный индекс.
 
 ### Бенчмаркинг
 
@@ -577,11 +577,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Векторный поиск, ANN | [15-search-basics](../../../15-search-basics/README_RU.md#11-векторный-поиск) | Основа |
-| Векторный индекс в RAG | [Tier 2 · 4E · 03](../03-rag-pipeline/README_RU.md) | Главный потребитель |
-| LSM, сегменты, уплотнение | [Tier 2 · 4C · 04](../../4c-storage-databases/04-wide-column-db/README_RU.md) | Путь записи |
-| Объектное хранилище | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README_RU.md) | Сегменты и индексы |
-| Шардирование | [06-partitioning](../../../06-partitioning/README_RU.md) | Распределение векторов |
+| Векторный поиск, ANN | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md#11-векторный-поиск) | Основа |
+| Векторный индекс в RAG | [Tier 2 · 4E · 03](../03_Design%20a%20RAG%20Pipeline/README.ru.md) | Главный потребитель |
+| LSM, сегменты, уплотнение | [Tier 2 · 4C · 04](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md) | Путь записи |
+| Объектное хранилище | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md) | Сегменты и индексы |
+| Шардирование | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md) | Распределение векторов |
 
 ### Новые понятия этой задачи
 

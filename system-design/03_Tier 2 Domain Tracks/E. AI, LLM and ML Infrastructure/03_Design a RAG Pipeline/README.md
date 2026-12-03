@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 03. A RAG Pipeline
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** the ingestion pipeline and the query pipeline, parsing documents, chunking strategies, embeddings and a vector index, hybrid search and RRF fusion, reranking, query rewriting, assembling context and citations, enforcing access permissions, freshness and deletions, injections from documents, evaluating quality, cost
-> **Builds on:** [15-search-basics](../../../15-search-basics/README.md#11-vector-search) (vector and [hybrid search](../../../15-search-basics/README.md#12-hybrid-search)), [Tier 2 · 4E · 01 LLM Serving](../01-llm-serving/README.md#11-deep-dive-5-routing-and-the-prefix-cache), [Tier 2 · 4E · 02 LLM Gateway](../02-llm-gateway/README.md), [Tier 1 · 14 Web Crawler](../../../tier-1/14-web-crawler/README.md#10-deep-dive-5-content-dedup), [11-distributed-transactions](../../../11-distributed-transactions/README.md#12-cdc-change-data-capture)
+> **Builds on:** [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#11-vector-search) (vector and [hybrid search](../../../01_Fundamentals/15_Search%20basics/README.md#12-hybrid-search)), [Tier 2 · 4E · 01 LLM Serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#11-deep-dive-5-routing-and-the-prefix-cache), [Tier 2 · 4E · 02 LLM Gateway](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md), [Tier 1 · 14 Web Crawler](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#10-deep-dive-5-content-dedup), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture)
 
 ---
 
@@ -260,7 +260,7 @@ flowchart TB
 | Tables | Keep them as tables (Markdown) — otherwise rows get mixed up |
 | Scans | OCR |
 | Boilerplate junk | Remove menus, footers, repeated blocks |
-| Duplicates and near-duplicates | A content hash and SimHash (as in [the crawler](../../../tier-1/14-web-crawler/README.md#10-deep-dive-5-content-dedup)) |
+| Duplicates and near-duplicates | A content hash and SimHash (as in [the crawler](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#10-deep-dive-5-content-dedup)) |
 | Images and diagrams | Captions, descriptions from an image-capable model (optional) |
 
 > [!WARNING]
@@ -322,7 +322,7 @@ With context:     "[HR policy › Vacation › Poland] The term is 26 days per y
 | **HNSW** | High (a graph + full vectors) | High | Tens to hundreds of millions of vectors, low latency |
 | **IVF-PQ** | Low (compressed vectors) | Lower, offset by re-checking | Billions of vectors |
 
-More on ANN in [15-search-basics](../../../15-search-basics/README.md#11-vector-search).
+More on ANN in [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#11-vector-search).
 
 ### Filters in vector search
 
@@ -347,7 +347,7 @@ More on ANN in [15-search-basics](../../../15-search-basics/README.md#11-vector-
 | "Error ERR-4412" | ❌ The code carries no meaning for an embedding | ✅ An exact match |
 | Names, SKUs, ticket numbers | ❌ | ✅ |
 
-📘 **Hybrid search**: run both searches in parallel and **fuse** the results (see [15-search-basics](../../../15-search-basics/README.md#12-hybrid-search)).
+📘 **Hybrid search**: run both searches in parallel and **fuse** the results (see [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#12-hybrid-search)).
 
 ### RRF fusion
 
@@ -487,7 +487,7 @@ flowchart LR
 | The vector and keyword indexes drift out of sync | The document version in both; retrieval discards passages from stale versions |
 | Cached answers go stale | The answer cache is tied to source versions; a document change invalidates it |
 
-📘 The ingestion pipeline resembles CDC (see [11-distributed-transactions](../../../11-distributed-transactions/README.md#12-cdc-change-data-capture)): the indexes are derived from the sources and updated through a stream of changes.
+📘 The ingestion pipeline resembles CDC (see [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture)): the indexes are derived from the sources and updated through a stream of changes.
 
 ---
 
@@ -520,7 +520,7 @@ Each answer stores a trace: the rewritten query, the passages found with their s
 | Embedding the corpus | Skipping unchanged chunks, batching, not changing the model needlessly |
 | Index memory | Quantizing vectors |
 | The reranker | Capping the number of candidates |
-| **LLM context tokens** (the main item) | Fewer but more precise passages; a prefix cache for frequent documents; a small model for simple questions (via [the gateway](../02-llm-gateway/README.md)) |
+| **LLM context tokens** (the main item) | Fewer but more precise passages; a prefix cache for frequent documents; a small model for simple questions (via [the gateway](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md)) |
 | Repeated questions | An answer cache that accounts for permissions and source versions |
 
 ---
@@ -561,11 +561,11 @@ Each answer stores a trace: the rewritten query, the passages found with their s
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Inverted indexes, BM25, ANN, hybrid search | [15-search-basics](../../../15-search-basics/README.md) | Retrieving passages |
-| LLM serving, the prefix cache | [Tier 2 · 4E · 01](../01-llm-serving/README.md) | Generating the answer |
-| The LLM gateway | [Tier 2 · 4E · 02](../02-llm-gateway/README.md) | Calling models, cost tracking |
-| Dedup | [Tier 1 · 14](../../../tier-1/14-web-crawler/README.md) | Near-duplicate documents |
-| CDC | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | Index updates |
+| Inverted indexes, BM25, ANN, hybrid search | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md) | Retrieving passages |
+| LLM serving, the prefix cache | [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) | Generating the answer |
+| The LLM gateway | [Tier 2 · 4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.md) | Calling models, cost tracking |
+| Dedup | [Tier 1 · 14](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md) | Near-duplicate documents |
+| CDC | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | Index updates |
 
 ### New terms in this problem
 
@@ -663,4 +663,4 @@ Show dates and sources in the context, prefer fresher and more "official" source
 - Cormack, Clarke, Büttcher, *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods* (SIGIR 2009)
 - Liu et al., *Lost in the Middle: How Language Models Use Long Contexts* (2023)
 - Anthropic, *Introducing Contextual Retrieval* (2024)
-- The [15-search-basics](../../../15-search-basics/README.md) topic
+- The [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md) topic

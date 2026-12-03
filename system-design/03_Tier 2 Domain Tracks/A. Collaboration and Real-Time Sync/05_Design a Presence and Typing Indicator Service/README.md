@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4A · 05. Presence and Typing Indicator Service
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~3–4 h
 > **Key aspects:** detecting online and offline (connections, heartbeats, TTLs), fighting status flapping, multiple devices, a subscription model instead of broadcasting to every contact, aggregating subscriptions at gateways, in-memory storage and recovery without replication, the typing indicator as an ephemeral event, privacy, reconnection races, multiple regions
-> **Builds on:** [Tier 1 · 06 Chat](../../../tier-1/06-chat-system/README.md#13-deep-dive-7-presence-and-typing), [12-communication](../../../12-communication/README.md#8-scaling-websockets), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md#11-deep-dive-6-membership-and-failure-detection) (failure detection), [Tier 2 · 4A · 03 Live Comments](../03-live-comments-reactions/README.md#7-deep-dive-1-hierarchical-distribution)
+> **Builds on:** [Tier 1 · 06 Chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#13-deep-dive-7-presence-and-typing), [12-communication](../../../01_Fundamentals/12_Communication/README.md#8-scaling-websockets), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#11-deep-dive-6-membership-and-failure-detection) (failure detection), [Tier 2 · 4A · 03 Live Comments](../03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md#7-deep-dive-1-hierarchical-distribution)
 
 ---
 
@@ -260,7 +260,7 @@ flowchart TB
 
 ### The timeout trade-off
 
-📘 It's the same problem as failure detection in distributed systems (see [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#11-deep-dive-6-membership-and-failure-detection)): the shorter the timeout, the faster we notice someone left, but the more often we get false positives.
+📘 It's the same problem as failure detection in distributed systems (see [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#11-deep-dive-6-membership-and-failure-detection)): the shorter the timeout, the faster we notice someone left, but the more often we get false positives.
 
 | A short TTL (5 s) | A long TTL (2 min) |
 |:------------------|:-------------------|
@@ -361,7 +361,7 @@ sequenceDiagram
 | Decision | Why |
 |:---------|:----|
 | Subscribing only to those **visible** on screen | A list of 300 contacts shows 15–20 on screen |
-| **Aggregation at the gateway** | If 500 sessions on a gateway are watching Anna, the gateway subscribes once — the same idea as in [live comments](../03-live-comments-reactions/README.md#7-deep-dive-1-hierarchical-distribution) |
+| **Aggregation at the gateway** | If 500 sessions on a gateway are watching Anna, the gateway subscribes once — the same idea as in [live comments](../03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md#7-deep-dive-1-hierarchical-distribution) |
 | Subscriptions with a TTL | If a gateway died without unsubscribing, the subscription expires on its own |
 | The initial status on subscribing | No separate request needed |
 
@@ -398,7 +398,7 @@ sequenceDiagram
 2. On the next batched renewal (a few seconds later), gateways report which sessions are alive — the state is rebuilt.
 3. Gateways re-create their sessions' subscriptions (they know who's subscribed to what).
 
-It's the same idea as the geo index in [Uber](../../../tier-1/11-uber/README.md#14-deep-dive-8-geo-sharding-and-resilience): ephemeral data needn't be stored durably — it rebuilds from the stream.
+It's the same idea as the geo index in [Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#14-deep-dive-8-geo-sharding-and-resilience): ephemeral data needn't be stored durably — it rebuilds from the stream.
 
 | Decision | Why |
 |:---------|:----|
@@ -437,7 +437,7 @@ sequenceDiagram
 | **Don't deliver it offline** | "Anna was typing an hour ago" is useless |
 | **Rate limiting**: start at most once every 3–5 s | Otherwise an event per keystroke |
 | **A timer at the recipient** (6–10 s) | If the stop was lost or Anna's app closed, the indicator doesn't "hang" |
-| Delivery via **chat routing** | The conversation's participants and their gateways are already known (see [Tier 1 · 06](../../../tier-1/06-chat-system/README.md#13-deep-dive-7-presence-and-typing)) |
+| Delivery via **chat routing** | The conversation's participants and their gateways are already known (see [Tier 1 · 06](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#13-deep-dive-7-presence-and-typing)) |
 | Only to those with **the chat open** | "Typing" can be shown in the chat list too, but at a lower priority |
 | Large groups | "Several people are typing", and a cap on the number of events sent |
 
@@ -540,11 +540,11 @@ Treating that disconnect as "Anna's phone is offline" would be wrong: the phone 
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Presence and "typing" in chat | [Tier 1 · 06](../../../tier-1/06-chat-system/README.md#13-deep-dive-7-presence-and-typing) | The basic ideas |
-| WebSocket gateways, a session registry | [12-communication](../../../12-communication/README.md#8-scaling-websockets) | Connections |
-| Failure detection, gossip | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#11-deep-dive-6-membership-and-failure-detection) | Heartbeats and TTLs |
-| Aggregating subscriptions at gateways | [Tier 2 · 4A · 03](../03-live-comments-reactions/README.md#7-deep-dive-1-hierarchical-distribution) | Distributing changes |
-| Recovering ephemeral data | [Tier 1 · 11](../../../tier-1/11-uber/README.md#14-deep-dive-8-geo-sharding-and-resilience) | Presence without replication |
+| Presence and "typing" in chat | [Tier 1 · 06](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#13-deep-dive-7-presence-and-typing) | The basic ideas |
+| WebSocket gateways, a session registry | [12-communication](../../../01_Fundamentals/12_Communication/README.md#8-scaling-websockets) | Connections |
+| Failure detection, gossip | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#11-deep-dive-6-membership-and-failure-detection) | Heartbeats and TTLs |
+| Aggregating subscriptions at gateways | [Tier 2 · 4A · 03](../03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md#7-deep-dive-1-hierarchical-distribution) | Distributing changes |
+| Recovering ephemeral data | [Tier 1 · 11](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#14-deep-dive-8-geo-sharding-and-resilience) | Presence without replication |
 
 ### New terms in this problem
 
@@ -636,4 +636,4 @@ While the app is in the background, the OS suspends the connection. The user bec
 - LinkedIn Engineering, *Now You See Me, Now You Don't: LinkedIn's Real-Time Presence Platform* (2018)
 - Slack Engineering articles on scaling real-time messaging and presence
 - Discord Engineering articles on scaling Elixir services and presence
-- The [Tier 1 · 06 Chat](../../../tier-1/06-chat-system/README.md) and [Tier 2 · 4A · 03](../03-live-comments-reactions/README.md) walkthroughs
+- The [Tier 1 · 06 Chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md) and [Tier 2 · 4A · 03](../03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.md) walkthroughs

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4A · 03. Live Comments and Reactions
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** fan-out to millions of viewers of one broadcast, hierarchical pub/sub distribution, sampling and ranking comments, aggregating reactions, the write path and hot partitions, moderation, reply threads, SSE versus WebSocket, syncing comments to the video after the broadcast
-> **Builds on:** [12-communication](../../../12-communication/README.md#7-server--client-polling-long-polling-sse-websocket), [Tier 1 · 07 News Feed](../../../tier-1/07-news-feed/README.md#7-deep-dive-1-fan-out-on-write-on-read-and-hybrid), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README.md#9-deep-dive-4-hot-keys), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README.md), [Tier 1 · 06 Chat](../../../tier-1/06-chat-system/README.md)
+> **Builds on:** [12-communication](../../../01_Fundamentals/12_Communication/README.md#7-server--client-polling-long-polling-sse-websocket), [Tier 1 · 07 News Feed](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md#7-deep-dive-1-fan-out-on-write-on-read-and-hybrid), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#9-deep-dive-4-hot-keys), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md), [Tier 1 · 06 Chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md)
 
 ---
 
@@ -298,7 +298,7 @@ The broadcast's stream service          1 message/s
 
 | Tool | Effect |
 |:-----|:-------|
-| **Slow mode** | Each viewer may post at most once every N seconds (a per-user rate limit, see [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md)) |
+| **Slow mode** | Each viewer may post at most once every N seconds (a per-user rate limit, see [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md)) |
 | Subscribers only / verified only | Narrowing the set of authors |
 | Pinning a comment | Shown to everyone outside the sample |
 
@@ -338,7 +338,7 @@ flowchart LR
 
 | Decision | Why |
 |:---------|:----|
-| Total counters in sharded counters or Redis, with periodic writes to the DB | Millions of increments per second on one DB row is impossible (see [Tier 1 · 07](../../../tier-1/07-news-feed/README.md#13-deep-dive-7-hot-posts-and-counters)) |
+| Total counters in sharded counters or Redis, with periodic writes to the DB | Millions of increments per second on one DB row is impossible (see [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md#13-deep-dive-7-hot-posts-and-counters)) |
 | Broadcast reactions aren't idempotent per user | You can tap as much as you like — it's "applause" |
 | Post reactions (likes) — a unique (user, post) pair | One like per person, undoable |
 | Accuracy | A small loss on an aggregator failure is acceptable |
@@ -354,7 +354,7 @@ flowchart LR
 | One Kafka partition per broadcast (key = live_id) | For a viral broadcast — **key salting**: `live_id#0 … live_id#N`; the stream service reads every part |
 | One Cassandra partition per broadcast | Partition key `(live_id, minute_bucket, shard)`: comments spread across minutes and N shards |
 | The client resending | Idempotency via `client_comment_id` |
-| The comment ID | A Snowflake: unique and roughly time-ordered (see [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README.md)) |
+| The comment ID | A Snowflake: unique and roughly time-ordered (see [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md)) |
 | Time relative to the video | `video_offset` — the position in the video when the comment was posted, for post-broadcast viewing |
 
 📘 **Why a `202` response.** The comment is accepted and will be stored, but it may not make it into the shared stream (sampling). The author sees their comment immediately, locally, and others see it if it's sampled.
@@ -438,7 +438,7 @@ sequenceDiagram
 | Proxies and CDNs | Works through ordinary HTTP infrastructure | Sometimes problematic |
 | Posting a comment | A separate HTTP request — comments are rare compared to receiving | The same connection |
 
-🗣️ "Viewers mostly **receive**, so **SSE** is enough for the stream, and comments and reactions are sent as ordinary HTTP requests (more on the choice in [12-communication](../../../12-communication/README.md#7-server--client-polling-long-polling-sse-websocket))."
+🗣️ "Viewers mostly **receive**, so **SSE** is enough for the stream, and comments and reactions are sent as ordinary HTTP requests (more on the choice in [12-communication](../../../01_Fundamentals/12_Communication/README.md#7-server--client-polling-long-polling-sse-websocket))."
 
 ### Joining mid-broadcast
 
@@ -507,11 +507,11 @@ sequenceDiagram
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| SSE, WebSocket, gateways | [12-communication](../../../12-communication/README.md) | The stream to viewers |
-| Fan-out | [Tier 1 · 07](../../../tier-1/07-news-feed/README.md#7-deep-dive-1-fan-out-on-write-on-read-and-hybrid) | Distributing to millions |
-| Hot keys, pre-aggregation | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README.md#9-deep-dive-4-hot-keys) | Writes and reactions |
-| Rate limiting | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md) | Slow mode, anti-spam |
-| Snowflake IDs | [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README.md) | Comment IDs |
+| SSE, WebSocket, gateways | [12-communication](../../../01_Fundamentals/12_Communication/README.md) | The stream to viewers |
+| Fan-out | [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md#7-deep-dive-1-fan-out-on-write-on-read-and-hybrid) | Distributing to millions |
+| Hot keys, pre-aggregation | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#9-deep-dive-4-hot-keys) | Writes and reactions |
+| Rate limiting | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md) | Slow mode, anti-spam |
+| Snowflake IDs | [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md) | Comment IDs |
 
 ### New terms in this problem
 
@@ -603,4 +603,4 @@ Push notifications are for events outside the app, with delays of seconds and pr
 - LinkedIn Engineering articles on live video and real-time delivery (SSE, Play/Akka)
 - Facebook Engineering articles on Facebook Live and scaling real-time delivery
 - Twitch Engineering articles on scaling chat
-- The [12-communication](../../../12-communication/README.md) topic — choosing between SSE and WebSocket
+- The [12-communication](../../../01_Fundamentals/12_Communication/README.md) topic — choosing between SSE and WebSocket

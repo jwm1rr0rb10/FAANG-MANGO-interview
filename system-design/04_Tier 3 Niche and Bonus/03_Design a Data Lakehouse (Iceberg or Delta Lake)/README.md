@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 3 · 03. Data Lakehouse (Iceberg / Delta Lake)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** why a "lake" of files breaks (listing, no atomicity, partial writes), the table format as a metadata layer over Parquet, Iceberg's metadata tree and the Delta Lake log, snapshots and time travel, atomic commits via a catalog or a conditional write, optimistic concurrency and conflict resolution, query planning from manifest statistics, hidden partitioning and partition evolution, schema evolution by column IDs, copy-on-write and merge-on-read, position and equality deletes, MERGE and CDC, maintenance (compacting small files, expiring snapshots, orphans), the catalog, access control and many engines
-> **Builds on:** [Tier 3 · 02 Columnar DB](../02-columnar-analytics-db/README.md#13-deep-dive-7-loading-streaming-inserts-and-changes), [Tier 2 · 4C · 01 Object Storage](../../tier-2/4c-storage-databases/01-object-storage-s3/README.md#9-deep-dive-3-strong-consistency), [Tier 2 · 4C · 02 Coordination](../../tier-2/4c-storage-databases/02-coordination-service/README.md), [Tier 2 · 4F · 01 Stream Processing](../../tier-2/4f-data-processing/01-stream-processing/README.md#11-deep-dive-5-end-to-end-exactly-once), [Fundamentals · 14 Storage](../../14-storage-types/README.md#13-object-storage-for-analytics)
+> **Builds on:** [Tier 3 · 02 Columnar DB](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.md#13-deep-dive-7-loading-streaming-inserts-and-changes), [Tier 2 · 4C · 01 Object Storage](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md#9-deep-dive-3-strong-consistency), [Tier 2 · 4C · 02 Coordination](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md), [Tier 2 · 4F · 01 Stream Processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#11-deep-dive-5-end-to-end-exactly-once), [Fundamentals · 14 Storage](../../01_Fundamentals/14_Storage%20types/README.md#13-object-storage-for-analytics)
 
 ---
 
@@ -52,7 +52,7 @@ The walkthrough is structured as an interview, but every step comes with explana
 
 ## 0. What This Problem Teaches
 
-In the [previous problem](../02-columnar-analytics-db/README.md) the data warehouse was a **closed system**: its own file format, its own metadata service, its own engine. That is convenient, but the data is locked inside: Spark, Flink, Trino and ML frameworks cannot read it directly.
+In the [previous problem](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.md) the data warehouse was a **closed system**: its own file format, its own metadata service, its own engine. That is convenient, but the data is locked inside: Spark, Flink, Trino and ML frameworks cannot read it directly.
 
 A **data lake** solved the opposite problem: data sits in open files (Parquet) in object storage, and any engine can read it. But the lake lacked the main thing a database has: **atomicity, consistent snapshots, safe changes, a schema**. Two concurrent writes corrupted data, a reader saw half a load, and deleting one row meant rewriting a directory.
 
@@ -387,17 +387,17 @@ sequenceDiagram
 
 | Option | How |
 |:-------|:----|
-| **A catalog service** (REST, Nessie, Polaris, Glue, Hive Metastore) | A transactional database or a [coordination service](../../tier-2/4c-storage-databases/02-coordination-service/README.md) stores the pointer and performs the CAS |
+| **A catalog service** (REST, Nessie, Polaris, Glue, Hive Metastore) | A transactional database or a [coordination service](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) stores the pointer and performs the CAS |
 | **A conditional write to object storage** | "Create the object only if it does not exist yet" (put-if-absent): Delta creates `00…1044.json` — the second writer gets a rejection |
 | **An external lock** | Before S3 had conditional writes, Delta used DynamoDB as a coordinator |
 
 > [!IMPORTANT]
-> Senior+ signal: correctness rests on **one** atomic operation, and everything else is immutable objects with unique names. That is why object storage's strong consistency ([4C · 01](../../tier-2/4c-storage-databases/01-object-storage-s3/README.md#9-deep-dive-3-strong-consistency)) and an atomic put-if-absent matter so much: without them two writers could both "successfully" create version 1044.
+> Senior+ signal: correctness rests on **one** atomic operation, and everything else is immutable objects with unique names. That is why object storage's strong consistency ([4C · 01](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md#9-deep-dive-3-strong-consistency)) and an atomic put-if-absent matter so much: without them two writers could both "successfully" create version 1044.
 
 ### Commit frequency
 
 One table, one pointer. If 100 streaming writers commit every second, most attempts conflict and retry. Solutions:
-- **a single committer** per stream: parallel tasks write files and one coordinator commits (this is what the Flink sink does: files are written during a checkpoint, the commit happens after it, [exactly-once](../../tier-2/4f-data-processing/01-stream-processing/README.md#11-deep-dive-5-end-to-end-exactly-once));
+- **a single committer** per stream: parallel tasks write files and one coordinator commits (this is what the Flink sink does: files are written during a checkpoint, the commit happens after it, [exactly-once](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#11-deep-dive-5-end-to-end-exactly-once));
 - commit less often (once a minute, not once a second);
 - separate tables for separate streams.
 
@@ -413,7 +413,7 @@ One table, one pointer. If 100 streaming writers commit every second, most attem
 2. Manifest list → discard manifests whose partition ranges do not overlap the filter.
 3. Remaining manifests → discard files by partition and **column statistics** (min/max, nulls).
 4. Get the list of files (and associated delete files) → distribute them across tasks.
-5. Within files — prune row groups using Parquet statistics ([as in the columnar database](../02-columnar-analytics-db/README.md#9-deep-dive-3-partitioning-clustering-and-pruning)).
+5. Within files — prune row groups using Parquet statistics ([as in the columnar database](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.md#9-deep-dive-3-partitioning-clustering-and-pruning)).
 
 Not a single LIST of data directories.
 
@@ -534,7 +534,7 @@ Compaction reads files f1..f10, writes F, and commits "remove f1..f10, add F". I
 
 ### GDPR and time travel
 
-Deleting a row makes it invisible in the new snapshot, but **old snapshots and files still contain it**. Full deletion = DELETE → compaction that physically rewrites the files → expiring snapshots older than the retention period → removing old files. The time travel period must fit within the legal deletion deadline. An alternative is [crypto-shredding](../../tier-2/4i-security-privacy/03-privacy-data-store/README.md#9-deep-dive-3-crypto-shredding) of sensitive columns.
+Deleting a row makes it invisible in the new snapshot, but **old snapshots and files still contain it**. Full deletion = DELETE → compaction that physically rewrites the files → expiring snapshots older than the retention period → removing old files. The time travel period must fit within the legal deletion deadline. An alternative is [crypto-shredding](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md#9-deep-dive-3-crypto-shredding) of sensitive columns.
 
 ---
 
@@ -570,7 +570,7 @@ Snapshots are cheap pointers, so you can create **branches** (as in git): write 
 
 ### Compared with a closed warehouse
 
-| | Closed warehouse ([Tier 3 · 02](../02-columnar-analytics-db/README.md)) | Lakehouse |
+| | Closed warehouse ([Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.md)) | Lakehouse |
 |:-|:--------------------|:----------|
 | Format | Internal | Open |
 | Engines | One | Any |
@@ -620,11 +620,11 @@ Snapshots are cheap pointers, so you can create **branches** (as in git): write 
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Columnar format, pruning, delete vectors | [Tier 3 · 02](../02-columnar-analytics-db/README.md) | Files and reads |
-| Strong consistency, listing | [Tier 2 · 4C · 01](../../tier-2/4c-storage-databases/01-object-storage-s3/README.md) | The basis of atomicity |
-| CAS, coordination | [Tier 2 · 4C · 02](../../tier-2/4c-storage-databases/02-coordination-service/README.md) | Committing in the catalog |
-| Exactly-once, two-phase sink commit | [Tier 2 · 4F · 01](../../tier-2/4f-data-processing/01-stream-processing/README.md) | Streaming writes |
-| Crypto-shredding | [Tier 2 · 4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README.md) | GDPR |
+| Columnar format, pruning, delete vectors | [Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.md) | Files and reads |
+| Strong consistency, listing | [Tier 2 · 4C · 01](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | The basis of atomicity |
+| CAS, coordination | [Tier 2 · 4C · 02](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) | Committing in the catalog |
+| Exactly-once, two-phase sink commit | [Tier 2 · 4F · 01](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) | Streaming writes |
+| Crypto-shredding | [Tier 2 · 4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md) | GDPR |
 
 ### New terms in this problem
 
@@ -729,4 +729,4 @@ Too small — metadata and file-open overhead. Too large — worse parallelism a
 - Armbrust et al., *Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics* (CIDR 2021)
 - Apache Hudi documentation (timeline, copy-on-write and merge-on-read)
 - Documentation on conditional writes in object stores (S3 conditional writes)
-- The walkthrough [Tier 3 · 02](../02-columnar-analytics-db/README.md) — the columnar format and query execution
+- The walkthrough [Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.md) — the columnar format and query execution

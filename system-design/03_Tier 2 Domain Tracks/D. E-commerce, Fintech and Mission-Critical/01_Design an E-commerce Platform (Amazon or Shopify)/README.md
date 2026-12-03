@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4D · 01. An E-Commerce Platform (Amazon / Shopify)
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4–5 h
 > **Key aspects:** splitting into domains and services, different consistency for different domains, the catalog model (products, variants, seller offers), assembling the product page with degradation, search and facets, the cart and checkout, the order workflow as a saga, peak sales, multi-tenant stores (Shopify)
-> **Builds on:** [Tier 1 · 20 Payments](../../../tier-1/20-payment-system/README.md), [Tier 1 · 13 Ticketmaster](../../../tier-1/13-ticketmaster/README.md#10-deep-dive-4-on-sale-time-and-the-virtual-waiting-room), [15-search-basics](../../../15-search-basics/README.md), [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [Tier 1 · 15 Autocomplete](../../../tier-1/15-search-autocomplete/README.md)
+> **Builds on:** [Tier 1 · 20 Payments](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md), [Tier 1 · 13 Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md#10-deep-dive-4-on-sale-time-and-the-virtual-waiting-room), [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [Tier 1 · 15 Autocomplete](../../../02_Tier%201%20Core%20Classic/15_Design%20Typeahead%20or%20Search%20Autocomplete/README.md)
 
 ---
 
@@ -337,7 +337,7 @@ sequenceDiagram
 | **Critical and non-critical blocks** | The catalog and price are required; recommendations are optional |
 | **Per-component caching** with different TTLs | Descriptions — hours, price — seconds to minutes, stock — a short TTL |
 | **Edge caching** of the shared part + loading the personal parts | The part identical for everyone comes from the CDN; personal blocks come in separate requests |
-| Circuit breakers | A failed service doesn't receive a flood of requests (see [13-reliability-patterns](../../../13-reliability-patterns/README.md)) |
+| Circuit breakers | A failed service doesn't receive a flood of requests (see [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md)) |
 
 > [!WARNING]
 > "In stock" on the page is **a hint**, not a guarantee: exact stock is checked and reserved only at checkout. Otherwise every page view would hit the strongly consistent inventory system.
@@ -350,11 +350,11 @@ sequenceDiagram
 
 | Component | How |
 |:----------|:----|
-| **The index** | Elasticsearch / OpenSearch: text fields, attributes, price, rating, stock (see [15-search-basics](../../../15-search-basics/README.md)) |
+| **The index** | Elasticsearch / OpenSearch: text fields, attributes, price, rating, stock (see [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md)) |
 | **Candidate retrieval** | BM25 on text + vector search on meaning ("headphones for running" → wireless sports models) |
 | **Ranking** | Relevance + business signals: sales, conversion, rating, stock, delivery speed, margin; personalization |
 | **Facets** | Aggregations by brand, price and rating for filters |
-| **Autocomplete and typos** | See [Tier 1 · 15](../../../tier-1/15-search-autocomplete/README.md) |
+| **Autocomplete and typos** | See [Tier 1 · 15](../../../02_Tier%201%20Core%20Classic/15_Design%20Typeahead%20or%20Search%20Autocomplete/README.md) |
 | **Freshness** | Partial document updates when price and stock change; out-of-stock items are demoted or hidden |
 | **Ads** | Sponsored slots are inserted into results through a separate auction |
 
@@ -397,7 +397,7 @@ sequenceDiagram
 | Decision | Why |
 |:---------|:----|
 | **A quote with a limited lifetime** | The buyer pays exactly the price they saw; the price doesn't change mid-checkout |
-| **An Idempotency-Key** | A double click doesn't create two orders (see [Tier 1 · 20](../../../tier-1/20-payment-system/README.md#7-deep-dive-1-idempotency-keys)) |
+| **An Idempotency-Key** | A double click doesn't create two orders (see [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#7-deep-dive-1-idempotency-keys)) |
 | **A reservation with a TTL** | The item is held for the buyer while they pay; an abandoned reservation releases itself |
 | **Authorization, not capture** | Money is captured at shipment; on cancellation — the authorization is voided |
 | **Compensations** | A saga: each step has an inverse action |
@@ -430,7 +430,7 @@ stateDiagram-v2
 | Specific | Solution |
 |:---------|:---------|
 | **Splitting an order** | Items from different warehouses or sellers → several **shipments**, each with its own status |
-| A long process (days to weeks) | **A workflow engine** (Temporal, Step Functions — see [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines)) or an explicit state machine with timers |
+| A long process (days to weeks) | **A workflow engine** (Temporal, Step Functions — see [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines)) or an explicit state machine with timers |
 | Capturing money | A partial capture when each shipment ships |
 | Events | Each transition is an event via the outbox → notifications, analytics, support |
 | Returns | A separate process: receiving the item → inspection → refund |
@@ -449,7 +449,7 @@ stateDiagram-v2
 | **Aggressive caching** | Pages for discounted items — on the CDN; the catalog — in caches |
 | **Prioritizing the critical path** | Under overload, shed secondary features first (recommendations, reviews) and protect checkout (priority-based load shedding) |
 | **Turning features off** (feature flags) | Temporarily disabling heavy features |
-| **A virtual waiting room** for hot items | Limited items at a super price — through a queue, like tickets (see [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md#10-deep-dive-4-on-sale-time-and-the-virtual-waiting-room)) |
+| **A virtual waiting room** for hot items | Limited items at a super price — through a queue, like tickets (see [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md#10-deep-dive-4-on-sale-time-and-the-virtual-waiting-room)) |
 | **Hot inventory keys** | One item bought by thousands per second — a special reservation scheme (4D #3) |
 | **Asynchrony** | Heavy post-payment steps (notifications, analytics) — through a queue |
 | A change freeze | No deploys on peak days |
@@ -468,9 +468,9 @@ stateDiagram-v2
 | **Data isolation** | Each store is a tenant; every query filters by `shop_id`; sharding by store |
 | **Pods** | Shopify described a "pods" architecture: a group of stores is served by an isolated set of databases and services; a store lives in one pod, and pods are independent |
 | **Noisy neighbors** | One big store's sale mustn't slow down the rest — per-tenant limits, moving a big store to its own pod |
-| **Moving a store between pods** | Online migration of the store's data (like resharding, see [4C · 03](../../4c-storage-databases/03-sharded-sql-vitess/README.md#10-deep-dive-4-online-resharding)) |
+| **Moving a store between pods** | Online migration of the store's data (like resharding, see [4C · 03](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md#10-deep-dive-4-online-resharding)) |
 | **Storefronts** | Store themes are rendered and cached at the edge; custom domains with automatic TLS certificates |
-| **Paying sellers** | Splitting the payment: the platform fee, the seller's payout, a ledger (see [Tier 1 · 20](../../../tier-1/20-payment-system/README.md#13-deep-dive-7-seller-payouts-and-currencies)) |
+| **Paying sellers** | Splitting the payment: the platform fee, the seller's payout, a ledger (see [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#13-deep-dive-7-seller-payouts-and-currencies)) |
 | **Extensions** | Third-party apps via APIs and webhooks, with limits |
 
 ---
@@ -511,12 +511,12 @@ stateDiagram-v2
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Payments, idempotency, a ledger | [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) | Paying for orders |
-| Reservations with a TTL, a virtual waiting room | [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md) | Inventory and sales |
-| Search and ranking | [15-search-basics](../../../15-search-basics/README.md) | Product search |
-| Sagas, workflow engines | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | Checkout and the order workflow |
-| Timeouts, circuit breakers, load shedding | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | The product page and peaks |
-| Sharding and resharding | [Tier 2 · 4C · 03](../../4c-storage-databases/03-sharded-sql-vitess/README.md) | Orders, store pods |
+| Payments, idempotency, a ledger | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) | Paying for orders |
+| Reservations with a TTL, a virtual waiting room | [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md) | Inventory and sales |
+| Search and ranking | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md) | Product search |
+| Sagas, workflow engines | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | Checkout and the order workflow |
+| Timeouts, circuit breakers, load shedding | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | The product page and peaks |
+| Sharding and resharding | [Tier 2 · 4C · 03](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.md) | Orders, store pods |
 
 ### New terms in this problem
 
@@ -551,7 +551,7 @@ A separate promotions service with rules (a percentage, a fixed amount, "buy 2 f
 <details>
 <summary><b>How do you recommend "frequently bought together"?</b></summary>
 
-Offline: from order history, compute pairs of products often bought together (co-occurrence with normalization), and store the result per product. Online: ranking that accounts for stock and personalization; see the approaches in [the video feed](../../4b-social-media/01-tiktok-feed/README.md).
+Offline: from order history, compute pairs of products often bought together (co-occurrence with normalization), and store the result per product. Online: ranking that accounts for stock and personalization; see the approaches in [the video feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md).
 </details>
 
 <details>
@@ -610,4 +610,4 @@ It's inevitable (inventory discrepancies, damage). The process: try to allocate 
 - Shopify Engineering articles on the modular monolith and the pods architecture
 - The Amazon Builders' Library — articles on timeouts, retries, load shedding
 - Sam Newman, *Building Microservices* — domain boundaries
-- The [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) and [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md) walkthroughs
+- The [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) and [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md) walkthroughs

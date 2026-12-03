@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4I · 01. An Authentication and Authorization System
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** storing passwords, protecting sign-in, MFA and passkeys, sessions versus tokens, short access tokens and refresh tokens, OAuth2 flows (authorization code + PKCE, client credentials, device code), OIDC and the ID token, refresh token rotation with reuse detection, revocation, token binding, rotating signing keys, authorization models (RBAC, ABAC, ReBAC), Google Zanzibar-style authorization, service identity, enterprise SSO, availability and auditing
-> **Builds on:** [Tier 2 · 4G · 01 API Gateway](../../4g-networking-reliability/01-api-gateway/README.md#8-deep-dive-2-authentication) (JWT validation and [authorization at the gateway](../../4g-networking-reliability/01-api-gateway/README.md#9-deep-dive-3-authorization)), [Tier 2 · 4G · 04 Service Discovery](../../4g-networking-reliability/04-service-discovery/README.md#14-deep-dive-8-multi-cluster-identity-and-operations), [Tier 2 · 4G · 08 Multi-tenant](../../4g-networking-reliability/08-multi-tenant-saas/README.md#12-deep-dive-6-security-and-compliance), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README.md), [07-consistency-models](../../../07-consistency-models/README.md)
+> **Builds on:** [Tier 2 · 4G · 01 API Gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.md#8-deep-dive-2-authentication) (JWT validation and [authorization at the gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.md#9-deep-dive-3-authorization)), [Tier 2 · 4G · 04 Service Discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md#14-deep-dive-8-multi-cluster-identity-and-operations), [Tier 2 · 4G · 08 Multi-tenant](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md#12-deep-dive-6-security-and-compliance), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md)
 
 ---
 
@@ -57,7 +57,7 @@ Two different problems that often get confused:
 - **Authentication** (authN) — **who are you?** Sign-in, passwords, MFA, tokens, sessions.
 - **Authorization** (authZ) — **what may you do?** Roles, policies, permissions on specific objects.
 
-In [the API gateway](../../4g-networking-reliability/01-api-gateway/README.md#8-deep-dive-2-authentication) we validated ready-made tokens. Here it's the system that **issues** them, refreshes and revokes them, and the service that answers "may Alice edit this document?" a million times a second.
+In [the API gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.md#8-deep-dive-2-authentication) we validated ready-made tokens. Here it's the system that **issues** them, refreshes and revokes them, and the service that answers "may Alice edit this document?" a million times a second.
 
 This is a **tier 0** system: if it goes down, nothing works. And it's attackers' main target: a stolen token or weak password storage means everything leaks.
 
@@ -452,7 +452,7 @@ An attacker stole R2 and uses it after the real client already got R3:
 
 | Level | What | Where |
 |:------|:-----|:------|
-| A coarse check | The token's scopes, the role | The gateway (see [API Gateway](../../4g-networking-reliability/01-api-gateway/README.md#9-deep-dive-3-authorization)) |
+| A coarse check | The token's scopes, the role | The gateway (see [API Gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.md#9-deep-dive-3-authorization)) |
 | **A fine-grained check** | Permission on a specific object | The service → the authorization service |
 
 ---
@@ -504,7 +504,7 @@ If the check for step 2 reads data from "before step 1" (a stale replica or cach
 | A store with external consistency (Spanner) | Changes ordered in time |
 | By default — a check on a slightly stale snapshot | Caches and replicas can be used — fast |
 
-📘 It's an example of read-your-writes and causal consistency in practice (see [consistency models](../../../07-consistency-models/README.md)): strictness where it matters, caching everywhere else.
+📘 It's an example of read-your-writes and causal consistency in practice (see [consistency models](../../../01_Fundamentals/07_Consistency%20models/README.md)): strictness where it matters, caching everywhere else.
 
 ### Scale
 
@@ -524,7 +524,7 @@ If the check for step 2 reads data from "before step 1" (a stale replica or cach
 
 | Decision | Why |
 |:---------|:----|
-| **Workload identity** (a SPIFFE ID in a short-lived certificate) | A service proves who it is without long-lived secrets (see [service discovery](../../4g-networking-reliability/04-service-discovery/README.md#14-deep-dive-8-multi-cluster-identity-and-operations)) |
+| **Workload identity** (a SPIFFE ID in a short-lived certificate) | A service proves who it is without long-lived secrets (see [service discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md#14-deep-dive-8-multi-cluster-identity-and-operations)) |
 | **mTLS** between services | Mutual authentication |
 | Client credentials for services outside the mesh | Short-lived tokens |
 | **Token exchange** (on the user's behalf) | Service A calls B with a token naming both the user and A, with reduced permissions — B knows whom it's working for |
@@ -608,11 +608,11 @@ If the check for step 2 reads data from "before step 1" (a stale replica or cach
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| JWT validation, coarse authorization | [Tier 2 · 4G · 01](../../4g-networking-reliability/01-api-gateway/README.md) | The validating side |
-| Service identity, SPIFFE | [Tier 2 · 4G · 04](../../4g-networking-reliability/04-service-discovery/README.md) | Service-to-service |
-| SSO, BYOK for tenants | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README.md) | Enterprise customers |
-| Rate limits | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md) | Protecting sign-in |
-| Consistency models | [07-consistency-models](../../../07-consistency-models/README.md) | The new enemy problem |
+| JWT validation, coarse authorization | [Tier 2 · 4G · 01](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.md) | The validating side |
+| Service identity, SPIFFE | [Tier 2 · 4G · 04](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md) | Service-to-service |
+| SSO, BYOK for tenants | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) | Enterprise customers |
+| Rate limits | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md) | Protecting sign-in |
+| Consistency models | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md) | The new enemy problem |
 
 ### New terms in this problem
 

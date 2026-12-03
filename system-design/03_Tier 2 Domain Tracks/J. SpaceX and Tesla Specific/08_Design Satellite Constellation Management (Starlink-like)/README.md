@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 08. Managing a Satellite Constellation (Like Starlink)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** why low Earth orbit, coverage geometry and how many satellites are visible, cells and beam scheduling, switching satellites every few minutes (handoff), a global scheduler working in epochs, routing over laser inter-satellite links in a graph that changes constantly but predictably, ground gateways, PoPs and a stable IP, per-cell capacity and subscriber admission, collision avoidance and manoeuvres, operating and updating the software of thousands of satellites, failures, space weather, security
-> **Builds on:** [Tier 1 · 11 Uber](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes), [Tier 2 · 4G · 02 Global LB](../../4g-networking-reliability/02-global-load-balancing/README.md#11-deep-dive-5-routing-by-latency-and-capacity), [Tier 2 · 4J · 01 Telemetry](../01-telemetry-pipeline/README.md), [Tier 2 · 4J · 05 Safety-critical](../05-safety-critical-control/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults), [Tier 2 · 4J · 07 Edge Model Updates](../07-edge-model-updates/README.md#11-deep-dive-5-canary-on-a-share-of-the-fleet-and-gates)
+> **Builds on:** [Tier 1 · 11 Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#8-deep-dive-2-geospatial-indexes), [Tier 2 · 4G · 02 Global LB](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/02_Design%20a%20Global%20Load%20Balancing%20System/README.md#11-deep-dive-5-routing-by-latency-and-capacity), [Tier 2 · 4J · 01 Telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md), [Tier 2 · 4J · 05 Safety-critical](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults), [Tier 2 · 4J · 07 Edge Model Updates](../07_Design%20a%20Model%20Update%20and%20Versioning%20System%20for%20Edge%20Devices/README.md#11-deep-dive-5-canary-on-a-share-of-the-fleet-and-gates)
 
 ---
 
@@ -61,8 +61,8 @@ Yet the motion is **predictable**: orbits are known hours and days ahead. This i
 
 The problem combines several worlds:
 - **networking:** routing in a changing graph, ground points of presence, IP addresses;
-- **resource scheduling:** beams, frequencies, per-cell capacity ([like geo cells in Uber](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes));
-- **fleet management:** thousands of "devices" in space, telemetry, updates ([like the cars in 4J](../07-edge-model-updates/README.md));
+- **resource scheduling:** beams, frequencies, per-cell capacity ([like geo cells in Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#8-deep-dive-2-geospatial-indexes));
+- **fleet management:** thousands of "devices" in space, telemetry, updates ([like the cars in 4J](../07_Design%20a%20Model%20Update%20and%20Versioning%20System%20for%20Edge%20Devices/README.md));
 - **flight safety:** collisions, manoeuvres, deorbiting.
 
 | What is being tested | Where it shows up in the problem |
@@ -210,7 +210,7 @@ Telemetry:         6,000 satellites × ~10 KB/s ≈ 60 MB/s ≈ 5 TB per day
 | Satellite ↔ gateway (radio) | Traffic between space and the ground | Subject to rain fade |
 | Gateway ↔ PoP (fibre) | Traffic to the internet | Terrestrial backbone |
 | Control centre → satellites | Schedules, routes, commands, software updates | Signed, with an expiry |
-| Satellites → centre | Telemetry, link state, failures | [Telemetry pipeline](../01-telemetry-pipeline/README.md) |
+| Satellites → centre | Telemetry, link state, failures | [Telemetry pipeline](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) |
 | Billing/portal → admission system | Terminal activation, plan, service address | Bound to a cell |
 
 ```
@@ -310,7 +310,7 @@ At a minimum elevation angle of 25° (below that, trees, buildings and the long 
 
 ### Cells
 
-The Earth is divided into **hexagonal cells** (tens of km across), as in [geospatial indexes](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes). A cell is the unit of scheduling: it has demand (subscribers, their plans and current traffic) and, in every epoch, a set of visible satellites.
+The Earth is divided into **hexagonal cells** (tens of km across), as in [geospatial indexes](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#8-deep-dive-2-geospatial-indexes). A cell is the unit of scheduling: it has demand (subscribers, their plans and current traffic) and, in every epoch, a set of visible satellites.
 
 ### A global scheduler working in epochs
 
@@ -441,7 +441,7 @@ High frequencies (Ku, Ka) are strongly attenuated by rain. A downpour over a gat
 - **Routing around via lasers:** traffic goes to a satellite above an unaffected gateway.
 
 > [!TIP]
-> A good analogy is [global load balancing](../../4g-networking-reliability/02-global-load-balancing/README.md#11-deep-dive-5-routing-by-latency-and-capacity): gateways are like regions, chosen by latency and capacity, and under degradation traffic spills over to neighbours with headroom.
+> A good analogy is [global load balancing](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/02_Design%20a%20Global%20Load%20Balancing%20System/README.md#11-deep-dive-5-routing-by-latency-and-capacity): gateways are like regions, chosen by latency and capacity, and under degradation traffic spills over to neighbours with headroom.
 
 ---
 
@@ -470,7 +470,7 @@ Admission: accept new subscribers while forecast peak demand < capacity × (1 �
 | **Per-cell admission** | New connections only when there is headroom. Otherwise a waitlist (publicly visible: some areas are "sold out") |
 | **Binding to an address** | A home terminal is served in "its" cell. Otherwise everyone moves into free cells and breaks the plan |
 | **Plan priorities** | Under congestion, priority plans (business, "priority data") get their share first, the rest get what remains |
-| **Fair sharing** | Within a class, a fair share between subscribers ([fair queueing](../../4g-networking-reliability/08-multi-tenant-saas/README.md)) |
+| **Fair sharing** | Within a class, a fair share between subscribers ([fair queueing](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md)) |
 | **Mobile subscribers** | Ships and aircraft — separate plans, scheduling along routes |
 | **Dynamics** | Capacity grows with each launch — scheduler and admission are recomputed, the waitlist is released |
 
@@ -535,7 +535,7 @@ flowchart LR
 
 - Every satellite sends telemetry: power, temperatures, attitude, propulsion, the state of lasers and radio chains, software errors (~10 KB/s, ~5 TB per day for the constellation).
 - Telemetry flows over the same network (lasers + gateways), so it is nearly continuous, not only during passes over a station.
-- Processing works like the [telemetry pipeline](../01-telemetry-pipeline/README.md): priorities, fleet-wide anomaly detection ("laser temperature is rising on satellites from batch 47").
+- Processing works like the [telemetry pipeline](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md): priorities, fleet-wide anomaly detection ("laser temperature is rising on satellites from batch 47").
 
 ### Automation instead of operators
 
@@ -556,7 +556,7 @@ With thousands of satellites, operators cannot fly each one. The principle is **
 
 ### Software updates
 
-The same approach as for [models on cars](../07-edge-model-updates/README.md#11-deep-dive-5-canary-on-a-share-of-the-fleet-and-gates) and [OTA](../02-ota-updates/README.md#11-deep-dive-5-a-staged-rollout-and-gates), but with the particulars of space:
+The same approach as for [models on cars](../07_Design%20a%20Model%20Update%20and%20Versioning%20System%20for%20Edge%20Devices/README.md#11-deep-dive-5-canary-on-a-share-of-the-fleet-and-gates) and [OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#11-deep-dive-5-a-staged-rollout-and-gates), but with the particulars of space:
 
 1. **A digital twin and ground test benches:** software is validated on copies of the on-board computer.
 2. **Two image copies** on board: the bootloader falls back to the old one if the new one fails to boot or is not confirmed.
@@ -565,7 +565,7 @@ The same approach as for [models on cars](../07-edge-model-updates/README.md#11-
 5. **Not all at once:** if the satellites serving one cell update simultaneously and reboot together, the cell loses service. The scheduler accounts for maintenance windows.
 
 > [!WARNING]
-> A software bug replicated across 6,000 satellites is a **common-mode failure** ([like Ariane 5](../05-safety-critical-control/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults)). The defence is staging, automatic on-board rollback and a simple bootloader that is not updated together with the main software.
+> A software bug replicated across 6,000 satellites is a **common-mode failure** ([like Ariane 5](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md#8-deep-dive-2-the-fault-model-and-detecting-faults)). The defence is staging, automatic on-board rollback and a simple bootloader that is not updated together with the main software.
 
 ---
 
@@ -599,7 +599,7 @@ A geomagnetic storm heats the upper atmosphere, it "swells", and drag at low alt
 
 | Threat | Defence |
 |:-------|:--------|
-| Spoofed command to a satellite | Signature, command number and expiry ([like vehicle commands](../03-fleet-management/README.md)), encrypted control channel |
+| Spoofed command to a satellite | Signature, command number and expiry ([like vehicle commands](../03_Design%20a%20Fleet%20Management%20System/README.md)), encrypted control channel |
 | Tampered software | Signed images, verification in the bootloader |
 | Interception of subscriber traffic | Encryption between the terminal and the network |
 | A rogue or stolen terminal | Terminal authentication by a key in a secure element, binding to an account |
@@ -650,14 +650,14 @@ A geomagnetic storm heats the upper atmosphere, it "swells", and drag at low alt
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Geo cells | [Tier 1 · 11 Uber](../../../tier-1/11-uber/README.md) | The unit of capacity planning |
-| Balancing by latency and capacity | [Tier 2 · 4G · 02](../../4g-networking-reliability/02-global-load-balancing/README.md) | Choosing gateway and PoP |
-| Fair sharing | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README.md) | Subscriber shares under congestion |
-| Fleet telemetry | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Satellite state |
-| Signed updates, A/B | [Tier 2 · 4J · 02](../02-ota-updates/README.md) | Satellite software |
-| Signed commands | [Tier 2 · 4J · 03](../03-fleet-management/README.md) | Commands to satellites |
-| Fault model, common-mode failure | [Tier 2 · 4J · 05](../05-safety-critical-control/README.md) | Autonomy, safe mode |
-| Staged rollout with gates | [Tier 2 · 4J · 07](../07-edge-model-updates/README.md) | Constellation updates |
+| Geo cells | [Tier 1 · 11 Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md) | The unit of capacity planning |
+| Balancing by latency and capacity | [Tier 2 · 4G · 02](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/02_Design%20a%20Global%20Load%20Balancing%20System/README.md) | Choosing gateway and PoP |
+| Fair sharing | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) | Subscriber shares under congestion |
+| Fleet telemetry | [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) | Satellite state |
+| Signed updates, A/B | [Tier 2 · 4J · 02](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) | Satellite software |
+| Signed commands | [Tier 2 · 4J · 03](../03_Design%20a%20Fleet%20Management%20System/README.md) | Commands to satellites |
+| Fault model, common-mode failure | [Tier 2 · 4J · 05](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md) | Autonomy, safe mode |
+| Staged rollout with gates | [Tier 2 · 4J · 07](../07_Design%20a%20Model%20Update%20and%20Versioning%20System%20for%20Edge%20Devices/README.md) | Constellation updates |
 
 ### New terms in this problem
 
@@ -759,4 +759,4 @@ Operators exchange ephemerides and manoeuvre plans and agree on rules for who gi
 - Kassing et al., *Exploring the "Internet from Space" with Hypatia* (IMC 2020)
 - SpaceX's public FCC filings and semi-annual reports on avoidance manoeuvres
 - NASA and ESA material on space debris and estimating collision probability
-- The walkthroughs [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) and [Tier 2 · 4J · 07](../07-edge-model-updates/README.md)
+- The walkthroughs [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) and [Tier 2 · 4J · 07](../07_Design%20a%20Model%20Update%20and%20Versioning%20System%20for%20Edge%20Devices/README.md)

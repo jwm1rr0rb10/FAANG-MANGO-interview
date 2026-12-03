@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** зачем гибрид и что где размещать (притяжение данных, задержка, регуляторика, стоимость, эластичность), сетевое соединение (выделенные каналы, VPN, BGP, план адресов, гибридный DNS), федерация идентичности для людей и нагрузок, синхронизация данных (CDC, первичная загрузка, единственный писатель), единая платформа (Kubernetes, GitOps, IaC, политики как код), связь сервисов через границу (mesh, mTLS, «болтливые» вызовы), наблюдаемость и безопасность, управление ключами, отказы канала и DR, стоимость и стратегия выхода
-> **Опирается на:** [Tier 2 · 4G · 05 Disaster Recovery](../../tier-2/4g-networking-reliability/05-disaster-recovery/README_RU.md#8-deep-dive-2-спектр-стратегий), [Tier 2 · 4I · 01 Auth](../../tier-2/4i-security-privacy/01-auth-system/README_RU.md#13-deep-dive-7-сервисы-и-корпоративный-вход), [Tier 2 · 4I · 02 Secrets](../../tier-2/4i-security-privacy/02-secrets-management/README_RU.md#7-deep-dive-1-нулевой-секрет-и-аутентификация-нагрузок), [Основы · 11 CDC](../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture), [Tier 2 · 4G · 04 Service Discovery](../../tier-2/4g-networking-reliability/04-service-discovery/README_RU.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация)
+> **Опирается на:** [Tier 2 · 4G · 05 Disaster Recovery](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md#8-deep-dive-2-спектр-стратегий), [Tier 2 · 4I · 01 Auth](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.ru.md#13-deep-dive-7-сервисы-и-корпоративный-вход), [Tier 2 · 4I · 02 Secrets](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md#7-deep-dive-1-нулевой-секрет-и-аутентификация-нагрузок), [Основы · 11 CDC](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture), [Tier 2 · 4G · 04 Service Discovery](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация)
 
 ---
 
@@ -277,7 +277,7 @@ flowchart LR
 | **Многоуровневое приложение** | Фронт и API в облаке, система записи on-prem | Мобильное приложение банка |
 | **Данные в облако для аналитики** | CDC и выгрузки → облачное хранилище | Аналитика, антифрод, ML |
 | **Пиковая нагрузка** (cloud bursting) | База on-prem, пики в облако | Квартальные расчёты рисков |
-| **DR в облако** | Копия в облаке, запускается при катастрофе | [Стратегии DR](../../tier-2/4g-networking-reliability/05-disaster-recovery/README_RU.md#8-deep-dive-2-спектр-стратегий) |
+| **DR в облако** | Копия в облаке, запускается при катастрофе | [Стратегии DR](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md#8-deep-dive-2-спектр-стратегий) |
 | **Edge + облако** | Обработка у оборудования, агрегаты в облако | Заводы, магазины |
 | **Поэтапная миграция** | Гибрид как переходное состояние | Перенос сервисов по одному |
 
@@ -342,11 +342,11 @@ flowchart LR
 - **Временный доступ**: повышение прав по заявке на ограниченное время (just-in-time), с аудитом.
 - **Break-glass**: аварийные учётки на случай недоступности IdP — в сейфе, с алертами при использовании.
 
-Подробнее о корпоративном входе — [4I · 01](../../tier-2/4i-security-privacy/01-auth-system/README_RU.md#13-deep-dive-7-сервисы-и-корпоративный-вход).
+Подробнее о корпоративном входе — [4I · 01](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.ru.md#13-deep-dive-7-сервисы-и-корпоративный-вход).
 
 ### Нагрузки (сервисы)
 
-📘 **Проблема долгоживущих ключей.** Сервису on-prem нужен доступ к облачному хранилищу. Простой путь — создать ключ доступа и положить в конфиг. Это и есть «нулевой секрет»: ключ живёт годами, утекает, его трудно ротировать ([4I · 02](../../tier-2/4i-security-privacy/02-secrets-management/README_RU.md#7-deep-dive-1-нулевой-секрет-и-аутентификация-нагрузок)).
+📘 **Проблема долгоживущих ключей.** Сервису on-prem нужен доступ к облачному хранилищу. Простой путь — создать ключ доступа и положить в конфиг. Это и есть «нулевой секрет»: ключ живёт годами, утекает, его трудно ротировать ([4I · 02](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md#7-deep-dive-1-нулевой-секрет-и-аутентификация-нагрузок)).
 
 **Федерация идентичности нагрузок**:
 ```
@@ -382,8 +382,8 @@ flowchart LR
 ```
 
 1. **Снимок** с зафиксированной позицией журнала БД. 50 ТБ по сети — ~16 часов, петабайтный архив — физическим устройством.
-2. **CDC** ([Change Data Capture](../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture)) читает журнал транзакций с позиции снимка и передаёт изменения потоком — ~2,3 МБ/с в среднем.
-3. В облаке поток применяется к хранилищу ([lakehouse](../03-data-lakehouse/README_RU.md#12-deep-dive-6-изменения-строк-merge-и-cdc) или колоночное хранилище) и параллельно идёт в антифрод.
+2. **CDC** ([Change Data Capture](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture)) читает журнал транзакций с позиции снимка и передаёт изменения потоком — ~2,3 МБ/с в среднем.
+3. В облаке поток применяется к хранилищу ([lakehouse](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.ru.md#12-deep-dive-6-изменения-строк-merge-и-cdc) или колоночное хранилище) и параллельно идёт в антифрод.
 
 ### Правила согласованности
 
@@ -403,7 +403,7 @@ flowchart LR
 
 ### Минимизация персональных данных
 
-В облако идут **только нужные поля**, персональные данные — **токенизированы или псевдонимизированы** ([хранилище с приватностью](../../tier-2/4i-security-privacy/03-privacy-data-store/README_RU.md#8-deep-dive-2-шифрование-и-токенизация)): аналитике не нужно имя клиента, достаточно стабильного токена. Сервис детокенизации остаётся on-prem.
+В облако идут **только нужные поля**, персональные данные — **токенизированы или псевдонимизированы** ([хранилище с приватностью](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md#8-deep-dive-2-шифрование-и-токенизация)): аналитике не нужно имя клиента, достаточно стабильного токена. Сервис детокенизации остаётся on-prem.
 
 > [!IMPORTANT]
 > Сигнал Senior+: «перемещай вычисления к данным, а не данные к вычислениям». Если отчёт нужен по данным, которые живут on-prem, и результат маленький — выполнить его on-prem и передать результат дешевле и безопаснее, чем копировать сырые данные в облако.
@@ -453,7 +453,7 @@ flowchart LR
 
 ### Сервисная сетка через кластеры
 
-- Обнаружение сервисов через кластеры ([мульти-кластер](../../tier-2/4g-networking-reliability/04-service-discovery/README_RU.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация)): `core-api.bank` разрешается в правильную среду.
+- Обнаружение сервисов через кластеры ([мульти-кластер](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация)): `core-api.bank` разрешается в правильную среду.
 - **Шлюзы east-west**: межсредовой трафик идёт через выделенные шлюзы на границе — единая точка политик, наблюдаемости и ограничения скорости.
 - **mTLS** с идентичностями SPIFFE и политиками «кто кого может вызывать».
 
@@ -475,7 +475,7 @@ flowchart LR
 
 ### Единая наблюдаемость
 
-- Метрики, логи, трассировки из обеих сред — в одну систему ([observability](../../16-observability/README_RU.md)), с меткой среды.
+- Метрики, логи, трассировки из обеих сред — в одну систему ([observability](../../01_Fundamentals/16_Observability%20basics/README.ru.md)), с меткой среды.
 - **Сквозные трассы** через границу: запрос из мобильного приложения до ядра виден целиком, включая время на канале.
 - Мониторинг **самого канала**: задержка, потери, загрузка, состояние BGP-сессий.
 - SIEM получает аудит из облачного IAM, Kubernetes, IdP, сети — единая картина безопасности.
@@ -527,7 +527,7 @@ flowchart TD
 
 ### DR в облако
 
-- Облако — дешёвая резервная площадка для систем, которые не обязаны быть on-prem: [pilot light или warm standby](../../tier-2/4g-networking-reliability/05-disaster-recovery/README_RU.md#8-deep-dive-2-спектр-стратегий), данные реплицируются, инфраструктура описана кодом и поднимается по команде.
+- Облако — дешёвая резервная площадка для систем, которые не обязаны быть on-prem: [pilot light или warm standby](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md#8-deep-dive-2-спектр-стратегий), данные реплицируются, инфраструктура описана кодом и поднимается по команде.
 - Для ядра — второй ДЦ on-prem (регуляторика), облако — третий уровень для отдельных компонентов.
 - Регулярные **учения**: переключение реально выполняется, иначе DR не работает.
 
@@ -544,7 +544,7 @@ flowchart TD
 
 ### Стратегия выхода
 
-Регуляторы требуют плана на случай ухода от облачного провайдера. Переносимое ядро платформы (Kubernetes, IaC, открытые форматы данных — например, [Iceberg](../03-data-lakehouse/README_RU.md)) делает выход реальным, а не теоретическим. Привязку к управляемым сервисам документируют и оценивают.
+Регуляторы требуют плана на случай ухода от облачного провайдера. Переносимое ядро платформы (Kubernetes, IaC, открытые форматы данных — например, [Iceberg](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.ru.md)) делает выход реальным, а не теоретическим. Привязку к управляемым сервисам документируют и оценивают.
 
 ---
 
@@ -588,14 +588,14 @@ flowchart TD
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Стратегии DR, RPO/RTO | [Tier 2 · 4G · 05](../../tier-2/4g-networking-reliability/05-disaster-recovery/README_RU.md) | Облако как резервная площадка |
-| SSO, федерация, OIDC | [Tier 2 · 4I · 01](../../tier-2/4i-security-privacy/01-auth-system/README_RU.md) | Доступ людей |
-| Нулевой секрет, динамические учётные данные | [Tier 2 · 4I · 02](../../tier-2/4i-security-privacy/02-secrets-management/README_RU.md) | Доступ нагрузок |
-| Токенизация, резидентность | [Tier 2 · 4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README_RU.md) | Данные в облаке |
-| CDC | [Основы · 11](../../11-distributed-transactions/README_RU.md) | Синхронизация |
-| Мульти-кластер, SPIFFE | [Tier 2 · 4G · 04](../../tier-2/4g-networking-reliability/04-service-discovery/README_RU.md) | Связь сервисов |
-| Lakehouse, открытые форматы | [Tier 3 · 03](../03-data-lakehouse/README_RU.md) | Аналитика и выход |
-| Наблюдаемость | [Основы · 16](../../16-observability/README_RU.md) | Единая телеметрия |
+| Стратегии DR, RPO/RTO | [Tier 2 · 4G · 05](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md) | Облако как резервная площадка |
+| SSO, федерация, OIDC | [Tier 2 · 4I · 01](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.ru.md) | Доступ людей |
+| Нулевой секрет, динамические учётные данные | [Tier 2 · 4I · 02](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md) | Доступ нагрузок |
+| Токенизация, резидентность | [Tier 2 · 4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md) | Данные в облаке |
+| CDC | [Основы · 11](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md) | Синхронизация |
+| Мульти-кластер, SPIFFE | [Tier 2 · 4G · 04](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md) | Связь сервисов |
+| Lakehouse, открытые форматы | [Tier 3 · 03](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.ru.md) | Аналитика и выход |
+| Наблюдаемость | [Основы · 16](../../01_Fundamentals/16_Observability%20basics/README.ru.md) | Единая телеметрия |
 
 ### Новые понятия этой задачи
 
@@ -698,4 +698,4 @@ flowchart TD
 - OpenGitOps — принципы GitOps
 - Well-Architected Framework (AWS, Azure, Google) — разделы о гибридных и мультиоблачных архитектурах
 - FinOps Foundation — практики управления затратами
-- Разборы [Tier 2 · 4G · 05](../../tier-2/4g-networking-reliability/05-disaster-recovery/README_RU.md) и [Tier 2 · 4I · 02](../../tier-2/4i-security-privacy/02-secrets-management/README_RU.md)
+- Разборы [Tier 2 · 4G · 05](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md) и [Tier 2 · 4I · 02](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md)

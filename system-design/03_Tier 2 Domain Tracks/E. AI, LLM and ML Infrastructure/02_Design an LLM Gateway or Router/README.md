@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 02. An LLM Gateway / Router
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~3–4 h
 > **Key aspects:** a single API over different providers, model aliases, routing policies (cost, latency, capabilities, quality, data residency), retries and fallback (including while streaming), provider limits and team quotas in tokens, exact and semantic caching, tracking costs and allocating them to teams, logging with data redaction, guardrails, the reliability of the gateway itself
-> **Builds on:** [Tier 2 · 4E · 01 LLM Serving](../01-llm-serving/README.md#13-deep-dive-7-capacity-autoscaling-and-cost), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README.md), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [Tier 1 · 03 Distributed Cache](../../../tier-1/03-distributed-cache/README.md), [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README.md)
+> **Builds on:** [Tier 2 · 4E · 01 LLM Serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#13-deep-dive-7-capacity-autoscaling-and-cost), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [Tier 1 · 03 Distributed Cache](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.md), [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md)
 
 ---
 
@@ -336,7 +336,7 @@ A failure AFTER some tokens      → the client already received "Anna, your ord
 
 | Mechanism | Why |
 |:----------|:----|
-| **A circuit breaker** per (provider, model, region) | On a burst of errors, stop sending requests for a while (see [13-reliability-patterns](../../../13-reliability-patterns/README.md)) |
+| **A circuit breaker** per (provider, model, region) | On a burst of errors, stop sending requests for a while (see [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md)) |
 | A retry budget | At most N% extra traffic for retries — otherwise a retry storm amplifies the outage |
 | **Hedging** (send to two providers, take the first response, cancel the other) | Only for short critical requests: it doubles the cost |
 | Accounting for every attempt's cost | A failed attempt may also cost money |
@@ -406,7 +406,7 @@ A byte-for-byte match → return the stored response
 
 ### The provider's cache
 
-📘 Many providers discount a reused prompt prefix (prompt caching — the provider runs a prefix cache, as in [4E · 01](../01-llm-serving/README.md#11-deep-dive-5-routing-and-the-prefix-cache)). The gateway can help: recommend that teams put the unchanging part (the system prompt, documents) first, and account for "cached" tokens at their separate price.
+📘 Many providers discount a reused prompt prefix (prompt caching — the provider runs a prefix cache, as in [4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#11-deep-dive-5-routing-and-the-prefix-cache)). The gateway can help: recommend that teams put the unchanging part (the system prompt, documents) first, and account for "cached" tokens at their separate price.
 
 > [!WARNING]
 > The semantic cache is **an option** an application enables deliberately, not default behavior. A wrong answer from the cache looks like a model error and is hard to debug.
@@ -431,7 +431,7 @@ A byte-for-byte match → return the stored response
 |:---------|:----|
 | Cost = tokens × prices from **a versioned price table** | Prices change; historical reports use the prices at the time |
 | Accounting for cached tokens and gateway cache hits | Shows the savings |
-| Events via Kafka → aggregation by minute, hour, day | As in [the click aggregator](../../../tier-1/17-ad-click-aggregator/README.md): dedup by request_id |
+| Events via Kafka → aggregation by minute, hour, day | As in [the click aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md): dedup by request_id |
 | Reconciling with providers' invoices | Accounting discrepancies |
 | **Anomaly alerts** | A sudden jump in an application's spending (e.g. an agent stuck in an infinite loop) → an alert and an automatic limit |
 | Showback / chargeback | Reports per team, or internal billing of costs |
@@ -520,11 +520,11 @@ A byte-for-byte match → return the stored response
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| LLM serving, the prefix cache | [Tier 2 · 4E · 01](../01-llm-serving/README.md) | What sits behind the providers |
-| Token buckets, distributed limits | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md) | Provider limits and quotas |
-| Retries, circuit breakers, hedging | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | Fallback |
-| Caching | [Tier 1 · 03](../../../tier-1/03-distributed-cache/README.md) | The exact cache |
-| Event aggregation | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README.md) | Cost tracking |
+| LLM serving, the prefix cache | [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) | What sits behind the providers |
+| Token buckets, distributed limits | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md) | Provider limits and quotas |
+| Retries, circuit breakers, hedging | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | Fallback |
+| Caching | [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.md) | The exact cache |
+| Event aggregation | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) | Cost tracking |
 
 ### New terms in this problem
 
@@ -617,5 +617,5 @@ Use only providers and plans with contractual guarantees (zero data retention, o
 
 - LiteLLM, Portkey, Kong AI Gateway and Cloudflare AI Gateway documentation — examples of LLM gateways
 - Providers' documentation on limits (TPM/RPM) and prompt caching
-- The [Tier 2 · 4E · 01](../01-llm-serving/README.md) and [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README.md) walkthroughs
-- The [13-reliability-patterns](../../../13-reliability-patterns/README.md) topic
+- The [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) and [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md) walkthroughs
+- The [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) topic

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 3 · 02. A Columnar Analytics Database (Like BigQuery)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** why columns for analytics, the storage format (row groups, encoding, compression, nested data, statistics), separating storage from compute, slots and the serverless model, partitioning, clustering and data pruning, vectorized execution and operating on compressed data, distributed execution (stages, shuffle, joins, aggregations, skew), a cost-based optimizer, loading and streaming inserts, UPDATE/DELETE on top of immutable files, multi-tenancy, query cost, caches and materialized views
-> **Builds on:** [Fundamentals · 14 Storage](../../14-storage-types/README.md#13-object-storage-for-analytics), [Tier 2 · 4F · 02 Batch](../../tier-2/4f-data-processing/02-batch-processing/README.md#9-deep-dive-3-shuffle), [Tier 2 · 4F · 05 Clickstream](../../tier-2/4f-data-processing/05-clickstream-analytics/README.md#9-deep-dive-3-the-olap-store), [Tier 2 · 4C · 01 Object Storage](../../tier-2/4c-storage-databases/01-object-storage-s3/README.md), [Tier 2 · 4G · 08 Multi-tenant](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README.md)
+> **Builds on:** [Fundamentals · 14 Storage](../../01_Fundamentals/14_Storage%20types/README.md#13-object-storage-for-analytics), [Tier 2 · 4F · 02 Batch](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md#9-deep-dive-3-shuffle), [Tier 2 · 4F · 05 Clickstream](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md#9-deep-dive-3-the-olap-store), [Tier 2 · 4C · 01 Object Storage](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md), [Tier 2 · 4G · 08 Multi-tenant](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md)
 
 ---
 
@@ -227,7 +227,7 @@ Storage Read API  → parallel column reads by external engines (Spark and other
 
 | Data | Where | Why |
 |:-----|:------|:----|
-| Columnar table files | Distributed FS / [object storage](../../tier-2/4c-storage-databases/01-object-storage-s3/README.md) | Cheap, durable, scalable |
+| Columnar table files | Distributed FS / [object storage](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | Cheap, durable, scalable |
 | Streaming write buffer (row-oriented) | Replicated storage with a log | Fast small writes |
 | Table metadata: schema, file list, versions | A transactional distributed store (like Spanner) | Atomic commits, snapshots |
 | File and block statistics (min/max, null count, distinct values) | Metadata, itself columnar for large tables | Pruning without opening files |
@@ -424,7 +424,7 @@ The alternative is **code generation** (compiling the query into machine code, a
 
 ### Stages
 
-The optimizer turns a query into a **graph of stages** (as in [batch processing](../../tier-2/4f-data-processing/02-batch-processing/README.md#8-deep-dive-2-the-dag-stages-and-scheduling)). Example for `SELECT country, SUM(revenue) ... GROUP BY country`:
+The optimizer turns a query into a **graph of stages** (as in [batch processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md#8-deep-dive-2-the-dag-stages-and-scheduling)). Example for `SELECT country, SUM(revenue) ... GROUP BY country`:
 
 ```mermaid
 flowchart LR
@@ -464,14 +464,14 @@ flowchart LR
 
 ### Data skew
 
-If 30% of rows have `country = 'US'`, the worker with that key becomes the bottleneck ([skew](../../tier-2/4f-data-processing/02-batch-processing/README.md#10-deep-dive-4-joins-and-data-skew)). Defences:
+If 30% of rows have `country = 'US'`, the worker with that key becomes the bottleneck ([skew](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md#10-deep-dive-4-joins-and-data-skew)). Defences:
 - partial aggregation before the shuffle (for aggregations the problem almost disappears);
 - for joins — detect hot keys and split them (a hot key is spread over several workers, and the other side is broadcast for it);
 - **dynamic replanning**: after a stage the real sizes are known, and the plan for later stages is adjusted (worker counts, join strategy).
 
 ### Failures
 
-Stage tasks are idempotent (reading immutable files, writing to shuffle with an attempt ID). Slow or failed tasks are restarted on another worker, and slow ones are duplicated speculatively — as [in batch processing](../../tier-2/4f-data-processing/02-batch-processing/README.md#11-deep-dive-5-fault-tolerance).
+Stage tasks are idempotent (reading immutable files, writing to shuffle with an attempt ID). Slow or failed tasks are restarted on another worker, and slow ones are duplicated speculatively — as [in batch processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md#11-deep-dive-5-fault-tolerance).
 
 ---
 
@@ -519,7 +519,7 @@ Rows → write buffer (row-oriented, replicated, with a log) → visible to quer
 A query reads: the columnar files + the not-yet-converted tail of the buffer
 ```
 
-Idempotency comes from a stream with **offsets**: the client writes rows with sequence numbers, and a retry at the same offset does not create a duplicate (as in [stream processing](../../tier-2/4f-data-processing/01-stream-processing/README.md)).
+Idempotency comes from a stream with **offsets**: the client writes rows with sequence numbers, and a retry at the same offset does not create a duplicate (as in [stream processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md)).
 
 ### UPDATE and DELETE
 
@@ -545,7 +545,7 @@ Metadata keeps table versions: each is a list of files and delete vectors. A que
 |:----------|:--------------|
 | **On demand** | A shared pool, a query gets slots up to the project's limit; billed per byte |
 | **Reservations** | The customer buys N slots — guaranteed capacity, billed for slots rather than bytes |
-| **Fair sharing** | Within a reservation, slots are split evenly between projects and queries ([fair share](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README.md)); idle slots are lent to others |
+| **Fair sharing** | Within a reservation, slots are split evenly between projects and queries ([fair share](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md)); idle slots are lent to others |
 | **Priorities** | Interactive queries ahead of batch ones |
 | **Quotas and limits** | Maximum bytes per query and per day, concurrent queries |
 
@@ -610,11 +610,11 @@ A heavy query does not get the whole cluster: its stages run slower when slots a
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Object storage | [Fundamentals · 14](../../14-storage-types/README.md), [Tier 2 · 4C · 01](../../tier-2/4c-storage-databases/01-object-storage-s3/README.md) | Storing files |
-| DAG, shuffle, skew, fault tolerance | [Tier 2 · 4F · 02](../../tier-2/4f-data-processing/02-batch-processing/README.md) | Query execution |
-| OLAP stores | [Tier 2 · 4F · 05](../../tier-2/4f-data-processing/05-clickstream-analytics/README.md) | Comparison with real-time OLAP |
-| Stream processing, idempotency | [Tier 2 · 4F · 01](../../tier-2/4f-data-processing/01-stream-processing/README.md) | Streaming inserts |
-| Multi-tenancy, fair queues | [Tier 2 · 4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README.md) | Slots |
+| Object storage | [Fundamentals · 14](../../01_Fundamentals/14_Storage%20types/README.md), [Tier 2 · 4C · 01](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | Storing files |
+| DAG, shuffle, skew, fault tolerance | [Tier 2 · 4F · 02](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md) | Query execution |
+| OLAP stores | [Tier 2 · 4F · 05](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md) | Comparison with real-time OLAP |
+| Stream processing, idempotency | [Tier 2 · 4F · 01](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) | Streaming inserts |
+| Multi-tenancy, fair queues | [Tier 2 · 4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) | Slots |
 
 ### New terms in this problem
 
@@ -644,7 +644,7 @@ A heavy query does not get the whole cluster: its stages run slower when slots a
 <details>
 <summary><b>How is BigQuery different from ClickHouse or Druid?</b></summary>
 
-ClickHouse, Druid and Pinot more often work with data on nodes' local disks and are optimized for millisecond dashboard queries at high query rates ([4F · 05](../../tier-2/4f-data-processing/05-clickstream-analytics/README.md)). BigQuery and Snowflake are serverless, with separate storage, elastic for heavy ad hoc queries and joins of large tables. The boundary is blurring: both families have caches, object storage and accelerators.
+ClickHouse, Druid and Pinot more often work with data on nodes' local disks and are optimized for millisecond dashboard queries at high query rates ([4F · 05](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md)). BigQuery and Snowflake are serverless, with separate storage, elastic for heavy ad hoc queries and joins of large tables. The boundary is blurring: both families have caches, object storage and accelerators.
 </details>
 
 <details>

@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~3–4 ч
 > **Ключевые аспекты:** единый API поверх разных провайдеров, псевдонимы моделей, политики маршрутизации (стоимость, задержка, возможности, качество, локализация данных), повторы и fallback (в том числе при стриминге), лимиты провайдеров и квоты команд в токенах, точный и семантический кэш, учёт затрат и распределение их по командам, журналирование с маскированием данных, защитные проверки, надёжность самого шлюза
-> **Опирается на:** [Tier 2 · 4E · 01 LLM Serving](../01-llm-serving/README_RU.md#13-deep-dive-7-ёмкость-автоскейлинг-и-стоимость), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README_RU.md), [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md), [Tier 1 · 03 Distributed Cache](../../../tier-1/03-distributed-cache/README_RU.md), [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README_RU.md)
+> **Опирается на:** [Tier 2 · 4E · 01 LLM Serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.ru.md#13-deep-dive-7-ёмкость-автоскейлинг-и-стоимость), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md), [Tier 1 · 03 Distributed Cache](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.ru.md), [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md)
 
 ---
 
@@ -336,7 +336,7 @@ flowchart LR
 
 | Механизм | Зачем |
 |:---------|:------|
-| **Circuit breaker** на пару (провайдер, модель, регион) | При всплеске ошибок перестать отправлять запросы на время (см. [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md)) |
+| **Circuit breaker** на пару (провайдер, модель, регион) | При всплеске ошибок перестать отправлять запросы на время (см. [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md)) |
 | Бюджет повторов | Не больше N% дополнительного трафика на повторы — иначе шторм повторов усилит сбой |
 | **Хеджирование** (отправить двум провайдерам, взять первый ответ, отменить второй) | Только для коротких критичных запросов: удваивает стоимость |
 | Учёт затрат всех попыток | Неудачная попытка тоже может стоить денег |
@@ -406,7 +406,7 @@ flowchart LR
 
 ### Кэш провайдера
 
-📘 Многие провайдеры дают скидку на повторно используемый префикс промпта (prompt caching — на стороне провайдера работает кэш префиксов, как в [4E · 01](../01-llm-serving/README_RU.md#11-deep-dive-5-маршрутизация-и-кэш-префиксов)). Шлюз может помочь: рекомендовать командам ставить неизменную часть (системный промпт, документы) в начало и учитывать «кэшированные» токены по отдельной цене.
+📘 Многие провайдеры дают скидку на повторно используемый префикс промпта (prompt caching — на стороне провайдера работает кэш префиксов, как в [4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.ru.md#11-deep-dive-5-маршрутизация-и-кэш-префиксов)). Шлюз может помочь: рекомендовать командам ставить неизменную часть (системный промпт, документы) в начало и учитывать «кэшированные» токены по отдельной цене.
 
 > [!WARNING]
 > Семантический кэш — **опция**, включаемая приложением осознанно, а не поведение по умолчанию. Ошибочный ответ из кэша выглядит как ошибка модели, и его трудно отладить.
@@ -431,7 +431,7 @@ flowchart LR
 |:--------|:-------|
 | Стоимость = токены × цены из **версионированной таблицы цен** | Цены меняются; исторические отчёты считаются по тогдашним ценам |
 | Учёт кэшированных токенов и попаданий в кэш шлюза | Показывает экономию |
-| События через Kafka → агрегация по минутам, часам, дням | Как в [агрегаторе кликов](../../../tier-1/17-ad-click-aggregator/README_RU.md): дедупликация по request_id |
+| События через Kafka → агрегация по минутам, часам, дням | Как в [агрегаторе кликов](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md): дедупликация по request_id |
 | Сверка с счетами провайдеров | Расхождения учёта |
 | **Оповещения об аномалиях** | Резкий рост расходов приложения (например, бесконечный цикл агента) → алерт и автоматическое ограничение |
 | Showback / chargeback | Отчёты по командам или внутреннее выставление затрат |
@@ -520,11 +520,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Обслуживание LLM, кэш префиксов | [Tier 2 · 4E · 01](../01-llm-serving/README_RU.md) | Что за провайдерами |
-| Token bucket, распределённые лимиты | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md) | Лимиты провайдеров и квоты |
-| Повторы, circuit breaker, хеджирование | [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md) | Fallback |
-| Кэширование | [Tier 1 · 03](../../../tier-1/03-distributed-cache/README_RU.md) | Точный кэш |
-| Агрегация событий | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README_RU.md) | Учёт затрат |
+| Обслуживание LLM, кэш префиксов | [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.ru.md) | Что за провайдерами |
+| Token bucket, распределённые лимиты | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md) | Лимиты провайдеров и квоты |
+| Повторы, circuit breaker, хеджирование | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md) | Fallback |
+| Кэширование | [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.ru.md) | Точный кэш |
+| Агрегация событий | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.ru.md) | Учёт затрат |
 
 ### Новые понятия этой задачи
 
@@ -617,5 +617,5 @@ flowchart LR
 
 - Документация LiteLLM, Portkey, Kong AI Gateway, Cloudflare AI Gateway — примеры LLM-шлюзов
 - Документация провайдеров о лимитах (TPM/RPM) и prompt caching
-- Разборы [Tier 2 · 4E · 01](../01-llm-serving/README_RU.md) и [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README_RU.md)
-- Тема [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md)
+- Разборы [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.ru.md) и [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md)
+- Тема [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md)

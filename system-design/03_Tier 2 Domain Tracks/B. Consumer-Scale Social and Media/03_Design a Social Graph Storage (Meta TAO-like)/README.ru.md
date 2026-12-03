@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** объекты и связи как модель данных, шардирование по объекту и хранение списков связей рядом с источником, обратные связи, двухуровневый кэш (follower и leader), консистентность и read-after-write, мульти-регион с мастер-регионом на шард, горячие объекты и вершины с огромной степенью, запросы «друзья друзей», неатомарная запись пары рёбер
-> **Опирается на:** [02-caching](../../../02-caching/README_RU.md), [Tier 1 · 03 Distributed Cache](../../../tier-1/03-distributed-cache/README_RU.md#10-deep-dive-5-консистентность-с-базой-данных), [06-partitioning](../../../06-partitioning/README_RU.md), [05-replication](../../../05-replication/README_RU.md), [Tier 1 · 04 ID Generator](../../../tier-1/04-unique-id-generator/README_RU.md), [Tier 1 · 07 News Feed](../../../tier-1/07-news-feed/README_RU.md)
+> **Опирается на:** [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md), [Tier 1 · 03 Distributed Cache](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.ru.md#10-deep-dive-5-консистентность-с-базой-данных), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md), [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md), [Tier 1 · 04 ID Generator](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.ru.md), [Tier 1 · 07 News Feed](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.ru.md)
 
 ---
 
@@ -265,7 +265,7 @@ flowchart TB
 |:------------------------|:-------|:---------------|
 | **Списки кэшируются целиком** | Новый лайк → нужно инвалидировать весь список «кто лайкнул» и прочитать заново из базы | Кэш понимает структуру списка связей: добавление ребра **обновляет** список в кэше, а не инвалидирует его |
 | **Логика кэширования в каждом веб-сервере** | Тысячи серверов по-разному работают с кэшем, ошибки консистентности | Логика внутри TAO, веб-серверы используют простой API |
-| **Шквал промахов** | Популярный ключ истёк — тысячи запросов в базу | Leader-сервер шарда объединяет промахи (см. leases в [Tier 1 · 03](../../../tier-1/03-distributed-cache/README_RU.md#10-deep-dive-5-консистентность-с-базой-данных)) |
+| **Шквал промахов** | Популярный ключ истёк — тысячи запросов в базу | Leader-сервер шарда объединяет промахи (см. leases в [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.ru.md#10-deep-dive-5-консистентность-с-базой-данных)) |
 | **Консистентность между регионами** | Устаревшие данные остаются в кэше другого региона | Инвалидации из журнала репликации базы |
 
 > [!IMPORTANT]
@@ -279,7 +279,7 @@ flowchart TB
 
 ### ID содержит шард
 
-📘 При создании объект получает ID, в котором закодирован номер **логического шарда** (как в [Instagram](../../../tier-1/08-instagram/README_RU.md#13-deep-dive-7-шардирование-и-id) и [генераторе ID](../../../tier-1/04-unique-id-generator/README_RU.md)). По ID сразу понятно, где лежит объект — без справочника.
+📘 При создании объект получает ID, в котором закодирован номер **логического шарда** (как в [Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.ru.md#13-deep-dive-7-шардирование-и-id) и [генераторе ID](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.ru.md)). По ID сразу понятно, где лежит объект — без справочника.
 
 ### Связи — в шарде источника
 
@@ -381,7 +381,7 @@ sequenceDiagram
 | **Защита от устаревших перезаписей** | Версии объектов: обновление кэша с более старой версией игнорируется |
 
 > [!WARNING]
-> Автор видит свой лайк сразу, но его друг в другом регионе — через доли секунды. Это осознанный компромисс: социальная сеть не требует строгой консистентности, а задержка в мастер-регион для каждого чтения сделала бы страницы в разы медленнее (см. [07-consistency-models](../../../07-consistency-models/README_RU.md)).
+> Автор видит свой лайк сразу, но его друг в другом регионе — через доли секунды. Это осознанный компромисс: социальная сеть не требует строгой консистентности, а задержка в мастер-регион для каждого чтения сделала бы страницы в разы медленнее (см. [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md)).
 
 ---
 
@@ -529,11 +529,11 @@ assoc_add(Борис, friend, Анна)   → шард Бориса ❌ (сбо�
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Кэширование, lookaside, leases | [02-caching](../../../02-caching/README_RU.md), [Tier 1 · 03](../../../tier-1/03-distributed-cache/README_RU.md) | Двухуровневый кэш |
-| Шардирование, логические шарды | [06-partitioning](../../../06-partitioning/README_RU.md) | Шард в ID объекта |
-| Репликация лидер-последователь | [05-replication](../../../05-replication/README_RU.md) | Мастер-регион, реплики |
-| Eventual consistency, read-your-writes | [07-consistency-models](../../../07-consistency-models/README_RU.md) | Гарантии графа |
-| ID со встроенным шардом | [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README_RU.md), [Tier 1 · 08](../../../tier-1/08-instagram/README_RU.md) | Маршрутизация без справочника |
+| Кэширование, lookaside, leases | [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md), [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.ru.md) | Двухуровневый кэш |
+| Шардирование, логические шарды | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md) | Шард в ID объекта |
+| Репликация лидер-последователь | [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md) | Мастер-регион, реплики |
+| Eventual consistency, read-your-writes | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md) | Гарантии графа |
+| ID со встроенным шардом | [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.ru.md), [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.ru.md) | Маршрутизация без справочника |
 
 ### Новые понятия этой задачи
 
@@ -575,7 +575,7 @@ assoc_add(Борис, friend, Анна)   → шард Бориса ❌ (сбо�
 <details>
 <summary><b>Как построить ленту новостей поверх такого графа?</b></summary>
 
-Граф отвечает на вопросы «на кого подписан пользователь» и «последние посты автора» (`assoc_range(author, "authored", …)`). Лента (см. [Tier 1 · 07](../../../tier-1/07-news-feed/README_RU.md)) собирает кандидатов этими запросами и ранжирует их, а Facebook описывал отдельную систему (Multifeed) для агрегации лент.
+Граф отвечает на вопросы «на кого подписан пользователь» и «последние посты автора» (`assoc_range(author, "authored", …)`). Лента (см. [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.ru.md)) собирает кандидатов этими запросами и ранжирует их, а Facebook описывал отдельную систему (Multifeed) для агрегации лент.
 </details>
 
 <details>
@@ -628,4 +628,4 @@ LinkedIn тоже строил собственные графовые серв�
 - Nishtala et al., *Scaling Memcache at Facebook* (NSDI 2013)
 - Curtiss et al., *Unicorn: A System for Searching the Social Graph* (VLDB 2013)
 - Meta Engineering, статьи о TAO и консистентности кэша
-- Темы Fundamentals: [02-caching](../../../02-caching/README_RU.md), [07-consistency-models](../../../07-consistency-models/README_RU.md)
+- Темы Fundamentals: [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md)

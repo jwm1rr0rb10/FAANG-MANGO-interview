@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** как работает гипервизор (аппаратная виртуализация CPU и памяти, эмуляция, virtio, SR-IOV, карты разгрузки), изоляция арендаторов и побочные каналы, размещение VM (многомерная упаковка, домены отказа, NUMA, оптимистичное резервирование, ячейки), переподписка ресурсов и шумные соседи, хранилище VM (локальные и сетевые диски, образы, снимки), сеть VM (оверлей, таблицы сопоставления, группы безопасности на хосте), живая миграция (pre-copy, сходимость, post-copy), плоскость управления, жизненный цикл, отказы хостов и fencing
-> **Опирается на:** [Tier 2 · 4G · 09 Serverless](../../tier-2/4g-networking-reliability/09-serverless-platform/README_RU.md#8-deep-dive-2-изоляция), [Tier 2 · 4G · 08 Multi-tenant](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README_RU.md#10-deep-dive-4-шумные-соседи), [Tier 2 · 4E · 11 GPU Cluster](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#8-deep-dive-2-топология-и-фрагментация), [Основы · 14 Хранилища](../../14-storage-types/README_RU.md#2-блочное-хранилище), [Tier 2 · 4C · 02 Coordination](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md#12-deep-dive-6-fencing-токены)
+> **Опирается на:** [Tier 2 · 4G · 09 Serverless](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.ru.md#8-deep-dive-2-изоляция), [Tier 2 · 4G · 08 Multi-tenant](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md#10-deep-dive-4-шумные-соседи), [Tier 2 · 4E · 11 GPU Cluster](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#8-deep-dive-2-топология-и-фрагментация), [Основы · 14 Хранилища](../../01_Fundamentals/14_Storage%20types/README.ru.md#2-блочное-хранилище), [Tier 2 · 4C · 02 Coordination](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md#12-deep-dive-6-fencing-токены)
 
 ---
 
@@ -307,7 +307,7 @@ flowchart LR
 
 ### Изоляция в serverless
 
-Для функций и контейнеров разных клиентов — **микро-VM** (Firecracker): VM с минимальным набором устройств, запуск за ~100 мс, тысячи на хосте ([4G · 09](../../tier-2/4g-networking-reliability/09-serverless-platform/README_RU.md#8-deep-dive-2-изоляция)). Это та же идея: граница безопасности — аппаратная виртуализация, а не общее ядро, как у контейнеров.
+Для функций и контейнеров разных клиентов — **микро-VM** (Firecracker): VM с минимальным набором устройств, запуск за ~100 мс, тысячи на хосте ([4G · 09](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.ru.md#8-deep-dive-2-изоляция)). Это та же идея: граница безопасности — аппаратная виртуализация, а не общее ядро, как у контейнеров.
 
 ---
 
@@ -349,7 +349,7 @@ claim(host, resources, expected_generation)
   → Conflict → выбрать следующего кандидата
 ```
 
-Это оптимистичная конкурентность (как в сервисе Placement OpenStack): быстрые параллельные решения + атомарная проверка при резервировании. Похоже на [gang scheduling в GPU-кластере](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#8-deep-dive-2-топология-и-фрагментация), но задачи мельче и их больше.
+Это оптимистичная конкурентность (как в сервисе Placement OpenStack): быстрые параллельные решения + атомарная проверка при резервировании. Похоже на [gang scheduling в GPU-кластере](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#8-deep-dive-2-топология-и-фрагментация), но задачи мельче и их больше.
 
 ### NUMA
 
@@ -382,7 +382,7 @@ VM на 32 vCPU с памятью из «чужого» сокета медле�
 | Диски | QoS в сервисе хранения, отдельные очереди |
 | Гипервизор | Изолированные ядра для служебных задач |
 
-Подробнее о шумных соседях в SaaS — [4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README_RU.md#10-deep-dive-4-шумные-соседи).
+Подробнее о шумных соседях в SaaS — [4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md#10-deep-dive-4-шумные-соседи).
 
 ### Spot и прерываемые VM
 
@@ -406,7 +406,7 @@ VM на 32 vCPU с памятью из «чужого» сокета медле�
 
 ### Сетевой блочный диск
 
-- Том делится на **сегменты**, каждый реплицирован (обычно 2–3 копии в пределах зоны) на серверах хранения ([блочное хранилище](../../14-storage-types/README_RU.md#2-блочное-хранилище)).
+- Том делится на **сегменты**, каждый реплицирован (обычно 2–3 копии в пределах зоны) на серверах хранения ([блочное хранилище](../../01_Fundamentals/14_Storage%20types/README.ru.md#2-блочное-хранилище)).
 - Запись подтверждается после записи на реплики.
 - Карта разгрузки на хосте показывает гостю обычное NVMe-устройство и сама ходит по сети к серверам хранения, с шифрованием.
 - **Единственный писатель**: том подключён к одной VM; при перезапуске VM на другом хосте старое подключение должно быть **отрезано** (fencing по поколению подключения), иначе две VM испортят файловую систему.
@@ -518,7 +518,7 @@ pending → (размещение, сеть, диск, запуск) → running
 ```
 
 - API записывает желаемое состояние и сразу отвечает `pending`.
-- Оркестратор выполняет шаги идемпотентно и повторяет при сбоях (как [рабочие процессы](../../tier-2/4f-data-processing/04-workflow-orchestration/README_RU.md)).
+- Оркестратор выполняет шаги идемпотентно и повторяет при сбоях (как [рабочие процессы](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md)).
 - Агент хоста постоянно **сверяет** фактическое состояние с желаемым и исправляет расхождения.
 - `client_token` делает повтор запроса безопасным.
 
@@ -526,7 +526,7 @@ pending → (размещение, сеть, диск, запуск) → running
 
 - Плоскость управления разбита на **ячейки** — независимые копии (своя БД, свои сервисы), каждая обслуживает часть хостов. Ошибка развёртывания или перегрузка в одной ячейке не затрагивает остальные.
 - **Статическая стабильность**: всё, что нужно работающей VM (сеть, диски, сопоставления, учётные данные), уже на хосте и в плоскости данных. Если плоскость управления недоступна, нельзя запустить новую VM, но существующие продолжают работать.
-- Изменения в плоскости управления раскатываются по ячейкам и зонам поэтапно ([zero-downtime](../../tier-2/4g-networking-reliability/06-zero-downtime-deployment/README_RU.md)).
+- Изменения в плоскости управления раскатываются по ячейкам и зонам поэтапно ([zero-downtime](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md)).
 
 ### Отказ хоста и авто-восстановление
 
@@ -539,7 +539,7 @@ flowchart TD
     R --> N["Уведомить клиентов"]
 ```
 
-📘 **Почему fencing обязателен.** Если хост не отвечает из-за сетевого разделения, его VM могут **продолжать работать** и писать на сетевые диски. Запуск копии VM на другом хосте с тем же томом даст двух писателей и испорченные данные. Поэтому сначала гарантированно «отрезаем» старый хост (отключение питания, блокировка на уровне карты разгрузки и сервиса хранения по поколению подключения — [fencing-токены](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md#12-deep-dive-6-fencing-токены)), и только потом перезапускаем.
+📘 **Почему fencing обязателен.** Если хост не отвечает из-за сетевого разделения, его VM могут **продолжать работать** и писать на сетевые диски. Запуск копии VM на другом хосте с тем же томом даст двух писателей и испорченные данные. Поэтому сначала гарантированно «отрезаем» старый хост (отключение питания, блокировка на уровне карты разгрузки и сервиса хранения по поколению подключения — [fencing-токены](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md#12-deep-dive-6-fencing-токены)), и только потом перезапускаем.
 
 ### Ёмкость
 
@@ -590,13 +590,13 @@ flowchart TD
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Микро-VM, изоляция функций | [Tier 2 · 4G · 09](../../tier-2/4g-networking-reliability/09-serverless-platform/README_RU.md) | Firecracker |
-| Шумные соседи | [Tier 2 · 4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README_RU.md) | QoS ресурсов |
-| Размещение по топологии | [Tier 2 · 4E · 11](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md) | Группы размещения |
-| Блочное хранилище | [Основы · 14](../../14-storage-types/README_RU.md) | Сетевые диски |
-| Fencing | [Tier 2 · 4C · 02](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md) | Отказ хоста |
-| Рабочие процессы | [Tier 2 · 4F · 04](../../tier-2/4f-data-processing/04-workflow-orchestration/README_RU.md) | Жизненный цикл VM |
-| Поэтапная выкладка | [Tier 2 · 4G · 06](../../tier-2/4g-networking-reliability/06-zero-downtime-deployment/README_RU.md) | Раскат по ячейкам |
+| Микро-VM, изоляция функций | [Tier 2 · 4G · 09](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.ru.md) | Firecracker |
+| Шумные соседи | [Tier 2 · 4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md) | QoS ресурсов |
+| Размещение по топологии | [Tier 2 · 4E · 11](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md) | Группы размещения |
+| Блочное хранилище | [Основы · 14](../../01_Fundamentals/14_Storage%20types/README.ru.md) | Сетевые диски |
+| Fencing | [Tier 2 · 4C · 02](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md) | Отказ хоста |
+| Рабочие процессы | [Tier 2 · 4F · 04](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md) | Жизненный цикл VM |
+| Поэтапная выкладка | [Tier 2 · 4G · 06](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md) | Раскат по ячейкам |
 
 ### Новые понятия этой задачи
 
@@ -702,4 +702,4 @@ Nova — плоскость управления вычислениями (API, 
 - Agache et al., *Firecracker: Lightweight Virtualization for Serverless Applications* (NSDI 2020)
 - Публичные материалы AWS о Nitro System и статической стабильности
 - Документация OpenStack Nova (cells v2) и Placement
-- Разборы [Tier 2 · 4G · 09](../../tier-2/4g-networking-reliability/09-serverless-platform/README_RU.md) и [Tier 2 · 4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README_RU.md)
+- Разборы [Tier 2 · 4G · 09](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.ru.md) и [Tier 2 · 4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md)

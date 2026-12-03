@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 3 · 06. A Virtualization System (Like EC2 / vSphere / OpenStack)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** how a hypervisor works (hardware virtualization of CPU and memory, emulation, virtio, SR-IOV, offload cards), tenant isolation and side channels, VM placement (multi-dimensional packing, fault domains, NUMA, optimistic claims, cells), resource overcommit and noisy neighbours, VM storage (local and network disks, images, snapshots), VM networking (overlay, mapping tables, security groups on the host), live migration (pre-copy, convergence, post-copy), the control plane, lifecycle, host failures and fencing
-> **Builds on:** [Tier 2 · 4G · 09 Serverless](../../tier-2/4g-networking-reliability/09-serverless-platform/README.md#8-deep-dive-2-isolation), [Tier 2 · 4G · 08 Multi-tenant](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README.md#10-deep-dive-4-noisy-neighbors), [Tier 2 · 4E · 11 GPU Cluster](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#8-deep-dive-2-topology-and-fragmentation), [Fundamentals · 14 Storage](../../14-storage-types/README.md#2-block-storage), [Tier 2 · 4C · 02 Coordination](../../tier-2/4c-storage-databases/02-coordination-service/README.md#12-deep-dive-6-fencing-tokens)
+> **Builds on:** [Tier 2 · 4G · 09 Serverless](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.md#8-deep-dive-2-isolation), [Tier 2 · 4G · 08 Multi-tenant](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md#10-deep-dive-4-noisy-neighbors), [Tier 2 · 4E · 11 GPU Cluster](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#8-deep-dive-2-topology-and-fragmentation), [Fundamentals · 14 Storage](../../01_Fundamentals/14_Storage%20types/README.md#2-block-storage), [Tier 2 · 4C · 02 Coordination](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md#12-deep-dive-6-fencing-tokens)
 
 ---
 
@@ -307,7 +307,7 @@ The guest OS believes it manages physical memory, but its "physical" addresses a
 
 ### Isolation in serverless
 
-For different customers' functions and containers — **micro-VMs** (Firecracker): VMs with a minimal device set, starting in ~100 ms, thousands per host ([4G · 09](../../tier-2/4g-networking-reliability/09-serverless-platform/README.md#8-deep-dive-2-isolation)). It is the same idea: the security boundary is hardware virtualization, not a kernel shared the way containers share it.
+For different customers' functions and containers — **micro-VMs** (Firecracker): VMs with a minimal device set, starting in ~100 ms, thousands per host ([4G · 09](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.md#8-deep-dive-2-isolation)). It is the same idea: the security boundary is hardware virtualization, not a kernel shared the way containers share it.
 
 ---
 
@@ -349,7 +349,7 @@ claim(host, resources, expected_generation)
   → Conflict → pick the next candidate
 ```
 
-This is optimistic concurrency (as in the OpenStack Placement service): fast parallel decisions + an atomic check at claim time. It resembles [gang scheduling in a GPU cluster](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#8-deep-dive-2-topology-and-fragmentation), but the jobs are smaller and far more numerous.
+This is optimistic concurrency (as in the OpenStack Placement service): fast parallel decisions + an atomic check at claim time. It resembles [gang scheduling in a GPU cluster](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#8-deep-dive-2-topology-and-fragmentation), but the jobs are smaller and far more numerous.
 
 ### NUMA
 
@@ -382,7 +382,7 @@ A 32-vCPU VM with memory from the "other" socket is slower. The scheduler alloca
 | Disks | QoS in the storage service, separate queues |
 | The hypervisor | Isolated cores for housekeeping |
 
-More on noisy neighbours in SaaS — [4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README.md#10-deep-dive-4-noisy-neighbors).
+More on noisy neighbours in SaaS — [4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md#10-deep-dive-4-noisy-neighbors).
 
 ### Spot and preemptible VMs
 
@@ -406,7 +406,7 @@ Unused capacity is sold at a discount as **preemptible VMs**: when resources run
 
 ### A network block disk
 
-- A volume is split into **segments**, each replicated (usually 2–3 copies within a zone) across storage servers ([block storage](../../14-storage-types/README.md#2-block-storage)).
+- A volume is split into **segments**, each replicated (usually 2–3 copies within a zone) across storage servers ([block storage](../../01_Fundamentals/14_Storage%20types/README.md#2-block-storage)).
 - A write is acknowledged after it lands on the replicas.
 - The host's offload card presents an ordinary NVMe device to the guest and talks over the network to the storage servers itself, with encryption.
 - **A single writer**: a volume is attached to one VM; when the VM restarts on another host, the old attachment must be **cut off** (fencing by attachment generation), or two VMs will corrupt the file system.
@@ -518,7 +518,7 @@ pending → (placement, network, disk, start) → running → stopping → stopp
 ```
 
 - The API records the desired state and immediately answers `pending`.
-- The orchestrator runs the steps idempotently and retries on failure (like [workflows](../../tier-2/4f-data-processing/04-workflow-orchestration/README.md)).
+- The orchestrator runs the steps idempotently and retries on failure (like [workflows](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md)).
 - The host agent continuously **reconciles** actual state with desired state and fixes discrepancies.
 - `client_token` makes retrying a request safe.
 
@@ -526,7 +526,7 @@ pending → (placement, network, disk, start) → running → stopping → stopp
 
 - The control plane is split into **cells** — independent copies (their own DB, their own services), each serving a subset of hosts. A bad deployment or overload in one cell does not affect the others.
 - **Static stability**: everything a running VM needs (network, disks, mappings, credentials) is already on the host and in the data plane. If the control plane is unavailable, you cannot launch a new VM, but existing ones keep running.
-- Control plane changes roll out cell by cell and zone by zone ([zero-downtime](../../tier-2/4g-networking-reliability/06-zero-downtime-deployment/README.md)).
+- Control plane changes roll out cell by cell and zone by zone ([zero-downtime](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md)).
 
 ### Host failure and auto-recovery
 
@@ -539,7 +539,7 @@ flowchart TD
     R --> N["Notify customers"]
 ```
 
-📘 **Why fencing is mandatory.** If a host is unresponsive because of a network partition, its VMs may **still be running** and writing to network disks. Starting a copy of the VM on another host with the same volume would mean two writers and corrupted data. So first the old host is reliably "cut off" (powered off, blocked at the offload card and in the storage service by attachment generation — [fencing tokens](../../tier-2/4c-storage-databases/02-coordination-service/README.md#12-deep-dive-6-fencing-tokens)), and only then are the VMs restarted.
+📘 **Why fencing is mandatory.** If a host is unresponsive because of a network partition, its VMs may **still be running** and writing to network disks. Starting a copy of the VM on another host with the same volume would mean two writers and corrupted data. So first the old host is reliably "cut off" (powered off, blocked at the offload card and in the storage service by attachment generation — [fencing tokens](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md#12-deep-dive-6-fencing-tokens)), and only then are the VMs restarted.
 
 ### Capacity
 
@@ -590,13 +590,13 @@ flowchart TD
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Micro-VMs, function isolation | [Tier 2 · 4G · 09](../../tier-2/4g-networking-reliability/09-serverless-platform/README.md) | Firecracker |
-| Noisy neighbours | [Tier 2 · 4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README.md) | Resource QoS |
-| Topology-aware placement | [Tier 2 · 4E · 11](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md) | Placement groups |
-| Block storage | [Fundamentals · 14](../../14-storage-types/README.md) | Network disks |
-| Fencing | [Tier 2 · 4C · 02](../../tier-2/4c-storage-databases/02-coordination-service/README.md) | Host failure |
-| Workflows | [Tier 2 · 4F · 04](../../tier-2/4f-data-processing/04-workflow-orchestration/README.md) | The VM lifecycle |
-| Staged rollout | [Tier 2 · 4G · 06](../../tier-2/4g-networking-reliability/06-zero-downtime-deployment/README.md) | Cell-by-cell rollout |
+| Micro-VMs, function isolation | [Tier 2 · 4G · 09](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.md) | Firecracker |
+| Noisy neighbours | [Tier 2 · 4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md) | Resource QoS |
+| Topology-aware placement | [Tier 2 · 4E · 11](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md) | Placement groups |
+| Block storage | [Fundamentals · 14](../../01_Fundamentals/14_Storage%20types/README.md) | Network disks |
+| Fencing | [Tier 2 · 4C · 02](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) | Host failure |
+| Workflows | [Tier 2 · 4F · 04](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md) | The VM lifecycle |
+| Staged rollout | [Tier 2 · 4G · 06](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md) | Cell-by-cell rollout |
 
 ### New terms in this problem
 
@@ -702,4 +702,4 @@ Nova is the compute control plane (API, scheduler, host agents, cells), Placemen
 - Agache et al., *Firecracker: Lightweight Virtualization for Serverless Applications* (NSDI 2020)
 - AWS public material on the Nitro System and static stability
 - The OpenStack Nova (cells v2) and Placement documentation
-- The walkthroughs [Tier 2 · 4G · 09](../../tier-2/4g-networking-reliability/09-serverless-platform/README.md) and [Tier 2 · 4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README.md)
+- The walkthroughs [Tier 2 · 4G · 09](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/09_Design%20a%20Serverless%20or%20Edge%20Compute%20Platform/README.md) and [Tier 2 · 4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.md)

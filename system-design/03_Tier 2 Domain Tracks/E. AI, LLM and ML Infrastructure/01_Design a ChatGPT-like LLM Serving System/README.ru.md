@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** фазы prefill и decode, почему генерация упирается в пропускную способность памяти, KV cache и его размер, PagedAttention, статический и continuous batching, планирование запросов, стриминг токенов и отмена, маршрутизация с учётом кэша префиксов, параллелизм модели, квантизация и спекулятивное декодирование, автоскейлинг GPU и стоимость токена, хранение диалогов и модерация
-> **Опирается на:** [12-communication](../../../12-communication/README_RU.md#7-сервер--клиент-polling-long-polling-sse-websocket), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README_RU.md), [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md), [Tier 2 · 4D · 07 RTB](../../4d-ecommerce-fintech/07-ad-auction-rtb/README_RU.md#6-deep-dive-1-бюджет-задержки), [01-scaling-basics](../../../01-scaling-basics/README_RU.md)
+> **Опирается на:** [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#7-сервер--клиент-polling-long-polling-sse-websocket), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md), [Tier 2 · 4D · 07 RTB](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/07_Design%20an%20Ad%20Auction%20or%20Real-Time%20Bidding%20System/README.ru.md#6-deep-dive-1-бюджет-задержки), [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.ru.md)
 
 ---
 
@@ -397,7 +397,7 @@ sequenceDiagram
 
 | Решение | Почему |
 |:--------|:-------|
-| **SSE** (или WebSocket) | Поток сервер → клиент по обычному HTTP (см. [12-communication](../../../12-communication/README_RU.md#7-сервер--клиент-polling-long-polling-sse-websocket)) |
+| **SSE** (или WebSocket) | Поток сервер → клиент по обычному HTTP (см. [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#7-сервер--клиент-polling-long-polling-sse-websocket)) |
 | Отправка небольшими пакетами токенов | Меньше накладных расходов, плавный вывод |
 | **Отмена при закрытии соединения** | GPU не тратится на ответ, который никто не прочитает |
 | Обратное давление | Медленный клиент — буфер в оркестраторе; генерация не ждёт клиента |
@@ -511,7 +511,7 @@ sequenceDiagram
 
 ### Лимиты
 
-📘 Лимиты считаются **в токенах** (входные + выходные в минуту), а не в запросах: запрос на 100 000 токенов стоит в сотни раз дороже короткого (см. [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md)). Выходные токены заранее неизвестны — резервируется `max_tokens`, разница возвращается после генерации.
+📘 Лимиты считаются **в токенах** (входные + выходные в минуту), а не в запросах: запрос на 100 000 токенов стоит в сотни раз дороже короткого (см. [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md)). Выходные токены заранее неизвестны — резервируется `max_tokens`, разница возвращается после генерации.
 
 ---
 
@@ -584,10 +584,10 @@ TTFT, TPOT, токены/с на узел, загрузка GPU, использ�
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| SSE и долгие соединения | [12-communication](../../../12-communication/README_RU.md) | Стриминг токенов |
-| Лимиты | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md) | Лимиты в токенах |
-| Load shedding, деградация | [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md) | Перегрузка кластера |
-| Бюджет задержки | [Tier 2 · 4D · 07](../../4d-ecommerce-fintech/07-ad-auction-rtb/README_RU.md) | TTFT и TPOT как SLO |
+| SSE и долгие соединения | [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md) | Стриминг токенов |
+| Лимиты | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md) | Лимиты в токенах |
+| Load shedding, деградация | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md) | Перегрузка кластера |
+| Бюджет задержки | [Tier 2 · 4D · 07](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/07_Design%20an%20Ad%20Auction%20or%20Real-Time%20Bidding%20System/README.ru.md) | TTFT и TPOT как SLO |
 
 ### Новые понятия этой задачи
 

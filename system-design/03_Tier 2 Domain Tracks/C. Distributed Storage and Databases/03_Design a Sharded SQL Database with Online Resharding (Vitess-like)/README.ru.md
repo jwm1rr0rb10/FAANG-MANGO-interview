@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** прокси-маршрутизатор SQL, сервис топологии, выбор ключа шардирования, хэш в пространство ключей и диапазоны, lookup-индексы для других столбцов, совместное размещение связанных таблиц, запросы на один шард и scatter-gather, межшардовые JOIN и агрегаты, транзакции, онлайн-решардинг (копирование + догонка журнала + сверка + переключение), онлайн-изменение схемы, пул соединений, failover
-> **Опирается на:** [06-partitioning](../../../06-partitioning/README_RU.md), [05-replication](../../../05-replication/README_RU.md), [04-databases](../../../04-databases/README_RU.md), [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md), [Tier 1 · 08 Instagram](../../../tier-1/08-instagram/README_RU.md#13-deep-dive-7-шардирование-и-id)
+> **Опирается на:** [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md), [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md), [04-databases](../../../01_Fundamentals/04_Databases/README.ru.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md), [Tier 1 · 08 Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.ru.md#13-deep-dive-7-шардирование-и-id)
 
 ---
 
@@ -347,7 +347,7 @@ SELECT o.id, p.name FROM orders o JOIN products p ON o.product_id = p.id WHERE o
 |:-------|:----------|
 | Транзакция в одном шарде | Полноценный ACID MySQL |
 | Транзакция в нескольких шардах, режим «по очереди» | Маршрутизатор фиксирует шарды последовательно; при сбое посередине часть шардов зафиксирована, часть нет — **не атомарно** |
-| Двухфазная фиксация (2PC) | Атомарно, но медленнее и с блокировками при сбое координатора (см. [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md)) |
+| Двухфазная фиксация (2PC) | Атомарно, но медленнее и с блокировками при сбое координатора (см. [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md)) |
 | **Лучший путь** | Дизайн данных, при котором транзакции одношардовые; межшардовые процессы — саги |
 
 ### Глобальная уникальность
@@ -361,11 +361,11 @@ SELECT o.id, p.name FROM orders o JOIN products p ON o.product_id = p.id WHERE o
 3. Конфликт в lookup → email занят
 ```
 
-Это та же идея «резерв → создание», что и для имён пользователей в [глобальном сервисе профилей](../../4b-social-media/04-global-profile-service/README_RU.md#11-deep-dive-5-глобальная-уникальность-имени-пользователя).
+Это та же идея «резерв → создание», что и для имён пользователей в [глобальном сервисе профилей](../../B.%20Consumer-Scale%20Social%20and%20Media/04_Design%20a%20Global%20User%20Profile%20Service/README.ru.md#11-deep-dive-5-глобальная-уникальность-имени-пользователя).
 
 ### Автоинкремент
 
-📘 `AUTO_INCREMENT` в каждом шарде даёт повторяющиеся ID. Решения: **последовательности** — отдельная нешардированная таблица, выдающая блоки ID (Vitess sequences), или Snowflake-подобные ID (см. [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README_RU.md)).
+📘 `AUTO_INCREMENT` в каждом шарде даёт повторяющиеся ID. Решения: **последовательности** — отдельная нешардированная таблица, выдающая блоки ID (Vitess sequences), или Snowflake-подобные ID (см. [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.ru.md)).
 
 ---
 
@@ -546,11 +546,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Ключ партиционирования, ребалансировка, вторичные индексы | [06-partitioning](../../../06-partitioning/README_RU.md) | Основа шардирования |
-| Репликация, failover | [05-replication](../../../05-replication/README_RU.md) | Шард = primary + реплики |
-| Транзакции, блокировки | [04-databases](../../../04-databases/README_RU.md) | ACID внутри шарда, онлайн-ALTER |
-| 2PC, саги, CDC | [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md) | Межшардовые транзакции, аналитика |
-| Шард в ID | [Tier 1 · 08](../../../tier-1/08-instagram/README_RU.md#13-deep-dive-7-шардирование-и-id) | Альтернативный подход к маршрутизации |
+| Ключ партиционирования, ребалансировка, вторичные индексы | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md) | Основа шардирования |
+| Репликация, failover | [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md) | Шард = primary + реплики |
+| Транзакции, блокировки | [04-databases](../../../01_Fundamentals/04_Databases/README.ru.md) | ACID внутри шарда, онлайн-ALTER |
+| 2PC, саги, CDC | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md) | Межшардовые транзакции, аналитика |
+| Шард в ID | [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.ru.md#13-deep-dive-7-шардирование-и-id) | Альтернативный подход к маршрутизации |
 
 ### Новые понятия этой задачи
 
@@ -647,4 +647,4 @@ Lookup vindex подходит для точного поиска. Для диа
 - Sugu Sougoumarane, доклады о создании Vitess в YouTube
 - Slack Engineering, *Scaling Datastores at Slack with Vitess* (2020)
 - GitHub Engineering, статьи о gh-ost и масштабировании MySQL
-- Тема [06-partitioning](../../../06-partitioning/README_RU.md)
+- Тема [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md)

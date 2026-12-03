@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4C · 06. A Time-Series Store for Billions of Points per Second
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** the series-and-labels model, the high-cardinality problem, Gorilla compression (delta-of-delta and XOR), an in-memory head block and immutable blocks, an inverted index over labels, the query engine and aggregations, sharding ingestion, downsampling and storage tiers, late data and counter resets, comparison with columnar databases
-> **Builds on:** [16-observability](../../../16-observability/README.md), [Tier 2 · 4C · 04 Wide-column](../04-wide-column-db/README.md#9-deep-dive-3-compaction-and-amplification), [Tier 2 · 4C · 01 Object Storage](../01-object-storage-s3/README.md), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README.md#7-deep-dive-2-sliding-windows-and-decay), [15-search-basics](../../../15-search-basics/README.md)
+> **Builds on:** [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md), [Tier 2 · 4C · 04 Wide-column](../04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#9-deep-dive-3-compaction-and-amplification), [Tier 2 · 4C · 01 Object Storage](../01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#7-deep-dive-2-sliding-windows-and-decay), [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md)
 
 ---
 
@@ -325,7 +325,7 @@ flowchart LR
 | **The WAL** | Rebuilding the head block after an ingester restart |
 | **A block** | An immutable directory for a time range: chunk files, **an index** (labels → series → chunks), metadata |
 | **Compaction** | Merging adjacent blocks into longer ones: fewer files and less index duplication; removing marked data |
-| **Retention-based deletion** | A whole block at a time — no rewriting (like time-window compaction in [wide-column](../04-wide-column-db/README.md#9-deep-dive-3-compaction-and-amplification)) |
+| **Retention-based deletion** | A whole block at a time — no rewriting (like time-window compaction in [wide-column](../04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#9-deep-dive-3-compaction-and-amplification)) |
 
 | Why blocks by time | Explanation |
 |:-------------------|:------------|
@@ -341,7 +341,7 @@ flowchart LR
 
 ### An inverted index
 
-📘 As in a search engine ([15-search-basics](../../../15-search-basics/README.md)): for each **label = value** pair, a sorted list of series IDs is stored (**a posting list**).
+📘 As in a search engine ([15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md)): for each **label = value** pair, a sorted list of series IDs is stored (**a posting list**).
 
 ```
 __name__="http_requests_total"  → [3, 7, 12, 18, 25, 31, 44, …]
@@ -486,7 +486,7 @@ rate() detects a decrease as a reset:
 | High cardinality (user_id) | Poor | Good |
 | Where | Infrastructure monitoring, alerts | Event analytics, "wide events", logs |
 
-📘 Observability includes **metrics, logs and traces** (see [16-observability](../../../16-observability/README.md)). Logs and traces are high-cardinality events; columnar databases or specialized stores that index only labels (like Loki) suit them better than a TSDB.
+📘 Observability includes **metrics, logs and traces** (see [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md)). Logs and traces are high-cardinality events; columnar databases or specialized stores that index only labels (like Loki) suit them better than a TSDB.
 
 ### Well-known systems
 
@@ -535,11 +535,11 @@ rate() detects a decrease as a reset:
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Metrics, logs, traces, SLOs | [16-observability](../../../16-observability/README.md) | The system's purpose |
-| Time-window compaction | [Tier 2 · 4C · 04](../04-wide-column-db/README.md#9-deep-dive-3-compaction-and-amplification) | Blocks and retention-based deletion |
-| Object storage | [Tier 2 · 4C · 01](../01-object-storage-s3/README.md) | Long-term blocks |
-| Sliding windows | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README.md#7-deep-dive-2-sliding-windows-and-decay) | rate over a window |
-| An inverted index | [15-search-basics](../../../15-search-basics/README.md) | The label index |
+| Metrics, logs, traces, SLOs | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | The system's purpose |
+| Time-window compaction | [Tier 2 · 4C · 04](../04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#9-deep-dive-3-compaction-and-amplification) | Blocks and retention-based deletion |
+| Object storage | [Tier 2 · 4C · 01](../01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | Long-term blocks |
+| Sliding windows | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#7-deep-dive-2-sliding-windows-and-decay) | rate over a window |
+| An inverted index | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md) | The label index |
 
 ### New terms in this problem
 
@@ -637,4 +637,4 @@ A separate small independent deployment (in another region, with its own depende
 - Fabian Reinartz, *Writing a Time Series Database from Scratch* (2017) — the Prometheus TSDB design
 - Grafana Mimir / Thanos / Cortex documentation — architecture
 - Uber Engineering articles on M3
-- The [16-observability](../../../16-observability/README.md) topic
+- The [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) topic

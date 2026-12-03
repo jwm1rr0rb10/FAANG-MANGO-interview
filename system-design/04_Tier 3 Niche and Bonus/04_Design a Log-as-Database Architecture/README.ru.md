@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** журнал событий как источник правды вместо изменяемых таблиц, event sourcing и агрегаты, команды и события, проверка инвариантов и оптимистичная конкурентность по версии агрегата, хранилище событий (партиции, порядок, долговечность, бессрочное хранение), материализованные представления (проекции) и их согласованность с логом, replay и пересборка представлений, снимки агрегатов, эволюция схем событий, процессы между агрегатами (саги) и exactly-once, read-your-writes, удаление персональных данных из неизменяемого лога, когда этот подход не нужен
-> **Опирается на:** [Основы · 09 Messaging](../../09-messaging/README_RU.md#2-очередь-vs-лог), [Tier 1 · 18 Message Queue](../../tier-1/18-distributed-message-queue/README_RU.md#7-deep-dive-1-партиционированный-журнал), [Основы · 11 Distributed Transactions](../../11-distributed-transactions/README_RU.md#11-outbox-и-inbox), [Tier 2 · 4F · 01 Stream Processing](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md#11-deep-dive-5-exactly-once-от-начала-до-конца), [Tier 2 · 4D · 04 Ledger](../../tier-2/4d-ecommerce-fintech/04-ledger-wallet/README_RU.md)
+> **Опирается на:** [Основы · 09 Messaging](../../01_Fundamentals/09_Messaging/README.ru.md#2-очередь-vs-лог), [Tier 1 · 18 Message Queue](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md#7-deep-dive-1-партиционированный-журнал), [Основы · 11 Distributed Transactions](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#11-outbox-и-inbox), [Tier 2 · 4F · 01 Stream Processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#11-deep-dive-5-exactly-once-от-начала-до-конца), [Tier 2 · 4D · 04 Ledger](../../03_Tier%202%20Domain%20Tracks/D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/04_Design%20a%20Double-Entry%20Ledger%20or%20Wallet/README.ru.md)
 
 ---
 
@@ -276,7 +276,7 @@ flowchart LR
 | Несколько хранилищ | Двойная запись или CDC | Все читают один лог |
 | Ошибочная логика | Испорченные данные навсегда | Исправить код и пересобрать |
 
-📘 **Двойная запись — главная проблема, которую решает лог.** Сервис пишет в Postgres и в Elasticsearch и отправляет событие в Kafka. Если одна из записей упала — хранилища расходятся навсегда, а порядок записей из разных потоков разный. Решения: [outbox](../../11-distributed-transactions/README_RU.md#11-outbox-и-inbox) или [CDC](../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture) из базы (лог базы становится общим) — или лог как первичная запись. Во всех трёх случаях **есть ровно одно место, куда пишут**, а остальное выводится.
+📘 **Двойная запись — главная проблема, которую решает лог.** Сервис пишет в Postgres и в Elasticsearch и отправляет событие в Kafka. Если одна из записей упала — хранилища расходятся навсегда, а порядок записей из разных потоков разный. Решения: [outbox](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#11-outbox-и-inbox) или [CDC](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture) из базы (лог базы становится общим) — или лог как первичная запись. Во всех трёх случаях **есть ровно одно место, куда пишут**, а остальное выводится.
 
 ### Три степени «лога как базы»
 
@@ -292,7 +292,7 @@ flowchart LR
 
 - Имя в прошедшем времени: `OrderPaid`, не `PayOrder`.
 - Событие содержит **достаточно данных**, чтобы проекции не ходили за ними в другие сервисы на момент обработки (иначе replay через 3 года будет читать уже изменившиеся данные).
-- События **никогда не меняются**. Ошибка исправляется новым событием (`PaymentRefunded`, `OrderCorrected`), как в бухгалтерии — сторно, а не стирание ([ledger](../../tier-2/4d-ecommerce-fintech/04-ledger-wallet/README_RU.md)).
+- События **никогда не меняются**. Ошибка исправляется новым событием (`PaymentRefunded`, `OrderCorrected`), как в бухгалтерии — сторно, а не стирание ([ledger](../../03_Tier%202%20Domain%20Tracks/D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/04_Design%20a%20Double-Entry%20Ledger%20or%20Wallet/README.ru.md)).
 
 ---
 
@@ -325,11 +325,11 @@ sequenceDiagram
     end
 ```
 
-📘 **Оптимистичная конкурентность по версии.** Две параллельные команды `PayOrder` прочитают версию 2, обе проверят «статус Placed», но добавить с `expected_version=2` сможет только одна. Вторая получит конфликт, перечитает (теперь статус Paid) и отклонится. Это CAS на уровне потока агрегата — как CAS указателя таблицы в [lakehouse](../03-data-lakehouse/README_RU.md#9-deep-dive-3-атомарный-коммит-и-конкурентность), но для одного агрегата.
+📘 **Оптимистичная конкурентность по версии.** Две параллельные команды `PayOrder` прочитают версию 2, обе проверят «статус Placed», но добавить с `expected_version=2` сможет только одна. Вторая получит конфликт, перечитает (теперь статус Paid) и отклонится. Это CAS на уровне потока агрегата — как CAS указателя таблицы в [lakehouse](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.ru.md#9-deep-dive-3-атомарный-коммит-и-конкурентность), но для одного агрегата.
 
 ### Альтернатива — единственный писатель
 
-Все команды агрегата направляются в одну партицию, которую обрабатывает **один поток** (как актор). Конфликтов нет, порядок естественный. Цена — нужна маршрутизация и передача владения партицией при сбоях (с [fencing](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md#12-deep-dive-6-fencing-токены), иначе два владельца после разделения сети).
+Все команды агрегата направляются в одну партицию, которую обрабатывает **один поток** (как актор). Конфликтов нет, порядок естественный. Цена — нужна маршрутизация и передача владения партицией при сбоях (с [fencing](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md#12-deep-dive-6-fencing-токены), иначе два владельца после разделения сети).
 
 ### Инварианты через несколько агрегатов
 
@@ -354,7 +354,7 @@ sequenceDiagram
 
 | Вариант | Плюсы | Минусы |
 |:--------|:------|:-------|
-| **Kafka-подобный лог** | Огромная пропускная способность, много потребителей, [партиции и репликация](../../tier-1/18-distributed-message-queue/README_RU.md#7-deep-dive-1-партиционированный-журнал), tiered storage | Нет `expected_version` на поток агрегата из коробки, чтение одного агрегата — скан партиции |
+| **Kafka-подобный лог** | Огромная пропускная способность, много потребителей, [партиции и репликация](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md#7-deep-dive-1-партиционированный-журнал), tiered storage | Нет `expected_version` на поток агрегата из коробки, чтение одного агрегата — скан партиции |
 | **Специализированное хранилище событий** (EventStoreDB и подобные) | Потоки на агрегат, оптимистичная конкурентность, подписки | Меньше экосистема и масштаб |
 | **Таблица в Postgres** (`stream_id, version, data`, уникальный индекс) | Транзакции, уникальность версии даёт конкурентность, просто | Масштаб записи одной БД, публикация подписчикам — через CDC или опрос |
 
@@ -369,7 +369,7 @@ sequenceDiagram
 ### Долговечность
 
 - Запись подтверждается после репликации на кворум (`acks=all`, минимум 2 синхронные реплики из 3).
-- **Бессрочное хранение**: retention = ∞, старые сегменты уходят в объектное хранилище ([tiered storage](../../tier-1/18-distributed-message-queue/README_RU.md#13-deep-dive-7-retention-compaction-и-tiered-storage)).
+- **Бессрочное хранение**: retention = ∞, старые сегменты уходят в объектное хранилище ([tiered storage](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md#13-deep-dive-7-retention-compaction-и-tiered-storage)).
 - **Нельзя** включать compaction по ключу на логе событий: он оставляет только последнее значение ключа и уничтожает историю. Compaction уместен для топиков-снимков состояния, а не для журнала фактов.
 
 > [!IMPORTANT]
@@ -400,7 +400,7 @@ for event in log.subscribe(from=saved_offset):
 | Заказы пользователя | Postgres | API, фильтры, пагинация |
 | Поиск для поддержки | Elasticsearch | Полнотекстовый поиск |
 | Баланс счёта | Redis / Postgres | Быстрое чтение |
-| Аналитика | Колоночное хранилище / lakehouse | Отчёты ([Tier 3 · 02](../02-columnar-analytics-db/README_RU.md)) |
+| Аналитика | Колоночное хранилище / lakehouse | Отчёты ([Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.ru.md)) |
 | Граф связей для антифрода | Графовая БД | Связи |
 
 Каждая проекция имеет **свою схему, оптимальную для своих запросов** (CQRS — разделение модели записи и моделей чтения).
@@ -523,13 +523,13 @@ sequenceDiagram
 
 - Процесс-менеджер — сам агрегат со своим потоком событий (его состояние восстанавливается после сбоя).
 - Каждый шаг — команда другому агрегату, ответ — событие.
-- Ошибки — **компенсирующие команды** ([саги](../../11-distributed-transactions/README_RU.md#6-саги)).
+- Ошибки — **компенсирующие команды** ([саги](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#6-саги)).
 
 ### Exactly-once между логом и логом
 
 Процесс читает событие и пишет команду или событие в другой поток. Чтобы сбой не дал дубля:
 - **идемпотентность получателя** по `causation_id` / `event_id` (основной приём);
-- или транзакции лога: чтение-обработка-запись атомарно с коммитом смещения ([exactly-once в потоковой обработке](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md#11-deep-dive-5-exactly-once-от-начала-до-конца)).
+- или транзакции лога: чтение-обработка-запись атомарно с коммитом смещения ([exactly-once в потоковой обработке](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#11-deep-dive-5-exactly-once-от-начала-до-конца)).
 
 ### Какая согласованность получается
 
@@ -552,7 +552,7 @@ sequenceDiagram
 
 | Подход | Как | Минусы |
 |:-------|:----|:-------|
-| **Криптоудаление** | Персональные поля события шифруются ключом субъекта; удаление = уничтожение ключа ([4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README_RU.md#9-deep-dive-3-криптоудаление)) | Управление миллионами ключей, проекции должны пережить «нечитаемые» поля |
+| **Криптоудаление** | Персональные поля события шифруются ключом субъекта; удаление = уничтожение ключа ([4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md#9-deep-dive-3-криптоудаление)) | Управление миллионами ключей, проекции должны пережить «нечитаемые» поля |
 | **PII вне лога** | В событии — только ссылка `customer_ref`, данные в отдельном изменяемом хранилище | Replay зависит от внешнего хранилища |
 | **Переписывание сегментов** | Фоновая перезапись старых сегментов без данных субъекта | Сложно, нарушает «неизменяемость» |
 
@@ -627,13 +627,13 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Очередь vs лог, outbox | [Основы · 09](../../09-messaging/README_RU.md) | Лог как основа |
-| Партиционированный журнал, retention, tiered storage | [Tier 1 · 18](../../tier-1/18-distributed-message-queue/README_RU.md) | Хранилище событий |
-| Саги, outbox, CDC | [Основы · 11](../../11-distributed-transactions/README_RU.md) | Процессы и интеграция |
-| Exactly-once | [Tier 2 · 4F · 01](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md) | Проекции и процессы |
-| Леджер, сторно | [Tier 2 · 4D · 04](../../tier-2/4d-ecommerce-fintech/04-ledger-wallet/README_RU.md) | Исправление ошибок новыми событиями |
-| Fencing | [Tier 2 · 4C · 02](../../tier-2/4c-storage-databases/02-coordination-service/README_RU.md) | Единственный писатель |
-| Криптоудаление | [Tier 2 · 4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README_RU.md) | GDPR |
+| Очередь vs лог, outbox | [Основы · 09](../../01_Fundamentals/09_Messaging/README.ru.md) | Лог как основа |
+| Партиционированный журнал, retention, tiered storage | [Tier 1 · 18](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md) | Хранилище событий |
+| Саги, outbox, CDC | [Основы · 11](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md) | Процессы и интеграция |
+| Exactly-once | [Tier 2 · 4F · 01](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) | Проекции и процессы |
+| Леджер, сторно | [Tier 2 · 4D · 04](../../03_Tier%202%20Domain%20Tracks/D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/04_Design%20a%20Double-Entry%20Ledger%20or%20Wallet/README.ru.md) | Исправление ошибок новыми событиями |
+| Fencing | [Tier 2 · 4C · 02](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md) | Единственный писатель |
+| Криптоудаление | [Tier 2 · 4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md) | GDPR |
 
 ### Новые понятия этой задачи
 
@@ -736,4 +736,4 @@ CDC публикует изменения строк таблиц («status: 3 �
 - Martin Fowler, *Event Sourcing* и *CQRS*
 - Greg Young, *Versioning in an Event Sourced System*
 - Vaughn Vernon, *Implementing Domain-Driven Design* — агрегаты
-- Разборы [Tier 1 · 18](../../tier-1/18-distributed-message-queue/README_RU.md) и [Основы · 11](../../11-distributed-transactions/README_RU.md)
+- Разборы [Tier 1 · 18](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.ru.md) и [Основы · 11](../../01_Fundamentals/11_Distributed%20transactions/README.ru.md)

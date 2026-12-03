@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 07. Updating and Versioning Models on Edge Devices
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** what a "model version" means on a device (trained model, compiled variants per hardware, a package with metadata), compatibility with software, sensors and calibration, validation before the fleet (evaluation, replaying recorded drives, simulation, testing on real hardware), shadow mode across the fleet, canary on a share of the fleet with gates on per-kilometre metrics, statistics of rare events and proxy metrics, delivery and atomic activation, automatic local and remote rollback, the long tail of versions, auditing "which model was driving", updating models on satellites
-> **Builds on:** [Tier 2 · 4J · 06 Edge AI](../06-edge-ai-inference/README.md#12-deep-dive-6-on-device-monitoring-and-shadow-mode), [Tier 2 · 4J · 02 OTA](../02-ota-updates/README.md#11-deep-dive-5-a-staged-rollout-and-gates), [Tier 2 · 4G · 06 Zero-downtime](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#9-deep-dive-3-canaries-and-automated-analysis), [Tier 2 · 4E · 09 ML Inference](../../4e-ai-ml-infra/09-ml-inference-service/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models), [Tier 2 · 4G · 07 Experimentation](../../4g-networking-reliability/07-experimentation-platform/README.md)
+> **Builds on:** [Tier 2 · 4J · 06 Edge AI](../06_Design%20Edge%20AI%20Inference%20on%20Vehicles%20or%20Satellites/README.md#12-deep-dive-6-on-device-monitoring-and-shadow-mode), [Tier 2 · 4J · 02 OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#11-deep-dive-5-a-staged-rollout-and-gates), [Tier 2 · 4G · 06 Zero-downtime](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#9-deep-dive-3-canaries-and-automated-analysis), [Tier 2 · 4E · 09 ML Inference](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models), [Tier 2 · 4G · 07 Experimentation](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md)
 
 ---
 
@@ -52,9 +52,9 @@ The walkthrough is structured as an interview, but every step comes with explana
 
 ## 0. What This Problem Teaches
 
-In the [previous problem](../06-edge-ai-inference/README.md) we looked at how a model **runs** on a car or a satellite. The question here is different: how do you **change** that model on a million devices without making a single one of them worse?
+In the [previous problem](../06_Design%20Edge%20AI%20Inference%20on%20Vehicles%20or%20Satellites/README.md) we looked at how a model **runs** on a car or a satellite. The question here is different: how do you **change** that model on a million devices without making a single one of them worse?
 
-In a cloud service, rolling out a model means replacing a file on a hundred servers, and you can roll it back in a minute ([4E · 09](../../4e-ai-ml-infra/09-ml-inference-service/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models)). On a fleet of cars it is much harder:
+In a cloud service, rolling out a model means replacing a file on a hundred servers, and you can roll it back in a minute ([4E · 09](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models)). On a fleet of cars it is much harder:
 
 - the model **controls a physical object**, so a mistake costs an accident, not a percent of conversion;
 - the devices are **different**: several hardware generations, different camera sets, every car with its own calibration;
@@ -127,7 +127,7 @@ A satellite receives a new image-selection model during a contact window → che
 1. A model registry: versions, lineage (data, code, hyperparameters), validation results.
 2. Building variants for each hardware generation and sensor configuration.
 3. Validation before the fleet: evaluation, replay, simulation, hardware.
-4. Delivery through [OTA](../02-ota-updates/README.md) with signatures.
+4. Delivery through [OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) with signatures.
 5. Shadow mode and staged rollout across fleet shares with gates.
 6. Atomic activation and automatic rollback — local and remote.
 7. Tracking versions on every device, auditing.
@@ -176,7 +176,7 @@ Rare events (example):
 
 | Conclusion | Design consequence |
 |:-----------|:-------------------|
-| 400 TB per model | Wi-Fi, CDN, spread-out distribution ([OTA](../02-ota-updates/README.md#8-deep-dive-2-delta-updates-and-downloading)) |
+| 400 TB per model | Wi-Fi, CDN, spread-out distribution ([OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#8-deep-dive-2-delta-updates-and-downloading)) |
 | Up to 12 build variants | A registry with a compatibility matrix, automatic building and validation of each |
 | A 20% degradation shows in days, not hours | The canary lasts days, gates have several stages |
 | Accidents are too rare for a gate | Proxy metrics, shadow mode, simulation |
@@ -193,7 +193,7 @@ Rare events (example):
 | Registry → build | Model → compiled variants per hardware | Deterministic build, signature |
 | Registry → rollout service | Package, targeting rules, gates | Declarative rollout plan |
 | Rollout service → car | Assignment "which version in which mode" | Via OTA, signed |
-| Car → cloud | Versions, mode, metrics, disagreements, rollbacks | [Telemetry](../01-telemetry-pipeline/README.md) |
+| Car → cloud | Versions, mode, metrics, disagreements, rollbacks | [Telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) |
 | Operator → rollout service | Pause, resume, remote rollback | Audit, two-person approval for expansion |
 
 ```
@@ -278,7 +278,7 @@ flowchart LR
 | **Compiled variant** | The model quantized and compiled for a specific accelerator and sensors | Artifact hash + compiler version + target |
 | **Release package** | A set of variants + manifest + signature | Package version |
 
-📘 **Why you cannot validate the "model" and then ship the "variant".** Quantization and compilation change behaviour: different rounding, fused operations, different accuracy on rare classes ([4J · 06](../06-edge-ai-inference/README.md#8-deep-dive-2-optimizing-models-for-the-device)). Two builds of the same model for gen2 and gen3 are **different programs**. So every check is tied to the hash of a specific variant, not to "version 42".
+📘 **Why you cannot validate the "model" and then ship the "variant".** Quantization and compilation change behaviour: different rounding, fused operations, different accuracy on rare classes ([4J · 06](../06_Design%20Edge%20AI%20Inference%20on%20Vehicles%20or%20Satellites/README.md#8-deep-dive-2-optimizing-models-for-the-device)). Two builds of the same model for gen2 and gen3 are **different programs**. So every check is tied to the hash of a specific variant, not to "version 42".
 
 ### Lineage
 
@@ -347,7 +347,7 @@ flowchart TD
 
 ### Evolving the output format
 
-When a new model needs a new output (say, we added a "scooter" class), we use the same technique as for DB schemas — [expand and contract](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#11-deep-dive-5-database-schema-migrations):
+When a new model needs a new output (say, we added a "scooter" class), we use the same technique as for DB schemas — [expand and contract](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#11-deep-dive-5-database-schema-migrations):
 
 1. Firmware learns to understand `perception-out v8` (with the new field) and still understands `v7`.
 2. The firmware is rolled out to the whole fleet.
@@ -405,7 +405,7 @@ Every incident, driver intervention or flagged disagreement from shadow mode bec
 
 The manifest budgets (`latency_p99 ≤ 18 ms`) are measured on real boards of each generation, including:
 - at high temperature (throttling);
-- together with the other models (memory contention, [4J · 06](../06-edge-ai-inference/README.md#9-deep-dive-3-scheduling-models-on-the-accelerator));
+- together with the other models (memory contention, [4J · 06](../06_Design%20Edge%20AI%20Inference%20on%20Vehicles%20or%20Satellites/README.md#9-deep-dive-3-scheduling-models-on-the-accelerator));
 - over a long run (memory leaks, latency creep).
 
 **Determinism:** the same inputs on the same board must produce the same outputs. Otherwise an incident cannot be reproduced.
@@ -416,7 +416,7 @@ The manifest budgets (`latency_p99 ≤ 18 ms`) are measured on real boards of ea
 
 > 🎤 "Validation passed. Do we put it on cars?"
 
-🗣️ "We do, but first **without control**. Shadow mode ([4J · 06](../06-edge-ai-inference/README.md#12-deep-dive-6-on-device-monitoring-and-shadow-mode)): the new model receives the same inputs and computes, but its output does not go to planning."
+🗣️ "We do, but first **without control**. Shadow mode ([4J · 06](../06_Design%20Edge%20AI%20Inference%20on%20Vehicles%20or%20Satellites/README.md#12-deep-dive-6-on-device-monitoring-and-shadow-mode)): the new model receives the same inputs and computes, but its output does not go to planning."
 
 ### What we compare
 
@@ -427,7 +427,7 @@ The manifest budgets (`latency_p99 ≤ 18 ms`) are measured on real boards of ea
 | New vs consequences | The new one missed an object, 2 s later the driver braked hard | Possible miss |
 | Resources | Latency, memory, temperature across the real fleet | Budgets in real conditions |
 
-Disagreements are **triggers** for selective upload of segments ([4J · 01](../01-telemetry-pipeline/README.md#9-deep-dive-3-selective-upload-and-fleet-campaigns)): the ring buffer keeps a few seconds before and after, and the segment goes to the cloud for triage and into the hard-case sets.
+Disagreements are **triggers** for selective upload of segments ([4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#9-deep-dive-3-selective-upload-and-fleet-campaigns)): the ring buffer keeps a few seconds before and after, and the segment goes to the cloud for triage and into the hard-case sets.
 
 ### Limits of shadow mode
 
@@ -444,7 +444,7 @@ Disagreements are **triggers** for selective upload of segments ([4J · 01](../0
 
 > 🎤 "Shadow mode looks clean. Do we switch it on for everyone?"
 
-🗣️ "No. We switch on **active mode on 1%**, watch, then 10%, then everyone. This is a [canary](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#9-deep-dive-3-canaries-and-automated-analysis), but with two differences from servers: metrics are counted **per kilometre**, not per request, and the events are **rare**."
+🗣️ "No. We switch on **active mode on 1%**, watch, then 10%, then everyone. This is a [canary](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#9-deep-dive-3-canaries-and-automated-analysis), but with two differences from servers: metrics are counted **per kilometre**, not per request, and the events are **rare**."
 
 ### Stages
 
@@ -476,7 +476,7 @@ flowchart LR
 ### Comparing fairly
 
 Canary cars must be **similar** to the rest of the fleet, otherwise the comparison is false:
-- **Random selection** of cars by a hash of the ID with a per-release salt ([4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md)), not "the most active ones first".
+- **Random selection** of cars by a hash of the ID with a per-release salt ([4G · 07](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md)), not "the most active ones first".
 - **A control group** — cars chosen the same way but left on the old model. We compare at the same time, in the same conditions: weather and season matter more than the model.
 - **Stratification:** regions, weather, night/day, hardware generation, road type. The model can be better on average but worse at night on gen2 — we look per slice.
 - **Normalizing by mileage:** per kilometre and per hour of system engagement, not per car.
@@ -490,7 +490,7 @@ Example gate at the 1% stage:
   in between — keep accumulating kilometres
 ```
 
-📘 **Sequential testing.** Metrics are checked every day, not once at the end. If you apply the usual 95% threshold every time, the probability of a false alarm grows (the peeking trap, see [4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md)). We use sequential tests with precomputed boundaries: clear degradation stops the rollout early, clear improvement allows moving on, and ambiguity means accumulating more data.
+📘 **Sequential testing.** Metrics are checked every day, not once at the end. If you apply the usual 95% threshold every time, the probability of a false alarm grows (the peeking trap, see [4G · 07](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md)). We use sequential tests with precomputed boundaries: clear degradation stops the rollout early, clear improvement allows moving on, and ambiguity means accumulating more data.
 
 > [!IMPORTANT]
 > Senior+ signal: asymmetric thresholds. To **stop**, weak signs of degradation are enough (a false stop costs a few days); to **expand**, you need confidence that it is not worse (a false expansion costs accidents). On top of that, any single serious event means a pause and manual review, regardless of the statistics.
@@ -509,7 +509,7 @@ Example gate at the 1% stage:
 
 ### Delivery
 
-The model is one of the [OTA](../02-ota-updates/README.md) components: signed through the release chain ([TUF/Uptane](../02-ota-updates/README.md#7-deep-dive-1-supply-chain-security)), distributed via CDN, downloaded in the background. Model specifics:
+The model is one of the [OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) components: signed through the release chain ([TUF/Uptane](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#7-deep-dive-1-supply-chain-security)), distributed via CDN, downloaded in the background. Model specifics:
 
 | Specific | Solution |
 |:---------|:---------|
@@ -527,7 +527,7 @@ The model is one of the [OTA](../02-ota-updates/README.md) components: signed th
     candidate  → v42   (downloaded, verified, in shadow mode or awaiting activation)
 ```
 
-This is like [A/B partitions](../02-ota-updates/README.md#9-deep-dive-3-ab-partitions-and-atomic-installation), but lighter: models are data, not a boot image, so switching is changing a pointer.
+This is like [A/B partitions](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#9-deep-dive-3-ab-partitions-and-atomic-installation), but lighter: models are data, not a boot image, so switching is changing a pointer.
 
 ### When to switch
 
@@ -586,7 +586,7 @@ stateDiagram-v2
     RolledBack --> [*]: report to the cloud
 ```
 
-🗣️ "An important subtlety: **if trouble happens while driving**, the car does not swap the model on the move. It enters an [explicit degraded mode](../06-edge-ai-inference/README.md#10-deep-dive-4-reliability-and-degradation): a warning to the driver, restricted functions, handing over control. The rollback to the previous version happens when stopped. After a rollback the car **does not go back** to the bad version on its own until the cloud assigns it something new."
+🗣️ "An important subtlety: **if trouble happens while driving**, the car does not swap the model on the move. It enters an [explicit degraded mode](../06_Design%20Edge%20AI%20Inference%20on%20Vehicles%20or%20Satellites/README.md#10-deep-dive-4-reliability-and-degradation): a warning to the driver, restricted functions, handing over control. The rollback to the previous version happens when stopped. After a rollback the car **does not go back** to the bad version on its own until the cloud assigns it something new."
 
 ### Remote rollback
 
@@ -596,7 +596,7 @@ stateDiagram-v2
 4. If the problem is urgent, the mode can be downgraded right away (`v42/active` → restricted functions) before the model is replaced.
 
 > [!IMPORTANT]
-> Rollback is not always "back to the previous version". If `v42` fixed a dangerous bug in `v41`, rolling back to `v41` brings the old danger back. Then the right answer is **roll forward**: a quick fix `v43` or restricting the feature. A human makes this decision; the service only proposes options. This is similar to protection against rollback to vulnerable versions in [OTA](../02-ota-updates/README.md#12-deep-dive-6-failures-and-rollback).
+> Rollback is not always "back to the previous version". If `v42` fixed a dangerous bug in `v41`, rolling back to `v41` brings the old danger back. Then the right answer is **roll forward**: a quick fix `v43` or restricting the feature. A human makes this decision; the service only proposes options. This is similar to protection against rollback to vulnerable versions in [OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md#12-deep-dive-6-failures-and-rollback).
 
 ### Rollback compatibility
 
@@ -629,7 +629,7 @@ A month after a release, the fleet looks like this:
 
 For any drive we must know **which version of which model was in control**:
 - the activation and rollback log on the device;
-- the model version in the [event data recorder](../05-safety-critical-control/README.md) — in an incident we can see what was running;
+- the model version in the [event data recorder](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md) — in an incident we can see what was running;
 - the chain: variant version → trained model → data and code → validation reports → who approved.
 
 This is a regulatory requirement (UNECE R156 — software update management systems) and the basis for investigations.
@@ -699,13 +699,13 @@ Sometimes the model adapts to the car: calibration, driver habits. The rules:
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Shadow mode, on-device monitoring | [Tier 2 · 4J · 06](../06-edge-ai-inference/README.md) | The stage before active mode |
-| OTA, signatures, A/B, gates | [Tier 2 · 4J · 02](../02-ota-updates/README.md) | Delivery and slots |
-| Canary, rollback, expand and contract | [Tier 2 · 4G · 06](../../4g-networking-reliability/06-zero-downtime-deployment/README.md) | Stages and compatibility |
-| Bucketing, statistics | [Tier 2 · 4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md) | Canary selection, gates |
-| Rolling out models in the cloud | [Tier 2 · 4E · 09](../../4e-ai-ml-infra/09-ml-inference-service/README.md) | Comparison with the cloud approach |
-| Selective upload | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Disagreements and hard cases |
-| Event data recorder, degradation | [Tier 2 · 4J · 05](../05-safety-critical-control/README.md) | Audit and behaviour under trouble |
+| Shadow mode, on-device monitoring | [Tier 2 · 4J · 06](../06_Design%20Edge%20AI%20Inference%20on%20Vehicles%20or%20Satellites/README.md) | The stage before active mode |
+| OTA, signatures, A/B, gates | [Tier 2 · 4J · 02](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) | Delivery and slots |
+| Canary, rollback, expand and contract | [Tier 2 · 4G · 06](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md) | Stages and compatibility |
+| Bucketing, statistics | [Tier 2 · 4G · 07](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md) | Canary selection, gates |
+| Rolling out models in the cloud | [Tier 2 · 4E · 09](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md) | Comparison with the cloud approach |
+| Selective upload | [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) | Disagreements and hard cases |
+| Event data recorder, degradation | [Tier 2 · 4J · 05](../05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md) | Audit and behaviour under trouble |
 
 ### New terms in this problem
 
@@ -811,4 +811,4 @@ For features that change how the car behaves, the driver is notified about the n
 - The Uptane Standard — secure software updates for automobiles
 - UNECE Regulation No. 156 — software update management systems
 - Public material on data selection and shadow mode in driver assistance systems
-- The walkthroughs [Tier 2 · 4J · 02](../02-ota-updates/README.md) and [Tier 2 · 4G · 06](../../4g-networking-reliability/06-zero-downtime-deployment/README.md)
+- The walkthroughs [Tier 2 · 4J · 02](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) and [Tier 2 · 4G · 06](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md)

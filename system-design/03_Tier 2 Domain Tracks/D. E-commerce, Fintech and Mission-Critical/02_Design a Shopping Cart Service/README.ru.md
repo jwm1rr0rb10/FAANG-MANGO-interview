@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~3–4 ч
 > **Ключевые аспекты:** почему доступность важнее консистентности, модель данных корзины, одновременные изменения с нескольких вкладок и устройств, гостевые корзины и слияние при входе, синхронизация между устройствами, цены и наличие в корзине, хранение и масштабирование, события и брошенные корзины, граница корзины и оформления заказа
-> **Опирается на:** [Tier 2 · 4D · 01 E-commerce](../01-ecommerce-platform/README_RU.md#11-deep-dive-5-корзина-и-оформление-заказа), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README_RU.md#8-deep-dive-3-версии-и-конфликты), [Tier 2 · 4C · 07 Conflict-free Replication](../../4c-storage-databases/07-conflict-free-replication/README_RU.md#8-deep-dive-3-каталог-crdt), [10-idempotency](../../../10-idempotency/README_RU.md), [02-caching](../../../02-caching/README_RU.md)
+> **Опирается на:** [Tier 2 · 4D · 01 E-commerce](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.ru.md#11-deep-dive-5-корзина-и-оформление-заказа), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md#8-deep-dive-3-версии-и-конфликты), [Tier 2 · 4C · 07 Conflict-free Replication](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md#8-deep-dive-3-каталог-crdt), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.ru.md), [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md)
 
 ---
 
@@ -188,7 +188,7 @@ POST   /v1/cart/items/{sku}/save-for-later
 Метаданные корзины (отдельная строка): owner_type, merged_from, version, ttl
 ```
 
-📘 Модель «строка на позицию» в одной партиции — это «широкая строка» из [wide-column](../../4c-storage-databases/04-wide-column-db/README_RU.md#4-модель-данных-wide-column): вся корзина читается одним запросом, а изменения разных товаров не мешают друг другу.
+📘 Модель «строка на позицию» в одной партиции — это «широкая строка» из [wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md#4-модель-данных-wide-column): вся корзина читается одним запросом, а изменения разных товаров не мешают друг другу.
 
 ---
 
@@ -232,7 +232,7 @@ flowchart TB
 | Решение | Почему |
 |:--------|:-------|
 | Реплики в 3 зонах | Отказ зоны не останавливает запись |
-| Запись с подтверждением кворума или «sloppy quorum» | Доступность при отказах узлов (см. [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README_RU.md#9-deep-dive-4-временные-отказы--sloppy-quorum-и-hinted-handoff)) |
+| Запись с подтверждением кворума или «sloppy quorum» | Доступность при отказах узлов (см. [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md#9-deep-dive-4-временные-отказы--sloppy-quorum-и-hinted-handoff)) |
 | Чтение по кворуму для своей корзины | Обычно свежо; при расхождении — слияние |
 | Управляемые варианты | DynamoDB (Amazon использует его и для корзин), Cassandra с LOCAL_QUORUM |
 
@@ -255,7 +255,7 @@ flowchart TB
 |:---------|:------------------------------|:-----------|
 | «Добавить +1» в двух вкладках | Ожидаемо: +2 | Счётчик (инкремент), а не перезапись |
 | «Установить 2» и «установить 3» | Побеждает последнее намерение | LWW по времени или условная запись с версией |
-| Удалить в одной вкладке, добавить в другой | Add-wins: товар остаётся | OR-Set-семантика (см. [4C · 07](../../4c-storage-databases/07-conflict-free-replication/README_RU.md#8-deep-dive-3-каталог-crdt)) |
+| Удалить в одной вкладке, добавить в другой | Add-wins: товар остаётся | OR-Set-семантика (см. [4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md#8-deep-dive-3-каталог-crdt)) |
 
 ### Условная запись с версией
 
@@ -340,12 +340,12 @@ flowchart TB
 
 ### Почему не резервировать товар в корзине
 
-📘 Большинство корзин **брошены**. Если резервировать товар при добавлении, брошенные корзины заблокируют остатки, и товар будет «закончившимся» для тех, кто готов купить. Поэтому резерв делается **при оформлении** с коротким TTL (см. [4D · 01](../01-ecommerce-platform/README_RU.md#11-deep-dive-5-корзина-и-оформление-заказа)).
+📘 Большинство корзин **брошены**. Если резервировать товар при добавлении, брошенные корзины заблокируют остатки, и товар будет «закончившимся» для тех, кто готов купить. Поэтому резерв делается **при оформлении** с коротким TTL (см. [4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.ru.md#11-deep-dive-5-корзина-и-оформление-заказа)).
 
 | Исключение | Решение |
 |:-----------|:--------|
 | Флеш-распродажа с ограниченным количеством | Резерв на несколько минут при добавлении («товар закреплён за вами на 10 минут») |
-| Билеты, слоты | Удержание как в [Tier 1 · 13](../../../tier-1/13-ticketmaster/README_RU.md) |
+| Билеты, слоты | Удержание как в [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.ru.md) |
 
 ### Ограничения
 
@@ -363,7 +363,7 @@ flowchart TB
 | Кэш сводки (число позиций) | Сотни тысяч чтений в секунду для шапки сайта; инвалидация при записи |
 | TTL на гостевые корзины | Автоматическая очистка |
 | Архивирование старых корзин аккаунтов | Корзины, не менявшиеся год, — в дешёвое хранилище или удаление по политике |
-| **Регион корзины** | Корзина пользователя живёт в его домашнем регионе (см. [профили](../../4b-social-media/04-global-profile-service/README_RU.md#7-deep-dive-1-где-живут-данные-пользователя)); при поездке — запись через домашний регион или CRDT-модель для записи в любом регионе |
+| **Регион корзины** | Корзина пользователя живёт в его домашнем регионе (см. [профили](../../B.%20Consumer-Scale%20Social%20and%20Media/04_Design%20a%20Global%20User%20Profile%20Service/README.ru.md#7-deep-dive-1-где-живут-данные-пользователя)); при поездке — запись через домашний регион или CRDT-модель для записи в любом регионе |
 
 📘 **Горячих ключей почти нет**: корзины принадлежат разным пользователям. Пик распродажи — это много записей в **разные** партиции, что хорошо масштабируется горизонтально.
 
@@ -451,11 +451,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Корзина и оформление | [Tier 2 · 4D · 01](../01-ecommerce-platform/README_RU.md) | Место корзины в платформе |
-| Dynamo, кворумы, конфликты | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README_RU.md) | AP-хранилище |
-| OR-Set, счётчики | [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README_RU.md) | Одновременные изменения |
-| Идемпотентность | [10-idempotency](../../../10-idempotency/README_RU.md) | Добавление и слияние |
-| Кэширование | [02-caching](../../../02-caching/README_RU.md) | Сводка корзины |
+| Корзина и оформление | [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.ru.md) | Место корзины в платформе |
+| Dynamo, кворумы, конфликты | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md) | AP-хранилище |
+| OR-Set, счётчики | [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md) | Одновременные изменения |
+| Идемпотентность | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.ru.md) | Добавление и слияние |
+| Кэширование | [02-caching](../../../01_Fundamentals/02_Caching/README.ru.md) | Сводка корзины |
 
 ### Новые понятия этой задачи
 
@@ -544,4 +544,4 @@ Redis подходит как кэш или для быстрых корзин �
 
 - DeCandia et al., *Dynamo: Amazon's Highly Available Key-value Store* (SOSP 2007) — пример корзины
 - Документация Amazon DynamoDB: условные записи, TTL
-- Разборы [Tier 2 · 4D · 01](../01-ecommerce-platform/README_RU.md) и [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README_RU.md)
+- Разборы [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.ru.md) и [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md)

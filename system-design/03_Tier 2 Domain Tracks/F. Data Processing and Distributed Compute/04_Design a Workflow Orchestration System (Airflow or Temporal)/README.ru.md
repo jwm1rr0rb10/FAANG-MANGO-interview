@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** два стиля оркестрации (DAG по расписанию и durable execution), состояния задач и правила срабатывания, логическая дата и идемпотентные задачи, backfill и catchup, ожидание данных без занятия воркеров, история событий и детерминированное воспроизведение, версионирование долгоживущих процессов, activities с повторами и тайм-аутами, архитектура движка (шарды истории, очереди задач, таймеры), выбор инструмента
-> **Опирается на:** [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#13-движки-рабочих-процессов) (саги и движки), [Tier 2 · 4F · 03 Job Scheduler](../03-distributed-job-scheduler/README_RU.md#9-deep-dive-3-ровно-один-раз-на-практике), [Tier 2 · 4E · 04 Agents](../../4e-ai-ml-infra/04-agentic-system/README_RU.md#7-deep-dive-1-цикл-агента-и-долговечное-выполнение), [Tier 2 · 4F · 02 Batch](../02-batch-processing/README_RU.md), [10-idempotency](../../../10-idempotency/README_RU.md)
+> **Опирается на:** [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#13-движки-рабочих-процессов) (саги и движки), [Tier 2 · 4F · 03 Job Scheduler](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md#9-deep-dive-3-ровно-один-раз-на-практике), [Tier 2 · 4E · 04 Agents](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/04_Design%20an%20Agentic%20AI%20System/README.ru.md#7-deep-dive-1-цикл-агента-и-долговечное-выполнение), [Tier 2 · 4F · 02 Batch](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-[Планировщик задач](../03-distributed-job-scheduler/README_RU.md) запускает **отдельные** задачи по времени. Оркестратор workflow управляет **процессами из многих шагов** с зависимостями, повторами и состоянием, которое может жить от минут до месяцев.
+[Планировщик задач](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md) запускает **отдельные** задачи по времени. Оркестратор workflow управляет **процессами из многих шагов** с зависимостями, повторами и состоянием, которое может жить от минут до месяцев.
 
 На интервью под «оркестрацией workflow» скрываются два разных мира:
 
@@ -368,7 +368,7 @@ sequenceDiagram
     H->>A: Задача activity в очередь
 ```
 
-📘 **Durable execution**: код процесса — обычная функция, но каждое её взаимодействие с внешним миром (activity, таймер, сигнал) записывается в историю. После сбоя код выполняется заново, а результаты уже случившихся шагов берутся из истории — так восстанавливается всё состояние, включая локальные переменные. Это та же идея, что [долговечное выполнение агентов](../../4e-ai-ml-infra/04-agentic-system/README_RU.md#7-deep-dive-1-цикл-агента-и-долговечное-выполнение).
+📘 **Durable execution**: код процесса — обычная функция, но каждое её взаимодействие с внешним миром (activity, таймер, сигнал) записывается в историю. После сбоя код выполняется заново, а результаты уже случившихся шагов берутся из истории — так восстанавливается всё состояние, включая локальные переменные. Это та же идея, что [долговечное выполнение агентов](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/04_Design%20an%20Agentic%20AI%20System/README.ru.md#7-deep-dive-1-цикл-агента-и-долговечное-выполнение).
 
 | Преимущество | Почему |
 |:-------------|:-------|
@@ -421,7 +421,7 @@ sequenceDiagram
 
 > 🎤 «Activity списывает деньги. Воркер упал после списания, но до отчёта. Что произойдёт?»
 
-📘 Activity выполняется **хотя бы один раз**: если результат не записан в историю, движок повторит её. Поэтому activities с побочными эффектами должны быть **идемпотентными** — ключ `workflow_id + activity_id` передаётся платёжному сервису (как `run_id` в [планировщике](../03-distributed-job-scheduler/README_RU.md#9-deep-dive-3-ровно-один-раз-на-практике)).
+📘 Activity выполняется **хотя бы один раз**: если результат не записан в историю, движок повторит её. Поэтому activities с побочными эффектами должны быть **идемпотентными** — ключ `workflow_id + activity_id` передаётся платёжному сервису (как `run_id` в [планировщике](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md#9-deep-dive-3-ровно-один-раз-на-практике)).
 
 ### Тайм-ауты
 
@@ -438,7 +438,7 @@ sequenceDiagram
 |:--------|:-------|
 | Политика повторов с экспоненциальной задержкой | Временные ошибки |
 | **Неповторяемые ошибки** (бизнес-ошибки: «карта отклонена») | Не повторять, а обработать в коде процесса |
-| Компенсации | Откат выполненных шагов — сага (см. [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#13-движки-рабочих-процессов)) |
+| Компенсации | Откат выполненных шагов — сага (см. [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#13-движки-рабочих-процессов)) |
 | Пульс с прогрессом | Повтор долгой activity продолжает с сохранённого прогресса |
 
 ---
@@ -462,7 +462,7 @@ sequenceDiagram
 | Шард принадлежит одному хосту сервиса истории (членство, лизы) | Последовательная обработка событий процесса без конфликтов |
 | Событие и изменение состояния — **в одной транзакции** шарда | Согласованность |
 | **Очередь передачи** (transfer queue) в той же транзакции → затем в сервис очередей | Как outbox: задача не теряется и не создаётся без события |
-| **Очередь таймеров** с индексом по времени | Миллионы таймеров срабатывают вовремя (как в [планировщике](../03-distributed-job-scheduler/README_RU.md#7-deep-dive-1-поиск-задач-которым-пора-запускаться)) |
+| **Очередь таймеров** с индексом по времени | Миллионы таймеров срабатывают вовремя (как в [планировщике](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md#7-deep-dive-1-поиск-задач-которым-пора-запускаться)) |
 | Синхронная передача задачи ждущему воркеру | Минимальная задержка, если воркер уже опрашивает |
 | Воркеры забирают задачи сами | Обратное давление, воркеры у клиента в его сети |
 
@@ -519,8 +519,8 @@ sequenceDiagram
 |:-------|:-----------|
 | Ночные конвейеры данных с зависимостями и backfill | Airflow, Dagster |
 | Долгоживущие бизнес-процессы, саги, ожидание людей | Temporal, Cadence, Step Functions |
-| Непрерывная обработка событий | [Потоковая обработка](../01-stream-processing/README_RU.md) |
-| Одиночные задачи по расписанию | [Планировщик задач](../03-distributed-job-scheduler/README_RU.md) |
+| Непрерывная обработка событий | [Потоковая обработка](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) |
+| Одиночные задачи по расписанию | [Планировщик задач](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md) |
 
 ---
 
@@ -560,11 +560,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Саги и движки рабочих процессов | [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md) | Основа |
-| Уникальный запуск и идемпотентность | [Tier 2 · 4F · 03](../03-distributed-job-scheduler/README_RU.md) | Activities, таймеры |
-| Долговечное выполнение агентов | [Tier 2 · 4E · 04](../../4e-ai-ml-infra/04-agentic-system/README_RU.md) | Тот же принцип |
-| Пакетная обработка | [Tier 2 · 4F · 02](../02-batch-processing/README_RU.md) | Что запускают конвейеры |
-| Идемпотентность | [10-idempotency](../../../10-idempotency/README_RU.md) | Повторы шагов |
+| Саги и движки рабочих процессов | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md) | Основа |
+| Уникальный запуск и идемпотентность | [Tier 2 · 4F · 03](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md) | Activities, таймеры |
+| Долговечное выполнение агентов | [Tier 2 · 4E · 04](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/04_Design%20an%20Agentic%20AI%20System/README.ru.md) | Тот же принцип |
+| Пакетная обработка | [Tier 2 · 4F · 02](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md) | Что запускают конвейеры |
+| Идемпотентность | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.ru.md) | Повторы шагов |
 
 ### Новые понятия этой задачи
 
@@ -662,4 +662,4 @@ Step Functions — управляемый сервис, процесс опис�
 - Документация Apache Airflow: логическая дата, backfill, deferrable operators
 - Maxime Beauchemin, *Functional Data Engineering — a modern paradigm for batch data processing* (2018)
 - Uber Engineering, статьи о Cadence
-- Тема [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md)
+- Тема [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md)

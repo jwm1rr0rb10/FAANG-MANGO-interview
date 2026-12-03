@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 09. A Real-Time ML Inference Service (10M RPS, < 10 ms)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** a 10 ms latency budget and tail latency under fan-out, CPU or GPU, model runtimes, dynamic batching, model optimization (quantization, distillation, compilation), huge embedding tables, rolling out and hot-swapping models, scaling and packing models onto GPUs, overload protection and fallback responses, monitoring
-> **Builds on:** [Tier 2 · 4E · 01 LLM Serving](../01-llm-serving/README.md#9-deep-dive-3-batching-and-scheduling) (batching on GPUs), [Tier 2 · 4E · 08 Feature Store](../08-feature-store/README.md#12-deep-dive-6-the-online-store-and-serving), [Tier 2 · 4D · 07 RTB](../../4d-ecommerce-fintech/07-ad-auction-rtb/README.md#6-deep-dive-1-the-latency-budget), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [01-scaling-basics](../../../01-scaling-basics/README.md)
+> **Builds on:** [Tier 2 · 4E · 01 LLM Serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#9-deep-dive-3-batching-and-scheduling) (batching on GPUs), [Tier 2 · 4E · 08 Feature Store](../08_Design%20a%20Feature%20Store/README.md#12-deep-dive-6-the-online-store-and-serving), [Tier 2 · 4D · 07 RTB](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/07_Design%20an%20Ad%20Auction%20or%20Real-Time%20Bidding%20System/README.md#6-deep-dive-1-the-latency-budget), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [LLM serving](../01-llm-serving/README.md) a request lasted seconds. Here we have **classic models** (feed ranking, ad CTR, anti-fraud, search) that are called **millions of times per second** and must respond within **milliseconds**. It's a different regime: every millisecond and every percent of hardware utilization costs money, and tail latency at p99 decides whether the whole product fits its budget.
+In [LLM serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) a request lasted seconds. Here we have **classic models** (feed ranking, ad CTR, anti-fraud, search) that are called **millions of times per second** and must respond within **milliseconds**. It's a different regime: every millisecond and every percent of hardware utilization costs money, and tail latency at p99 decides whether the whole product fits its budget.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -326,7 +326,7 @@ The trade-off:    throughput ×16, latency +1–2 ms
 | Priority queues | Requests with short deadlines go first |
 | A batch of candidates within a request | Ranking 200 candidates is already a natural batch |
 
-📘 It's the same principle as in [LLM serving](../01-llm-serving/README.md#9-deep-dive-3-batching-and-scheduling): one access to the model's weights serves many inputs. The difference is that here a call is a single step, with no step-by-step generation, so classic dynamic batching suffices.
+📘 It's the same principle as in [LLM serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#9-deep-dive-3-batching-and-scheduling): one access to the model's weights serves many inputs. The difference is that here a call is a single step, with no step-by-step generation, so classic dynamic batching suffices.
 
 ---
 
@@ -472,7 +472,7 @@ flowchart LR
 | The share of missing features | Feature store problems |
 | Online product metrics per version | CTR, conversion |
 
-📘 The prediction log (a sample of requests with their features and responses) is used for drift monitoring and as training data — aligned with the [feature store](../08-feature-store/README.md#10-deep-dive-4-offlineonline-consistency)'s served-feature log.
+📘 The prediction log (a sample of requests with their features and responses) is used for drift monitoring and as training data — aligned with the [feature store](../08_Design%20a%20Feature%20Store/README.md#10-deep-dive-4-offlineonline-consistency)'s served-feature log.
 
 ---
 
@@ -512,11 +512,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Batching on GPUs | [Tier 2 · 4E · 01](../01-llm-serving/README.md) | Dynamic batching |
-| Online features | [Tier 2 · 4E · 08](../08-feature-store/README.md) | Features on the critical path |
-| A latency budget | [Tier 2 · 4D · 07](../../4d-ecommerce-fintech/07-ad-auction-rtb/README.md) | Milliseconds |
-| Hedging, load shedding | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | Tail latency and overload |
-| Load balancing | [01-scaling-basics](../../../01-scaling-basics/README.md) | By the fewest outstanding requests |
+| Batching on GPUs | [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) | Dynamic batching |
+| Online features | [Tier 2 · 4E · 08](../08_Design%20a%20Feature%20Store/README.md) | Features on the critical path |
+| A latency budget | [Tier 2 · 4D · 07](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/07_Design%20an%20Ad%20Auction%20or%20Real-Time%20Bidding%20System/README.md) | Milliseconds |
+| Hedging, load shedding | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | Tail latency and overload |
+| Load balancing | [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md) | By the fewest outstanding requests |
 
 ### New terms in this problem
 
@@ -554,7 +554,7 @@ Options: optimization (quantization, distillation, compilation); a cascade — a
 <details>
 <summary><b>How do you run A/B tests of models?</b></summary>
 
-Route traffic by user (stable for the experiment's duration) to different versions; the version is recorded in the prediction log and the product's events; analyze online metrics with proper statistics (see [the recommender system](../07-recommender-system/README.md#13-deep-dive-7-evaluation-and-ab-tests)).
+Route traffic by user (stable for the experiment's duration) to different versions; the version is recorded in the prediction log and the product's events; analyze online metrics with proper statistics (see [the recommender system](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.md#13-deep-dive-7-evaluation-and-ab-tests)).
 </details>
 
 <details>
@@ -614,4 +614,4 @@ Small quantized models (Core ML, TensorFlow Lite, ONNX Runtime Mobile) ship with
 - Naumov et al., *Deep Learning Recommendation Model for Personalization and Recommendation Systems* (DLRM, 2019)
 - NVIDIA Triton Inference Server and TensorRT documentation
 - ONNX Runtime documentation
-- The [Tier 2 · 4E · 01](../01-llm-serving/README.md) and [Tier 2 · 4E · 08](../08-feature-store/README.md) walkthroughs
+- The [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) and [Tier 2 · 4E · 08](../08_Design%20a%20Feature%20Store/README.md) walkthroughs

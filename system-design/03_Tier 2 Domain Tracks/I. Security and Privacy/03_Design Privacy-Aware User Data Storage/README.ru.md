@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** инвентаризация и классификация персональных данных, происхождение данных, минимизация, шифрование полей с ключом на пользователя, токенизация, поиск по зашифрованным полям, криптоудаление, оркестрация запросов субъектов данных (удаление и выгрузка) по сотням систем, доступ по цели и журнал доступа, локализация данных в региональных ячейках, согласия и сроки хранения, псевдонимизация, логи, аналитика, ML и реакция на утечки
-> **Опирается на:** [Tier 2 · 4I · 02 Secrets](../02-secrets-management/README_RU.md#12-deep-dive-6-шифрование-как-сервис-и-pki) (конвертное шифрование, ключи данных), [Tier 2 · 4F · 04 Workflow](../../4f-data-processing/04-workflow-orchestration/README_RU.md), [Tier 2 · 4G · 08 Multi-tenant](../../4g-networking-reliability/08-multi-tenant-saas/README_RU.md#11-deep-dive-5-жизненный-цикл-арендатора) (криптоудаление, ячейки), [Tier 2 · 4H · 02 Logs](../../4h-observability/02-log-aggregation/README_RU.md#13-deep-dive-7-мультиарендность-безопасность-и-приватность), [Tier 2 · 4G · 05 DR](../../4g-networking-reliability/05-disaster-recovery/README_RU.md)
+> **Опирается на:** [Tier 2 · 4I · 02 Secrets](../02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md#12-deep-dive-6-шифрование-как-сервис-и-pki) (конвертное шифрование, ключи данных), [Tier 2 · 4F · 04 Workflow](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md), [Tier 2 · 4G · 08 Multi-tenant](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md#11-deep-dive-5-жизненный-цикл-арендатора) (криптоудаление, ячейки), [Tier 2 · 4H · 02 Logs](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md#13-deep-dive-7-мультиарендность-безопасность-и-приватность), [Tier 2 · 4G · 05 DR](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md)
 
 ---
 
@@ -360,7 +360,7 @@ flowchart LR
 
 | Решение | Почему |
 |:--------|:-------|
-| **Оркестратор рабочих процессов** (долговечное выполнение) | Процесс длится дни, переживает сбои, повторяет шаги (см. [workflow](../../4f-data-processing/04-workflow-orchestration/README_RU.md)) |
+| **Оркестратор рабочих процессов** (долговечное выполнение) | Процесс длится дни, переживает сбои, повторяет шаги (см. [workflow](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md)) |
 | Список систем — **из каталога** данных | Не забыть систему |
 | **Идемпотентный контракт** delete | Повторы безопасны |
 | Статусы: выполнено / запланировано до даты / нет данных | Честная картина, в том числе для неизменяемых хранилищ |
@@ -412,7 +412,7 @@ flowchart LR
 | Решение | Как |
 |:--------|:----|
 | **Домашний регион** пользователя | Определяется при регистрации (страна), хранится в глобальном каталоге: user_id → регион |
-| **Региональные ячейки** | Профиль, контент, ключи пользователя и их бэкапы — только в ячейках региона (см. [ячейки](../../4g-networking-reliability/08-multi-tenant-saas/README_RU.md#9-deep-dive-3-маршрутизация-и-размещение-арендаторов)) |
+| **Региональные ячейки** | Профиль, контент, ключи пользователя и их бэкапы — только в ячейках региона (см. [ячейки](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md#9-deep-dive-3-маршрутизация-и-размещение-арендаторов)) |
 | Глобальный каталог без персональных данных | Только псевдонимный id и регион |
 | Межрегиональные запросы | Сервис в другом регионе обращается к домашнему региону за данными, а не копирует их к себе |
 | **KMS в каждом регионе** | Ключи не покидают юрисдикцию |
@@ -456,7 +456,7 @@ flowchart LR
 
 | Область | Решение |
 |:--------|:--------|
-| **Логи** | Минимум персональных данных, маскирование в конвейере, короткие сроки (см. [логи](../../4h-observability/02-log-aggregation/README_RU.md#13-deep-dive-7-мультиарендность-безопасность-и-приватность)) |
+| **Логи** | Минимум персональных данных, маскирование в конвейере, короткие сроки (см. [логи](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md#13-deep-dive-7-мультиарендность-безопасность-и-приватность)) |
 | **Озеро данных** | Псевдонимные идентификаторы, чувствительные поля зашифрованы, удаление по строкам и уплотнение |
 | **ML** | Наборы обучения с версиями и происхождением; удалённые пользователи исключаются из следующих обучений |
 | Тестовые среды | Никаких продакшен-данных — синтетические или анонимизированные |
@@ -518,11 +518,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Конвертное шифрование, ключи данных | [Tier 2 · 4I · 02](../02-secrets-management/README_RU.md) | Ключ на пользователя |
-| Долговечное выполнение | [Tier 2 · 4F · 04](../../4f-data-processing/04-workflow-orchestration/README_RU.md) | Оркестрация удаления |
-| Ячейки, криптоудаление арендаторов | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README_RU.md) | Регионы и удаление |
-| Маскирование в логах | [Tier 2 · 4H · 02](../../4h-observability/02-log-aggregation/README_RU.md) | Логи |
-| Бэкапы | [Tier 2 · 4G · 05](../../4g-networking-reliability/05-disaster-recovery/README_RU.md) | Неизменяемые копии |
+| Конвертное шифрование, ключи данных | [Tier 2 · 4I · 02](../02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md) | Ключ на пользователя |
+| Долговечное выполнение | [Tier 2 · 4F · 04](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md) | Оркестрация удаления |
+| Ячейки, криптоудаление арендаторов | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md) | Регионы и удаление |
+| Маскирование в логах | [Tier 2 · 4H · 02](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md) | Логи |
+| Бэкапы | [Tier 2 · 4G · 05](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md) | Неизменяемые копии |
 
 ### Новые понятия этой задачи
 
@@ -621,4 +621,4 @@ flowchart LR
 - Meta Engineering, статьи о системе удаления данных (Deletion Framework) и об инфраструктуре приватности
 - Uber / LinkedIn Engineering — статьи о каталогах данных и происхождении (lineage)
 - PCI DSS: токенизация и сокращение зоны действия
-- Разбор [Tier 2 · 4I · 02 Secrets](../02-secrets-management/README_RU.md)
+- Разбор [Tier 2 · 4I · 02 Secrets](../02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md)

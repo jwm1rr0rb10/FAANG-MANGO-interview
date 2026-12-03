@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 3 · 05. A High-Performance Computing Cluster
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** how HPC differs from cloud distributed systems, the MPI model and domain decomposition, strong and weak scaling (Amdahl and Gustafson), a low-latency interconnect (RDMA, kernel bypass, fat-tree and dragonfly topologies, adaptive routing), collective operations and the α–β model, OS noise, a batch scheduler (queues, backfilling, fair-share, topology-aware placement), a parallel file system and burst buffers, failures at scale and checkpoint/restart (Young's formula), the node and software environment (NUMA, pinning, modules, containers), power and cooling, HPC in the cloud
-> **Builds on:** [Tier 2 · 4E · 11 GPU Cluster](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#8-deep-dive-2-topology-and-fragmentation), [Tier 2 · 4E · 10 LLM Training](../../tier-2/4e-ai-ml-infra/10-llm-training-platform/README.md#9-deep-dive-3-failures-and-checkpoints), [Tier 2 · 4C · 05 Distributed FS](../../tier-2/4c-storage-databases/05-distributed-file-system/README.md), [Tier 2 · 4F · 03 Job Scheduler](../../tier-2/4f-data-processing/03-distributed-job-scheduler/README.md#12-deep-dive-6-priorities-fairness-and-preemption), [Tier 2 · 4J · 05 Safety-critical](../../tier-2/4j-spacex-tesla/05-safety-critical-control/README.md)
+> **Builds on:** [Tier 2 · 4E · 11 GPU Cluster](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#8-deep-dive-2-topology-and-fragmentation), [Tier 2 · 4E · 10 LLM Training](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md#9-deep-dive-3-failures-and-checkpoints), [Tier 2 · 4C · 05 Distributed FS](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.md), [Tier 2 · 4F · 03 Job Scheduler](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md#12-deep-dive-6-priorities-fairness-and-preemption), [Tier 2 · 4J · 05 Safety-critical](../../03_Tier%202%20Domain%20Tracks/J.%20SpaceX%20and%20Tesla%20Specific/05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md)
 
 ---
 
@@ -336,7 +336,7 @@ Within a node — threads (OpenMP) or GPUs (CUDA); across nodes — MPI. Fewer M
 - **Job isolation**: placing a job within a few switch groups reduces mutual interference (§10).
 
 > [!TIP]
-> Compare with a [GPU cluster for training](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#8-deep-dive-2-topology-and-fragmentation): RDMA and topology-aware placement there too, but large gradient allreduces dominate. Classic HPC has more small neighbour exchanges, so latency matters more.
+> Compare with a [GPU cluster for training](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#8-deep-dive-2-topology-and-fragmentation): RDMA and topology-aware placement there too, but large gradient allreduces dominate. Classic HPC has more small neighbour exchanges, so latency matters more.
 
 ---
 
@@ -362,7 +362,7 @@ Switches can perform the reduction themselves (for example, SHARP in InfiniBand)
 
 ### OS noise and jitter
 
-📘 **Why a background process on one node slows the whole job.** Before a collective, every rank waits for the slowest. If a monitoring daemon wakes up for 1 ms once a second on every node, then with 5,000 nodes nearly every step has at least one delayed node. One node's delays become everyone's delay — the same effect as the [fan-out tail](../01-google-search/README.md#10-deep-dive-4-sharding-and-serving-a-query) in search.
+📘 **Why a background process on one node slows the whole job.** Before a collective, every rank waits for the slowest. If a monitoring daemon wakes up for 1 ms once a second on every node, then with 5,000 nodes nearly every step has at least one delayed node. One node's delays become everyone's delay — the same effect as the [fan-out tail](../01_Design%20Google%20Search%20%28full%20engine%29/README.md#10-deep-dive-4-sharding-and-serving-a-query) in search.
 
 Fighting noise:
 - a minimal OS on compute nodes, no extra daemons;
@@ -411,7 +411,7 @@ fair-share: the more a group has used relative to its share, the lower its prior
 ```
 
 - Group quotas are shares of the cluster and/or a node-hour budget per period.
-- Overspending does not forbid running, it lowers priority: free nodes must not sit idle ([fairness](../../tier-2/4f-data-processing/03-distributed-job-scheduler/README.md#12-deep-dive-6-priorities-fairness-and-preemption)).
+- Overspending does not forbid running, it lowers priority: free nodes must not sit idle ([fairness](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md#12-deep-dive-6-priorities-fairness-and-preemption)).
 - QOS: "urgent" jobs (say, an operational weather forecast) with a guaranteed start.
 
 ### Topology-aware placement
@@ -420,7 +420,7 @@ A job is best placed **compactly**: in the fewest switch groups (dragonfly) or u
 
 ### Preemption
 
-In HPC preemption is rare and expensive (a job loses progress since its last checkpoint). It is used for urgent jobs or in "preemptible" queues at a lower price — like [preemption in a GPU cluster](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#10-deep-dive-4-preemption-and-checkpoints).
+In HPC preemption is rare and expensive (a job loses progress since its last checkpoint). It is used for urgent jobs or in "preemptible" queues at a lower price — like [preemption in a GPU cluster](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#10-deep-dive-4-preemption-and-checkpoints).
 
 ---
 
@@ -436,7 +436,7 @@ In HPC preemption is rare and expensive (a job loses progress since its last che
 | **Object servers (OSS/OST)** | Store file data in stripes |
 | **Client on the nodes** | Gets a file's layout from the MDS, then reads/writes directly to the OSSs in parallel |
 
-**Striping**: a file is split into stripes spread across many OSTs. A large file is written to every server at once — bandwidth adds up. It resembles a [distributed FS](../../tier-2/4c-storage-databases/05-distributed-file-system/README.md), but with POSIX semantics and optimized for many clients writing one file in parallel.
+**Striping**: a file is split into stripes spread across many OSTs. A large file is written to every server at once — bandwidth adds up. It resembles a [distributed FS](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.md), but with POSIX semantics and optimized for many clients writing one file in parallel.
 
 ### The bottleneck — metadata
 
@@ -623,12 +623,12 @@ Hundreds of groups want different compilers, MPI versions and libraries (BLAS, F
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Gang scheduling, topology, preemption | [Tier 2 · 4E · 11](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md) | Scheduling and placement |
-| Training checkpoints, failures | [Tier 2 · 4E · 10](../../tier-2/4e-ai-ml-infra/10-llm-training-platform/README.md) | Checkpoint/restart |
-| Distributed FS | [Tier 2 · 4C · 05](../../tier-2/4c-storage-databases/05-distributed-file-system/README.md) | The parallel FS |
-| Priorities and fairness | [Tier 2 · 4F · 03](../../tier-2/4f-data-processing/03-distributed-job-scheduler/README.md) | Fair-share |
-| Fan-out tail latency | [Tier 3 · 01](../01-google-search/README.md) | OS noise |
-| Determinism and real time | [Tier 2 · 4J · 05](../../tier-2/4j-spacex-tesla/05-safety-critical-control/README.md) | Node predictability |
+| Gang scheduling, topology, preemption | [Tier 2 · 4E · 11](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md) | Scheduling and placement |
+| Training checkpoints, failures | [Tier 2 · 4E · 10](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md) | Checkpoint/restart |
+| Distributed FS | [Tier 2 · 4C · 05](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.md) | The parallel FS |
+| Priorities and fairness | [Tier 2 · 4F · 03](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md) | Fair-share |
+| Fan-out tail latency | [Tier 3 · 01](../01_Design%20Google%20Search%20%28full%20engine%29/README.md) | OS noise |
+| Determinism and real time | [Tier 2 · 4J · 05](../../03_Tier%202%20Domain%20Tracks/J.%20SpaceX%20and%20Tesla%20Specific/05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.md) | Node predictability |
 
 ### New terms in this problem
 
@@ -732,4 +732,4 @@ Profile it: where does time go — computation, exchanges, waiting, I/O. Typical
 - Young, *A First Order Approximation to the Optimum Checkpoint Interval* (1974); Daly, *A Higher Order Estimate of the Optimum Checkpoint Interval for Restart Dumps* (2006)
 - Petrini, Kerbyson, Pakin, *The Case of the Missing Supercomputer Performance* (SC 2003) — OS noise
 - Slurm documentation (backfill, fair-share, topology) and Lustre documentation (striping)
-- The walkthroughs [Tier 2 · 4E · 11](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md) and [Tier 2 · 4E · 10](../../tier-2/4e-ai-ml-infra/10-llm-training-platform/README.md)
+- The walkthroughs [Tier 2 · 4E · 11](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md) and [Tier 2 · 4E · 10](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md)

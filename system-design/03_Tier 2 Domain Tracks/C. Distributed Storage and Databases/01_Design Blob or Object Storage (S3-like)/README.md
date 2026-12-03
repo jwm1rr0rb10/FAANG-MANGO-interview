@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4C · 01. Object Storage (like S3)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** separating the metadata plane from the data plane, the write and read paths, erasure coding versus replication, the "11 nines" durability math and correlated failures, strong read-after-write consistency, metadata at scale and prefix listing, multipart upload, small objects, integrity and repair, storage classes, cross-region replication, security
-> **Builds on:** [14-storage-types](../../../14-storage-types/README.md), [06-partitioning](../../../06-partitioning/README.md#3-strategies-range-hash-directory-geo), [08-consensus](../../../08-consensus/README.md), [Tier 1 · 10 Dropbox](../../../tier-1/10-dropbox-google-drive/README.md#8-deep-dive-2-dedup-and-the-block-store), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md)
+> **Builds on:** [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md#3-strategies-range-hash-directory-geo), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md), [Tier 1 · 10 Dropbox](../../../02_Tier%201%20Core%20Classic/10_Design%20Dropbox%20or%20Google%20Drive/README.md#8-deep-dive-2-dedup-and-the-block-store), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md)
 
 ---
 
@@ -389,7 +389,7 @@ PUT /bucket/config.json If-Match: "etag-17"   ← write only if the version hasn
 
 ### Sharding by range
 
-📘 Prefix listing requires keys to be **ordered**. So metadata is sharded **by `(bucket, key)` range**, not by hash (see [06-partitioning](../../../06-partitioning/README.md#3-strategies-range-hash-directory-geo)):
+📘 Prefix listing requires keys to be **ordered**. So metadata is sharded **by `(bucket, key)` range**, not by hash (see [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md#3-strategies-range-hash-directory-geo)):
 
 ```
 Shard 1:  photos/ … photos/2026/06/
@@ -588,11 +588,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Blobs + metadata, erasure coding, storage classes | [14-storage-types](../../../14-storage-types/README.md) | The basis of the store |
-| Range sharding | [06-partitioning](../../../06-partitioning/README.md#3-strategies-range-hash-directory-geo) | Metadata and listing |
-| Consensus | [08-consensus](../../../08-consensus/README.md) | Strongly consistent metadata |
-| Content addressing and garbage collection | [Tier 1 · 10](../../../tier-1/10-dropbox-google-drive/README.md) | Blocks and reference counts |
-| Merkle trees, replica repair | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md) | Reconciliation and repair |
+| Blobs + metadata, erasure coding, storage classes | [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md) | The basis of the store |
+| Range sharding | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md#3-strategies-range-hash-directory-geo) | Metadata and listing |
+| Consensus | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Strongly consistent metadata |
+| Content addressing and garbage collection | [Tier 1 · 10](../../../02_Tier%201%20Core%20Classic/10_Design%20Dropbox%20or%20Google%20Drive/README.md) | Blocks and reference counts |
+| Merkle trees, replica repair | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md) | Reconciliation and repair |
 
 ### New terms in this problem
 
@@ -691,4 +691,4 @@ For analytics — yes: table formats (Apache Iceberg, Delta Lake) keep data in P
 - Beaver et al., *Finding a Needle in Haystack: Facebook's Photo Storage* (OSDI 2010)
 - Newcombe et al., *How Amazon Web Services Uses Formal Methods* (CACM 2015)
 - Calder et al., *Windows Azure Storage: A Highly Available Cloud Storage Service with Strong Consistency* (SOSP 2011)
-- The [14-storage-types](../../../14-storage-types/README.md) topic
+- The [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md) topic

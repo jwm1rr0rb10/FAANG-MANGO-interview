@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4C · 04. A Wide-Column Database (Cassandra / Bigtable)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** the wide-column data model (row keys, column families, versions, partition keys and clustering columns), query-first modeling, the LSM engine on a node (log, memtable, SSTables, indexes and Bloom filters), the read path, compaction strategies and write/read/space amplification, tombstones and TTLs, the Bigtable architecture (master, tablet servers, a distributed file system), splitting and merging tablets, hot keys and row key design
-> **Builds on:** [04-databases](../../../04-databases/README.md#7-b-tree-vs-lsm-tree), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md) (the ring, quorums, repair), [Tier 2 · 4C · 02 Coordination](../02-coordination-service/README.md), [Tier 2 · 4C · 01 Object Storage](../01-object-storage-s3/README.md), [06-partitioning](../../../06-partitioning/README.md#8-hot-partitions-and-skew)
+> **Builds on:** [04-databases](../../../01_Fundamentals/04_Databases/README.md#7-b-tree-vs-lsm-tree), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md) (the ring, quorums, repair), [Tier 2 · 4C · 02 Coordination](../02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md), [Tier 2 · 4C · 01 Object Storage](../01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md#8-hot-partitions-and-skew)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-Wide-column databases (Bigtable, HBase, Cassandra, ScyllaDB) store petabytes and accept millions of writes per second: Discord's messages, feeds, metrics, search indexes. In [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md) we covered the **distributed** side (the ring, quorums, conflicts, repair). Here the focus is on two other things:
+Wide-column databases (Bigtable, HBase, Cassandra, ScyllaDB) store petabytes and accept millions of writes per second: Discord's messages, feeds, metrics, search indexes. In [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md) we covered the **distributed** side (the ring, quorums, conflicts, repair). Here the focus is on two other things:
 
 1. **The data model** — how "wide" rows work and why data must be modeled around queries;
 2. **Storage on a node** — the LSM tree, SSTables, compaction and their trade-offs — plus **the Bigtable architecture**, with a master and tablets, as an alternative to a leaderless ring.
@@ -196,7 +196,7 @@ CREATE TABLE messages (
 | **The partition key** `(channel_id, bucket)` | Determines the nodes (a hash on the ring); all of a partition's rows live together |
 | **Clustering columns** `message_id` | The order of rows **within** the partition; a range read and "the latest N" are one sequential read |
 
-📘 A "wide" row is a partition with many ordered rows inside. That's exactly how [Discord stores messages](../../../tier-1/06-chat-system/README.md#9-deep-dive-3-storing-history): a channel + a time bucket as the partition.
+📘 A "wide" row is a partition with many ordered rows inside. That's exactly how [Discord stores messages](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#9-deep-dive-3-storing-history): a channel + a time bucket as the partition.
 
 ---
 
@@ -262,7 +262,7 @@ flowchart LR
 | Range queries over row keys | Yes | Only within a partition |
 | A server failure | Tablets are quickly reassigned (the data is already in the FS) | Replicas keep serving |
 
-📘 Cassandra's distributed side is covered in [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md). Below is what the two share: **storage on a node**, then the Bigtable architecture.
+📘 Cassandra's distributed side is covered in [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md). Below is what the two share: **storage on a node**, then the Bigtable architecture.
 
 ---
 
@@ -287,7 +287,7 @@ flowchart LR
 | **An SSTable** | A sorted, immutable file; the write is sequential — the disk runs at full speed |
 | The log is deleted after the flush | Its data is already in the SSTable |
 
-📘 **Why it's fast.** A write never modifies data in place and never reads the disk: an append to the log + an insert into memory. A comparison with B-trees is in [04-databases](../../../04-databases/README.md#7-b-tree-vs-lsm-tree).
+📘 **Why it's fast.** A write never modifies data in place and never reads the disk: an append to the log + an insert into memory. A comparison with B-trees is in [04-databases](../../../01_Fundamentals/04_Databases/README.md#7-b-tree-vs-lsm-tree).
 
 | Log setting | Trade-off |
 |:------------|:----------|
@@ -386,7 +386,7 @@ Leveled:
 | Problem | Why | Solution |
 |:--------|:----|:---------|
 | **Lots of tombstones** in a partition | Reading "the latest N" must scan past thousands of deletion markers — slow (Cassandra has a threshold beyond which the query is aborted) | Don't model a queue as a table with deletes; TTLs and time-window compaction |
-| **Resurrected data** | In a distributed database a tombstone is kept for a limited time (`gc_grace_seconds`); a replica that missed the delete for longer will bring the old value back | Repair more often than tombstones expire (see [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#12-deep-dive-7-the-storage-engine-on-a-node)) |
+| **Resurrected data** | In a distributed database a tombstone is kept for a limited time (`gc_grace_seconds`); a replica that missed the delete for longer will bring the old value back | Repair more often than tombstones expire (see [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#12-deep-dive-7-the-storage-engine-on-a-node)) |
 | Deleting large ranges | A tombstone per cell — enormous | A range or partition tombstone |
 
 ### TTLs
@@ -459,7 +459,7 @@ The client caches locations; on a miss or a "tablet moved" error, it rereads
 | **A merge** | Adjacent tablets are small | The master merges them |
 | **A move** | Load balancing | The master reassigns the tablet to another server (fast — the data is in the FS) |
 
-📘 It's the same idea as object storage metadata ([4C · 01](../01-object-storage-s3/README.md#10-deep-dive-4-metadata-at-scale-and-listing)): range sharding with automatic splitting of hot ranges.
+📘 It's the same idea as object storage metadata ([4C · 01](../01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md#10-deep-dive-4-metadata-at-scale-and-listing)): range sharding with automatic splitting of hot ranges.
 
 ---
 
@@ -557,11 +557,11 @@ The client caches locations; on a miss or a "tablet moved" error, it rereads
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| B-tree versus LSM | [04-databases](../../../04-databases/README.md#7-b-tree-vs-lsm-tree) | The storage engine |
-| The ring, quorums, repair | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md) | Cassandra's distributed side |
-| A coordination service | [Tier 2 · 4C · 02](../02-coordination-service/README.md) | Chubby in Bigtable |
-| Distributed storage with replication | [Tier 2 · 4C · 01](../01-object-storage-s3/README.md) | GFS/Colossus underneath Bigtable |
-| Hot partitions | [06-partitioning](../../../06-partitioning/README.md#8-hot-partitions-and-skew) | Row key design |
+| B-tree versus LSM | [04-databases](../../../01_Fundamentals/04_Databases/README.md#7-b-tree-vs-lsm-tree) | The storage engine |
+| The ring, quorums, repair | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md) | Cassandra's distributed side |
+| A coordination service | [Tier 2 · 4C · 02](../02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) | Chubby in Bigtable |
+| Distributed storage with replication | [Tier 2 · 4C · 01](../01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | GFS/Colossus underneath Bigtable |
+| Hot partitions | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md#8-hot-partitions-and-skew) | Row key design |
 
 ### New terms in this problem
 

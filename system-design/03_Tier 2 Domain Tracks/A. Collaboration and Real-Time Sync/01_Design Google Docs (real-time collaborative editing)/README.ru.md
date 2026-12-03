@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~6–7 ч
 > **Ключевые аспекты:** почему одновременные правки расходятся, Operational Transformation (OT), CRDT (Yjs, Automerge), сервер документа как единый источник порядка, журнал операций и снимки, курсоры и presence, офлайн-правки, история версий, форматированный текст и комментарии, права доступа
-> **Опирается на:** [12-communication](../../../12-communication/README_RU.md#8-масштабирование-websocket), [07-consistency-models](../../../07-consistency-models/README_RU.md), [08-consensus](../../../08-consensus/README_RU.md#9-лизы-и-выбор-лидера-для-приложений), [Tier 1 · 06 Chat](../../../tier-1/06-chat-system/README_RU.md#8-deep-dive-2-отправка-сообщения-и-порядок), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README_RU.md#8-deep-dive-3-версии-и-конфликты) (CRDT)
+> **Опирается на:** [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#8-масштабирование-websocket), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#9-лизы-и-выбор-лидера-для-приложений), [Tier 1 · 06 Chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.ru.md#8-deep-dive-2-отправка-сообщения-и-порядок), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md#8-deep-dive-3-версии-и-конфликты) (CRDT)
 
 ---
 
@@ -436,7 +436,7 @@ sequenceDiagram
 | Механизм | Зачем |
 |:---------|:------|
 | Правка подтверждается **только после записи в журнал** | После падения владельца ничего подтверждённого не потеряно |
-| **Эпоха аренды** в записи журнала (условная запись) | Если старый владелец «проснулся», его записи с устаревшей эпохой отклоняются — fencing (см. [08-consensus](../../../08-consensus/README_RU.md#10-split-brain-и-fencing-токены)) |
+| **Эпоха аренды** в записи журнала (условная запись) | Если старый владелец «проснулся», его записи с устаревшей эпохой отклоняются — fencing (см. [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#10-split-brain-и-fencing-токены)) |
 | Идемпотентность по `client_id` + `seq` | Повторная отправка неподтверждённых правок не дублирует их |
 
 ### Популярный документ
@@ -559,7 +559,7 @@ sequenceDiagram
 | **Якорь комментария** | Диапазон текста; позиции трансформируются вместе с правками (или привязаны к идентификаторам символов в CRDT) |
 | Текст под комментарием удалён | Комментарий помечается «потерявшим якорь» и остаётся в списке |
 | **Режим предложений** | Правки помечаются как предложения: видны другим, но становятся частью текста только после принятия |
-| Ветки ответов и уведомления | Обычный CRUD + уведомления упомянутым (см. [Tier 1 · 05](../../../tier-1/05-notification-system/README_RU.md)) |
+| Ветки ответов и уведомления | Обычный CRUD + уведомления упомянутым (см. [Tier 1 · 05](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.ru.md)) |
 
 ### Права доступа
 
@@ -609,11 +609,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| WebSocket-шлюзы | [12-communication](../../../12-communication/README_RU.md#8-масштабирование-websocket) | Сессии редактирования |
-| Аренды и fencing | [08-consensus](../../../08-consensus/README_RU.md#9-лизы-и-выбор-лидера-для-приложений) | Владелец документа |
-| Порядок от владельца сущности | [Tier 1 · 06](../../../tier-1/06-chat-system/README_RU.md#8-deep-dive-2-отправка-сообщения-и-порядок) | Ревизии документа как seq чата |
-| CRDT | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README_RU.md#8-deep-dive-3-версии-и-конфликты) | Слияние без центрального порядка |
-| Модели консистентности | [07-consistency-models](../../../07-consistency-models/README_RU.md) | Сходимость (strong eventual consistency) |
+| WebSocket-шлюзы | [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#8-масштабирование-websocket) | Сессии редактирования |
+| Аренды и fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#9-лизы-и-выбор-лидера-для-приложений) | Владелец документа |
+| Порядок от владельца сущности | [Tier 1 · 06](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.ru.md#8-deep-dive-2-отправка-сообщения-и-порядок) | Ревизии документа как seq чата |
+| CRDT | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.ru.md#8-deep-dive-3-версии-и-конфликты) | Слияние без центрального порядка |
+| Модели консистентности | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md) | Сходимость (strong eventual consistency) |
 
 ### Новые понятия этой задачи
 
@@ -661,7 +661,7 @@ Figma редактирует не текст, а дерево объектов �
 <details>
 <summary><b>Как реализовать поиск по документам?</b></summary>
 
-Асинхронно: поток ревизий из журнала → индексатор периодически берёт актуальный текст документа (из снимка + хвоста) и обновляет поисковый индекс с учётом прав доступа (см. [15-search-basics](../../../15-search-basics/README_RU.md)).
+Асинхронно: поток ревизий из журнала → индексатор периодически берёт актуальный текст документа (из снимка + хвоста) и обновляет поисковый индекс с учётом прав доступа (см. [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md)).
 </details>
 
 ---

@@ -6,6 +6,9 @@
 > **Level:** Hard · **Interview time:** 45 min · **Study time:** ~5 h
 > **Where it's asked:** "Design a distributed lock service / Chubby / ZooKeeper", and as a deep dive in problems about schedulers, leader election and shard metadata
 
+> [!NOTE]
+> The full version of this problem, with a hierarchical namespace, watches and recipes, is [Tier 2 · 4C · 02 Distributed Lock and Coordination Service](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md). This walkthrough focuses on the consensus layer: Raft, leases, fencing tokens and split brain. Study it first, then read the Tier 2 walkthrough as an extension rather than learning the same problem twice.
+
 ---
 
 ## 🗺️ How to Read This Walkthrough

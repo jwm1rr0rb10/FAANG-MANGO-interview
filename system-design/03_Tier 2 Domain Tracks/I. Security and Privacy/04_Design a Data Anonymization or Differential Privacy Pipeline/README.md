@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4I · 04. An Anonymization and Differential Privacy Pipeline
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** why removing names doesn't anonymize (quasi-identifiers, linkage and differencing attacks), k-anonymity, l-diversity and their limits, the definition of differential privacy and the meaning of ε, sensitivity and the Laplace mechanism, bounding a user's contribution, partition selection, the privacy budget and composition, the central and local models (randomized response), DP in machine learning (DP-SGD), synthetic data and clean rooms, the platform's architecture and governance
-> **Builds on:** [Tier 2 · 4I · 03 Privacy Store](../03-privacy-data-store/README.md#13-deep-dive-7-consent-purposes-and-retention) (pseudonymization), [Tier 2 · 4F · 05 Clickstream](../../4f-data-processing/05-clickstream-analytics/README.md#13-deep-dive-7-privacy-and-deleting-data), [Tier 2 · 4G · 07 Experimentation](../../4g-networking-reliability/07-experimentation-platform/README.md#11-deep-dive-5-experiment-statistics) (statistics, variance), [Tier 2 · 4F · 02 Batch](../../4f-data-processing/02-batch-processing/README.md), [Tier 2 · 4E · 10 Training](../../4e-ai-ml-infra/10-llm-training-platform/README.md)
+> **Builds on:** [Tier 2 · 4I · 03 Privacy Store](../03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md#13-deep-dive-7-consent-purposes-and-retention) (pseudonymization), [Tier 2 · 4F · 05 Clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md#13-deep-dive-7-privacy-and-deleting-data), [Tier 2 · 4G · 07 Experimentation](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md#11-deep-dive-5-experiment-statistics) (statistics, variance), [Tier 2 · 4F · 02 Batch](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md), [Tier 2 · 4E · 10 Training](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [the previous problem](../03-privacy-data-store/README.md) we protected personal data and erased it. Here the goal is different: to **use** data — publish statistics, give partners and analysts access, train models — in such a way that **nothing can be learned about any specific person** from the result.
+In [the previous problem](../03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md) we protected personal data and erased it. Here the goal is different: to **use** data — publish statistics, give partners and analysts access, train models — in such a way that **nothing can be learned about any specific person** from the result.
 
 The intuitive solution, "let's remove names and emails", doesn't work: people are unique by a combination of ordinary attributes, and even aggregates can give away an individual. The rigorous answer from modern research is **differential privacy (DP)**: a mathematical guarantee that the result barely depends on whether a specific person is in the data. The price is noise in the results and a limited **privacy budget**.
 
@@ -566,11 +566,11 @@ Small groups: "too few users to display"
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Pseudonymization | [Tier 2 · 4I · 03](../03-privacy-data-store/README.md) | The difference from anonymization |
-| Privacy in analytics | [Tier 2 · 4F · 05](../../4f-data-processing/05-clickstream-analytics/README.md) | Thresholds for small groups |
-| Statistics, variance | [Tier 2 · 4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md) | The accuracy of results |
-| Batch processing | [Tier 2 · 4F · 02](../../4f-data-processing/02-batch-processing/README.md) | Executing DP queries |
-| Model training | [Tier 2 · 4E · 10](../../4e-ai-ml-infra/10-llm-training-platform/README.md) | DP-SGD |
+| Pseudonymization | [Tier 2 · 4I · 03](../03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md) | The difference from anonymization |
+| Privacy in analytics | [Tier 2 · 4F · 05](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md) | Thresholds for small groups |
+| Statistics, variance | [Tier 2 · 4G · 07](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md) | The accuracy of results |
+| Batch processing | [Tier 2 · 4F · 02](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md) | Executing DP queries |
+| Model training | [Tier 2 · 4E · 10](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md) | DP-SGD |
 
 ### New terms in this problem
 

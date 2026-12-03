@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4G · 03. A CDN with Edge Compute
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** a PoP from the inside, distributing the cache within a PoP via consistent hashing, the cache hierarchy and the origin shield, request collapsing, eviction and cache admission, large files and range requests, worldwide purges within seconds and tags, TLS for millions of domains, edge functions (isolates versus containers), data at the edge, configuration and multi-tenancy, protection and logs
-> **Builds on:** [03-cdn](../../../03-cdn/README.md#5-request-path-hit-miss-and-origin-shield) (the basics: the cache key, TTL, [purging](../../../03-cdn/README.md#8-purging-and-invalidation), [dynamic content at the edge](../../../03-cdn/README.md#9-dynamic-content-at-the-edge)), [Tier 2 · 4G · 02 Global LB](../02-global-load-balancing/README.md#8-deep-dive-2-anycast), [Tier 1 · 03 Distributed Cache](../../../tier-1/03-distributed-cache/README.md), [Tier 2 · 4B · 06 Media Pipeline](../../4b-social-media/06-media-processing-pipeline/README.md), [02-caching](../../../02-caching/README.md)
+> **Builds on:** [03-cdn](../../../01_Fundamentals/03_CDN/README.md#5-request-path-hit-miss-and-origin-shield) (the basics: the cache key, TTL, [purging](../../../01_Fundamentals/03_CDN/README.md#8-purging-and-invalidation), [dynamic content at the edge](../../../01_Fundamentals/03_CDN/README.md#9-dynamic-content-at-the-edge)), [Tier 2 · 4G · 02 Global LB](../02_Design%20a%20Global%20Load%20Balancing%20System/README.md#8-deep-dive-2-anycast), [Tier 1 · 03 Distributed Cache](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.md), [Tier 2 · 4B · 06 Media Pipeline](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.md), [02-caching](../../../01_Fundamentals/02_Caching/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In the fundamentals topic [03-cdn](../../../03-cdn/README.md) we looked at a CDN through a customer's eyes: how to configure the cache key, TTLs, purging. Here you need to **build the CDN itself**: hundreds of points of presence around the world, thousands of servers, tens of terabits per second, millions of customer domains with their own certificates — and a platform where customers run **their own code** at the network edge, milliseconds from the user.
+In the fundamentals topic [03-cdn](../../../01_Fundamentals/03_CDN/README.md) we looked at a CDN through a customer's eyes: how to configure the cache key, TTLs, purging. Here you need to **build the CDN itself**: hundreds of points of presence around the world, thousands of servers, tens of terabits per second, millions of customer domains with their own certificates — and a platform where customers run **their own code** at the network edge, milliseconds from the user.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -231,7 +231,7 @@ flowchart TB
 ```
 
 🗣️ "Key decisions:
-- **entry** via Anycast to the nearest PoP (see [global load balancing](../02-global-load-balancing/README.md#8-deep-dive-2-anycast));
+- **entry** via Anycast to the nearest PoP (see [global load balancing](../02_Design%20a%20Global%20Load%20Balancing%20System/README.md#8-deep-dive-2-anycast));
 - **inside a PoP**: L4 spreads connections across frontends; frontends terminate TLS, apply the WAF and edge functions, and send the request for the object to **the cache server that owns the key** (consistent hashing) — an object is stored in the PoP once, not on every server;
 - **a miss** goes to **the regional tier / origin shield**, and only then to the origin;
 - **the control plane** pushes configuration, certificates, function code and purge commands to every PoP."
@@ -295,7 +295,7 @@ With an origin shield: 200 PoPs ask one shield → the origin sees 1 request per
 | Regional | Larger, the "long tail" |
 | **The origin shield** | A single point in front of the customer's origin (close to it); collects every PoP's misses |
 
-📘 More on the request path and the origin shield from the customer's side in [03-cdn](../../../03-cdn/README.md#5-request-path-hit-miss-and-origin-shield).
+📘 More on the request path and the origin shield from the customer's side in [03-cdn](../../../01_Fundamentals/03_CDN/README.md#5-request-path-hit-miss-and-origin-shield).
 
 ### Request collapsing
 
@@ -348,7 +348,7 @@ With request collapsing:
 |:--------|:---------|
 | A 10 GB file in one server's cache, whole | **Splitting into chunks** (e.g. 2 MB each); each chunk is a separate key, distributed across the PoP's servers |
 | A range request `Range: bytes=…` (resuming downloads, video) | The needed chunks are served; missing ones are requested from the origin by range too |
-| Video: HLS/DASH segments | Already cut into small files (see [the media pipeline](../../4b-social-media/06-media-processing-pipeline/README.md)) |
+| Video: HLS/DASH segments | Already cut into small files (see [the media pipeline](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.md)) |
 
 ---
 
@@ -474,7 +474,7 @@ sequenceDiagram
 | An explicitly documented propagation delay | Customers must understand eventual consistency |
 | Hot keys — in the PoP's memory | Millions of reads per second |
 
-📘 It's the same fork as with [CRDTs and escrow](../../4c-storage-databases/07-conflict-free-replication/README.md): fast local reads with eventual consistency, versus strictness via coordination through a single owner.
+📘 It's the same fork as with [CRDTs and escrow](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md): fast local reads with eventual consistency, versus strictness via coordination through a single owner.
 
 ---
 
@@ -550,11 +550,11 @@ sequenceDiagram
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| CDN basics, the cache key, TTLs, purging | [03-cdn](../../../03-cdn/README.md) | The customer's view |
-| Anycast, PoPs | [Tier 2 · 4G · 02](../02-global-load-balancing/README.md) | The user's entry |
-| A distributed cache | [Tier 1 · 03](../../../tier-1/03-distributed-cache/README.md) | Consistent hashing within a PoP |
-| Caching policies | [02-caching](../../../02-caching/README.md) | Eviction |
-| Video segments | [Tier 2 · 4B · 06](../../4b-social-media/06-media-processing-pipeline/README.md) | Serving media |
+| CDN basics, the cache key, TTLs, purging | [03-cdn](../../../01_Fundamentals/03_CDN/README.md) | The customer's view |
+| Anycast, PoPs | [Tier 2 · 4G · 02](../02_Design%20a%20Global%20Load%20Balancing%20System/README.md) | The user's entry |
+| A distributed cache | [Tier 1 · 03](../../../02_Tier%201%20Core%20Classic/03_Design%20a%20Distributed%20Cache/README.md) | Consistent hashing within a PoP |
+| Caching policies | [02-caching](../../../01_Fundamentals/02_Caching/README.md) | Eviction |
+| Video segments | [Tier 2 · 4B · 06](../../B.%20Consumer-Scale%20Social%20and%20Media/06_Design%20a%20Photo%20or%20Media%20Processing%20Pipeline/README.md) | Serving media |
 
 ### New terms in this problem
 
@@ -593,7 +593,7 @@ The CDN's address list in the origin's firewall (it changes — automation is ne
 <details>
 <summary><b>How does multi-CDN work?</b></summary>
 
-A customer uses several CDNs and splits traffic among them via DNS or at the application level — by price, quality in a region and availability. The complications: different capabilities, purging in all of them, different logs. More from the customer's side in [03-cdn](../../../03-cdn/README.md).
+A customer uses several CDNs and splits traffic among them via DNS or at the application level — by price, quality in a region and availability. The complications: different capabilities, purging in all of them, different logs. More from the customer's side in [03-cdn](../../../01_Fundamentals/03_CDN/README.md).
 </details>
 
 <details>
@@ -652,4 +652,4 @@ Segments a few seconds long appear constantly; the playlist is cached very brief
 - Einziger, Friedman, Manes, *TinyLFU: A Highly Efficient Cache Admission Policy* (2017)
 - The Cloudflare Blog: Workers and V8 isolates, Keyless SSL, the cache architecture
 - Netflix: Open Connect
-- The fundamentals topic [03-cdn](../../../03-cdn/README.md)
+- The fundamentals topic [03-cdn](../../../01_Fundamentals/03_CDN/README.md)

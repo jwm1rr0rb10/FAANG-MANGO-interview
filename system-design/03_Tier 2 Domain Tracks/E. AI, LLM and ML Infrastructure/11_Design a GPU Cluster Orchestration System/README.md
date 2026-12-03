@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 11. GPU Cluster Orchestration
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** gang scheduling and partial-allocation deadlocks, reservations and backfilling, topology-aware placement, fragmentation, multi-tenancy (guaranteed and borrowable quotas, hierarchical queues, fairness), preemption with checkpoints, sharing GPUs for small jobs (MIG, MPS, time-slicing), training and inference coexisting, node health and maintenance, the scheduler's architecture and utilization metrics
-> **Builds on:** [Tier 2 · 4E · 10 Training Platform](../10-llm-training-platform/README.md#14-deep-dive-8-scheduling-priorities-and-cost), [Tier 2 · 4E · 09 Inference](../09-ml-inference-service/README.md#13-deep-dive-7-scaling-multi-tenancy-and-cost), [08-consensus](../../../08-consensus/README.md), [Tier 2 · 4C · 02 Coordination](../../4c-storage-databases/02-coordination-service/README.md), [16-observability](../../../16-observability/README.md)
+> **Builds on:** [Tier 2 · 4E · 10 Training Platform](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md#14-deep-dive-8-scheduling-priorities-and-cost), [Tier 2 · 4E · 09 Inference](../09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md#13-deep-dive-7-scaling-multi-tenancy-and-cost), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md), [Tier 2 · 4C · 02 Coordination](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md)
 
 ---
 
@@ -303,7 +303,7 @@ GPU → server (8 GPUs, NVLink: hundreds of GB/s between GPUs)
 | Data parallelism | One network zone with full bandwidth |
 | A small job on 1–4 GPUs | Any server, preferably one already partly occupied |
 
-📘 A job scattered across different network zones can run noticeably slower because of communication (see how parallelism is placed in [the training platform](../10-llm-training-platform/README.md#8-deep-dive-2-parallelism)). So the scheduler **scores placement options** by the number of network hops and picks the best.
+📘 A job scattered across different network zones can run noticeably slower because of communication (see how parallelism is placed in [the training platform](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md#8-deep-dive-2-parallelism)). So the scheduler **scores placement options** by the number of network hops and picks the best.
 
 ### Fragmentation
 
@@ -402,7 +402,7 @@ sequenceDiagram
     S->>N: Start the high-priority job
 ```
 
-📘 Preemption "costs" the work lost since the last checkpoint plus the restart time. Frequent, fast checkpoints (see [the training platform](../10-llm-training-platform/README.md#9-deep-dive-3-failures-and-checkpoints)) make preemption nearly free — which allows aggressively borrowing idle resources.
+📘 Preemption "costs" the work lost since the last checkpoint plus the restart time. Frequent, fast checkpoints (see [the training platform](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md#9-deep-dive-3-failures-and-checkpoints)) make preemption nearly free — which allows aggressively borrowing idle resources.
 
 ---
 
@@ -493,7 +493,7 @@ stateDiagram-v2
 | Decision | Why |
 |:---------|:----|
 | **A centralized scheduler** with full cluster state (like Google's Borg) | Gang scheduling and topology decisions need a global view; a thousand-plus nodes is manageable for one scheduler |
-| A leader + standby replicas (leader election via consensus) | A scheduler failure doesn't stop the cluster (see [08-consensus](../../../08-consensus/README.md)) |
+| A leader + standby replicas (leader election via consensus) | A scheduler failure doesn't stop the cluster (see [08-consensus](../../../01_Fundamentals/08_Consensus/README.md)) |
 | **Running jobs don't depend on the scheduler** | Node agents keep running jobs when it's unavailable |
 | The scheduling cycle | Sort the queues → find a placement for each job → commit the allocation atomically |
 | Placement heuristics + exact optimization for enormous jobs | Speed versus quality |
@@ -559,11 +559,11 @@ stateDiagram-v2
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Training parallelism and checkpoints | [Tier 2 · 4E · 10](../10-llm-training-platform/README.md) | Placement requirements, cheap preemption |
-| Packing models onto GPUs | [Tier 2 · 4E · 09](../09-ml-inference-service/README.md) | MIG, MPS |
-| Leader election | [08-consensus](../../../08-consensus/README.md) | Scheduler fault tolerance |
-| A coordination service | [Tier 2 · 4C · 02](../../4c-storage-databases/02-coordination-service/README.md) | Storing cluster state, leader election |
-| Metrics | [16-observability](../../../16-observability/README.md) | Utilization, wait times |
+| Training parallelism and checkpoints | [Tier 2 · 4E · 10](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md) | Placement requirements, cheap preemption |
+| Packing models onto GPUs | [Tier 2 · 4E · 09](../09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md) | MIG, MPS |
+| Leader election | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Scheduler fault tolerance |
+| A coordination service | [Tier 2 · 4C · 02](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) | Storing cluster state, leader election |
+| Metrics | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | Utilization, wait times |
 
 ### New terms in this problem
 
@@ -661,4 +661,4 @@ Account GPU-hours by type and priority (preemptible ones are cheaper), report by
 - Ghodsi et al., *Dominant Resource Fairness* (NSDI 2011)
 - Jeon et al., *Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads* (USENIX ATC 2019)
 - Slurm (backfill, topology), Kueue and Volcano, and NVIDIA MIG documentation
-- The [Tier 2 · 4E · 10](../10-llm-training-platform/README.md) walkthrough
+- The [Tier 2 · 4E · 10](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.md) walkthrough

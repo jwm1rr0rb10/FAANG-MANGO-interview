@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** конвейер загрузки и конвейер запроса, разбор документов, стратегии чанкинга, эмбеддинги и векторный индекс, гибридный поиск и слияние RRF, реранкинг, переписывание запроса, сборка контекста и цитаты, учёт прав доступа, актуальность и удаления, инъекции из документов, оценка качества, стоимость
-> **Опирается на:** [15-search-basics](../../../15-search-basics/README_RU.md#11-векторный-поиск) (векторный и [гибридный поиск](../../../15-search-basics/README_RU.md#12-гибридный-поиск)), [Tier 2 · 4E · 01 LLM Serving](../01-llm-serving/README_RU.md#11-deep-dive-5-маршрутизация-и-кэш-префиксов), [Tier 2 · 4E · 02 LLM Gateway](../02-llm-gateway/README_RU.md), [Tier 1 · 14 Web Crawler](../../../tier-1/14-web-crawler/README_RU.md#10-deep-dive-5-дедупликация-содержимого), [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture)
+> **Опирается на:** [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md#11-векторный-поиск) (векторный и [гибридный поиск](../../../01_Fundamentals/15_Search%20basics/README.ru.md#12-гибридный-поиск)), [Tier 2 · 4E · 01 LLM Serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.ru.md#11-deep-dive-5-маршрутизация-и-кэш-префиксов), [Tier 2 · 4E · 02 LLM Gateway](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md), [Tier 1 · 14 Web Crawler](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.ru.md#10-deep-dive-5-дедупликация-содержимого), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture)
 
 ---
 
@@ -260,7 +260,7 @@ flowchart TB
 | Таблицы | Сохранять как таблицы (Markdown) — иначе строки перемешаются |
 | Сканы | OCR |
 | Шаблонный мусор | Удалять меню, подвалы, повторяющиеся блоки |
-| Дубликаты и почти-дубликаты | Хэш содержимого и SimHash (как в [краулере](../../../tier-1/14-web-crawler/README_RU.md#10-deep-dive-5-дедупликация-содержимого)) |
+| Дубликаты и почти-дубликаты | Хэш содержимого и SimHash (как в [краулере](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.ru.md#10-deep-dive-5-дедупликация-содержимого)) |
 | Изображения и схемы | Подписи, описание моделью с поддержкой изображений (опционально) |
 
 > [!WARNING]
@@ -322,7 +322,7 @@ flowchart TB
 | **HNSW** | Высокая (граф + полные векторы) | Высокая | Десятки–сотни миллионов векторов, низкая задержка |
 | **IVF-PQ** | Низкая (сжатые векторы) | Ниже, компенсируется перепроверкой | Миллиарды векторов |
 
-Подробно об ANN — в [15-search-basics](../../../15-search-basics/README_RU.md#11-векторный-поиск).
+Подробно об ANN — в [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md#11-векторный-поиск).
 
 ### Фильтры в векторном поиске
 
@@ -347,7 +347,7 @@ flowchart TB
 | «Ошибка ERR-4412» | ❌ Код не несёт смысла для эмбеддинга | ✅ Точное совпадение |
 | Имена, артикулы, номера тикетов | ❌ | ✅ |
 
-📘 **Гибридный поиск**: выполнить оба поиска параллельно и **слить** результаты (см. [15-search-basics](../../../15-search-basics/README_RU.md#12-гибридный-поиск)).
+📘 **Гибридный поиск**: выполнить оба поиска параллельно и **слить** результаты (см. [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md#12-гибридный-поиск)).
 
 ### Слияние RRF
 
@@ -487,7 +487,7 @@ flowchart LR
 | Векторный и ключевой индексы рассинхронизированы | Версия документа в обоих; поиск отбрасывает фрагменты устаревших версий |
 | Закэшированные ответы устарели | Кэш ответов привязан к версиям источников; изменение документа инвалидирует |
 
-📘 Конвейер загрузки похож на CDC (см. [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md#12-cdc-change-data-capture)): индексы — производные от источников, обновляемые потоком изменений.
+📘 Конвейер загрузки похож на CDC (см. [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md#12-cdc-change-data-capture)): индексы — производные от источников, обновляемые потоком изменений.
 
 ---
 
@@ -520,7 +520,7 @@ flowchart LR
 | Эмбеддинги корпуса | Пропуск неизменённых чанков, пакетирование, не менять модель без нужды |
 | Память индекса | Квантизация векторов |
 | Реранкер | Ограничить число кандидатов |
-| **Токены контекста LLM** (основная статья) | Меньше, но точнее фрагменты; кэш префиксов для частых документов; маленькая модель для простых вопросов (через [шлюз](../02-llm-gateway/README_RU.md)) |
+| **Токены контекста LLM** (основная статья) | Меньше, но точнее фрагменты; кэш префиксов для частых документов; маленькая модель для простых вопросов (через [шлюз](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md)) |
 | Повторяющиеся вопросы | Кэш ответов с учётом прав и версий источников |
 
 ---
@@ -561,11 +561,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Инвертированный индекс, BM25, ANN, гибридный поиск | [15-search-basics](../../../15-search-basics/README_RU.md) | Поиск фрагментов |
-| Обслуживание LLM, кэш префиксов | [Tier 2 · 4E · 01](../01-llm-serving/README_RU.md) | Генерация ответа |
-| LLM-шлюз | [Tier 2 · 4E · 02](../02-llm-gateway/README_RU.md) | Вызов моделей, учёт затрат |
-| Дедупликация | [Tier 1 · 14](../../../tier-1/14-web-crawler/README_RU.md) | Почти-дубликаты документов |
-| CDC | [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md) | Обновления индексов |
+| Инвертированный индекс, BM25, ANN, гибридный поиск | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md) | Поиск фрагментов |
+| Обслуживание LLM, кэш префиксов | [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.ru.md) | Генерация ответа |
+| LLM-шлюз | [Tier 2 · 4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md) | Вызов моделей, учёт затрат |
+| Дедупликация | [Tier 1 · 14](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.ru.md) | Почти-дубликаты документов |
+| CDC | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md) | Обновления индексов |
 
 ### Новые понятия этой задачи
 
@@ -663,4 +663,4 @@ flowchart LR
 - Cormack, Clarke, Büttcher, *Reciprocal Rank Fusion Outperforms Condorcet and Individual Rank Learning Methods* (SIGIR 2009)
 - Liu et al., *Lost in the Middle: How Language Models Use Long Contexts* (2023)
 - Anthropic, *Introducing Contextual Retrieval* (2024)
-- Тема [15-search-basics](../../../15-search-basics/README_RU.md)
+- Тема [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md)

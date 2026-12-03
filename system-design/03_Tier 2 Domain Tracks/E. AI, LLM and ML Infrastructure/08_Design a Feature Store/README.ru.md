@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** зачем нужен feature store, определения признаков как код, пакетные, потоковые и вычисляемые при запросе признаки, point-in-time correctness и утечка будущего, консистентность офлайн и онлайн, потоковые агрегации с «плитками», онлайн-хранилище с задержкой в миллисекунды, офлайн-хранилище и бэкфилы, генерация обучающих наборов, реестр, версии, мониторинг
-> **Опирается на:** [Tier 2 · 4D · 05 Fraud](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md#9-deep-dive-3-потоковый-расчёт-признаков), [Tier 2 · 4B · 01 TikTok Feed](../../4b-social-media/01-tiktok-feed/README_RU.md#10-deep-dive-4-персонализация-в-реальном-времени), [Tier 2 · 4E · 07 Recommender](../07-recommender-system/README_RU.md#11-deep-dive-5-офлайн-nearline-и-онлайн), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README_RU.md#7-deep-dive-2-скользящие-окна-и-затухание), [09-messaging](../../../09-messaging/README_RU.md)
+> **Опирается на:** [Tier 2 · 4D · 05 Fraud](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md#9-deep-dive-3-потоковый-расчёт-признаков), [Tier 2 · 4B · 01 TikTok Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md#10-deep-dive-4-персонализация-в-реальном-времени), [Tier 2 · 4E · 07 Recommender](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md#11-deep-dive-5-офлайн-nearline-и-онлайн), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#7-deep-dive-2-скользящие-окна-и-затухание), [09-messaging](../../../01_Fundamentals/09_Messaging/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-В [антифроде](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md), [ленте](../../4b-social-media/01-tiktok-feed/README_RU.md) и [рекомендациях](../07-recommender-system/README_RU.md) мы постоянно упоминали feature store как готовый блок. Здесь его нужно **спроектировать**. Это платформа, которая решает три проблемы ML в продакшене:
+В [антифроде](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md), [ленте](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md) и [рекомендациях](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md) мы постоянно упоминали feature store как готовый блок. Здесь его нужно **спроектировать**. Это платформа, которая решает три проблемы ML в продакшене:
 
 1. **Расхождение обучения и обслуживания**: признак при обучении считается одной программой, в продакшене — другой, и модель работает хуже, чем на тестах.
 2. **Утечка будущего**: при обучении признак случайно посчитан по данным, которых не было в момент решения.
@@ -408,7 +408,7 @@ sequenceDiagram
 
 ### Плитки
 
-📘 Хранить все события за час для каждой сущности дорого. Вместо этого окно делится на **плитки** (например, по минуте), для каждой плитки хранится частичный агрегат. При чтении окно = сумма плиток (как корзины в [Top-K](../../../tier-1/16-top-k-leaderboard/README_RU.md#7-deep-dive-2-скользящие-окна-и-затухание)).
+📘 Хранить все события за час для каждой сущности дорого. Вместо этого окно делится на **плитки** (например, по минуте), для каждой плитки хранится частичный агрегат. При чтении окно = сумма плиток (как корзины в [Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#7-deep-dive-2-скользящие-окна-и-затухание)).
 
 ```
 sum_1h для карты c_81 в 14:05:30
@@ -574,10 +574,10 @@ sum_1h для карты c_81 в 14:05:30
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Потоковые признаки, training-serving skew | [Tier 2 · 4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md), [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README_RU.md) | Главные потребители |
-| Офлайн / nearline / онлайн | [Tier 2 · 4E · 07](../07-recommender-system/README_RU.md) | Уровни свежести |
-| Скользящие окна | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README_RU.md) | Плитки |
-| Kafka, потоки | [09-messaging](../../../09-messaging/README_RU.md) | Источники событий |
+| Потоковые признаки, training-serving skew | [Tier 2 · 4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md), [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.ru.md) | Главные потребители |
+| Офлайн / nearline / онлайн | [Tier 2 · 4E · 07](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md) | Уровни свежести |
+| Скользящие окна | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md) | Плитки |
+| Kafka, потоки | [09-messaging](../../../01_Fundamentals/09_Messaging/README.ru.md) | Источники событий |
 
 ### Новые понятия этой задачи
 
@@ -615,13 +615,13 @@ sum_1h для карты c_81 в 14:05:30
 <details>
 <summary><b>Как хранить эмбеддинги в feature store?</b></summary>
 
-Как признаки-векторы с версией модели эмбеддингов: в онлайн-хранилище — для отдачи по ключу, а для поиска ближайших — в векторной БД (см. [4E · 05](../05-vector-database/README_RU.md)). Смена модели эмбеддингов — новая версия признака и пересчёт.
+Как признаки-векторы с версией модели эмбеддингов: в онлайн-хранилище — для отдачи по ключу, а для поиска ближайших — в векторной БД (см. [4E · 05](../05_Design%20a%20Vector%20Database%20or%20Embedding%20Store/README.ru.md)). Смена модели эмбеддингов — новая версия признака и пересчёт.
 </details>
 
 <details>
 <summary><b>Что делать, если онлайн-хранилище недоступно?</b></summary>
 
-Сервис отдачи возвращает значения по умолчанию с флагом «отсутствует»; модель должна быть обучена на таких случаях (пропуски в обучающих данных). Для критичных систем — локальный кэш последних значений и деградация к правилам (как в [антифроде](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md#7-deep-dive-1-бюджет-задержки-и-поведение-при-сбоях)).
+Сервис отдачи возвращает значения по умолчанию с флагом «отсутствует»; модель должна быть обучена на таких случаях (пропуски в обучающих данных). Для критичных систем — локальный кэш последних значений и деградация к правилам (как в [антифроде](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md#7-deep-dive-1-бюджет-задержки-и-поведение-при-сбоях)).
 </details>
 
 <details>
@@ -674,4 +674,4 @@ sum_1h для карты c_81 в 14:05:30
 - Airbnb Engineering, статьи о Chronon (открыт в 2024 году)
 - Документация Feast и Tecton
 - Sculley et al., *Hidden Technical Debt in Machine Learning Systems* (NeurIPS 2015)
-- Разборы [Tier 2 · 4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md) и [Tier 2 · 4E · 07](../07-recommender-system/README_RU.md)
+- Разборы [Tier 2 · 4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md) и [Tier 2 · 4E · 07](../07_Design%20a%20Recommendation%20System%20%28Netflix%20or%20Amazon%29/README.ru.md)

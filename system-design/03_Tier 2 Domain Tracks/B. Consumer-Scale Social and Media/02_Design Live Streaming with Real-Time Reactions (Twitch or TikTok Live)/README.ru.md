@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** приём потока (RTMP, SRT, WebRTC), транскодирование в реальном времени, бюджет задержки «от камеры до экрана», low-latency HLS и chunked CMAF, WebRTC для интерактива, доставка live через CDN и объединение запросов, чат на миллионы зрителей и backpressure, подарки и интерактив, запись и клипы, надёжность трансляции
-> **Опирается на:** [Tier 1 · 09 YouTube](../../../tier-1/09-youtube-netflix/README_RU.md#9-deep-dive-3-адаптивный-стриминг) (ABR, HLS/DASH, CDN), [Tier 2 · 4A · 03 Live Comments](../../4a-realtime-collaboration/03-live-comments-reactions/README_RU.md#7-deep-dive-1-иерархическая-рассылка), [03-cdn](../../../03-cdn/README_RU.md), [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md), [Tier 1 · 20 Payments](../../../tier-1/20-payment-system/README_RU.md)
+> **Опирается на:** [Tier 1 · 09 YouTube](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.ru.md#9-deep-dive-3-адаптивный-стриминг) (ABR, HLS/DASH, CDN), [Tier 2 · 4A · 03 Live Comments](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.ru.md#7-deep-dive-1-иерархическая-рассылка), [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md), [Tier 1 · 20 Payments](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-В [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README_RU.md) мы раздавали **готовые** видео: их можно спокойно обработать, разрезать на фрагменты и разложить по кэшам. Живая трансляция другая: видео **ещё не существует**, оно появляется прямо сейчас, и зритель хочет увидеть его через секунду-две — а ещё написать в чат и отправить стримеру подарок, на который тот ответит в эфире.
+В [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.ru.md) мы раздавали **готовые** видео: их можно спокойно обработать, разрезать на фрагменты и разложить по кэшам. Живая трансляция другая: видео **ещё не существует**, оно появляется прямо сейчас, и зритель хочет увидеть его через секунду-две — а ещё написать в чат и отправить стримеру подарок, на который тот ответит в эфире.
 
 | | Видео по запросу (Tier 1 · 09) | Живая трансляция |
 |:-|:-------------------------------|:-----------------|
@@ -270,7 +270,7 @@ flowchart LR
 | Решение | Почему |
 |:--------|:-------|
 | **Один конвейер на трансляцию** (или на качество) | Поток обрабатывается непрерывно |
-| **Лестница качеств** (1080p60, 720p, 480p, 360p, 160p) | Адаптивный битрейт у зрителей (см. [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README_RU.md#8-deep-dive-2-конвейер-транскодирования)) |
+| **Лестница качеств** (1080p60, 720p, 480p, 360p, 160p) | Адаптивный битрейт у зрителей (см. [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.ru.md#8-deep-dive-2-конвейер-транскодирования)) |
 | **Выровненные ключевые кадры** во всех качествах (каждые 1–2 с) | Плеер может переключить качество на границе фрагмента без артефактов |
 | Ускорители (GPU, аппаратные кодировщики) | Сотни тысяч трансляций — CPU слишком дорог |
 | Быстрые настройки кодирования | Задержка важнее максимального сжатия |
@@ -384,7 +384,7 @@ sequenceDiagram
 
 > 🎤 «Чат крупной трансляции. Чем он отличается от живых комментариев и что делать с медленными клиентами?»
 
-Основа — та же, что в [живых комментариях](../../4a-realtime-collaboration/03-live-comments-reactions/README_RU.md#7-deep-dive-1-иерархическая-рассылка): иерархическая рассылка через ретрансляторы и шлюзы, пакеты раз в секунду, выборка при огромном потоке, медленный режим и модерация. Twitch исторически построил чат на протоколе IRC — пример того, что поверх классического протокола можно построить рассылку на миллионы.
+Основа — та же, что в [живых комментариях](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.ru.md#7-deep-dive-1-иерархическая-рассылка): иерархическая рассылка через ретрансляторы и шлюзы, пакеты раз в секунду, выборка при огромном потоке, медленный режим и модерация. Twitch исторически построил чат на протоколе IRC — пример того, что поверх классического протокола можно построить рассылку на миллионы.
 
 ### Backpressure
 
@@ -410,11 +410,11 @@ sequenceDiagram
 
 | Шаг | Решение |
 |:----|:--------|
-| Покупка внутренней валюты | Платёжная система с идемпотентностью (см. [Tier 1 · 20](../../../tier-1/20-payment-system/README_RU.md)) |
+| Покупка внутренней валюты | Платёжная система с идемпотентностью (см. [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md)) |
 | Отправка подарка | Списание с баланса зрителя и зачисление стримеру — одна транзакция в реестре; `Idempotency-Key` против двойной отправки |
 | Событие подарка | В поток чата трансляции с высоким приоритетом: анимация у всех зрителей |
 | Шквал подарков | Агрегация: «Анна отправила 50 роз» вместо 50 событий; крупные подарки — отдельными событиями |
-| Рейтинг дарителей | Sorted set по трансляции (см. [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README_RU.md)) |
+| Рейтинг дарителей | Sorted set по трансляции (см. [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md)) |
 | Выплаты стримерам | Периодически, с удержанием на возвраты и мошенничество |
 
 ### Интерактив и задержка
@@ -504,11 +504,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| ABR, HLS/DASH, CMAF, CDN | [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README_RU.md) | Основа доставки |
-| Иерархическая рассылка, выборка | [Tier 2 · 4A · 03](../../4a-realtime-collaboration/03-live-comments-reactions/README_RU.md) | Чат |
-| Объединение запросов, origin shield | [03-cdn](../../../03-cdn/README_RU.md) | Доставка live |
-| Резервирование, переключение | [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md) | Надёжность трансляции |
-| Идемпотентные платежи | [Tier 1 · 20](../../../tier-1/20-payment-system/README_RU.md) | Подарки |
+| ABR, HLS/DASH, CMAF, CDN | [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.ru.md) | Основа доставки |
+| Иерархическая рассылка, выборка | [Tier 2 · 4A · 03](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.ru.md) | Чат |
+| Объединение запросов, origin shield | [03-cdn](../../../01_Fundamentals/03_CDN/README.ru.md) | Доставка live |
+| Резервирование, переключение | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md) | Надёжность трансляции |
+| Идемпотентные платежи | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md) | Подарки |
 
 ### Новые понятия этой задачи
 
@@ -605,4 +605,4 @@ Heartbeats плееров (раз в 30–60 с) агрегируются по �
 - Twitch Engineering, статьи о транскодировании, приёме потоков и чате
 - Документация SRT Alliance и спецификация WHIP (WebRTC-HTTP Ingestion Protocol)
 - Akamai, Cloudflare — материалы о доставке live и объединении запросов
-- Разборы [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README_RU.md) и [Tier 2 · 4A · 03](../../4a-realtime-collaboration/03-live-comments-reactions/README_RU.md)
+- Разборы [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.ru.md) и [Tier 2 · 4A · 03](../../A.%20Collaboration%20and%20Real-Time%20Sync/03_Design%20a%20Live%20Comments%20or%20Reactions%20System/README.ru.md)

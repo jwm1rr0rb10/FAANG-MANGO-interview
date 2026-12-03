@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 04. A Charging Station Network (like Superchargers)
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** connecting to stations via OCPP and their state, real-time availability and predicting occupancy from vehicles' routes, reservations versus a virtual queue and idle fees, allocating a site's power (shared cabinets, a transformer limit, storage), the session lifecycle and Plug & Charge, tariffs and payments (pre-authorization, roaming), stations operating without the cloud, maintenance, security and regulation
-> **Builds on:** [Tier 2 · 4J · 03 Fleet Management](../03-fleet-management/README.md#10-deep-dive-4-charging-management) (depot charging, OCPP), [Tier 1 · 20 Payment System](../../../tier-1/20-payment-system/README.md#8-deep-dive-2-the-payment-state-machine), [Tier 1 · 13 Ticketmaster](../../../tier-1/13-ticketmaster/README.md), [Tier 2 · 4J · 02 OTA](../02-ota-updates/README.md), [Tier 2 · 4I · 01 Auth](../../4i-security-privacy/01-auth-system/README.md)
+> **Builds on:** [Tier 2 · 4J · 03 Fleet Management](../03_Design%20a%20Fleet%20Management%20System/README.md#10-deep-dive-4-charging-management) (depot charging, OCPP), [Tier 1 · 20 Payment System](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#8-deep-dive-2-the-payment-state-machine), [Tier 1 · 13 Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md), [Tier 2 · 4J · 02 OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md), [Tier 2 · 4I · 01 Auth](../../I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.md)
 
 ---
 
@@ -54,7 +54,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 A fast charging network is at once an IoT system (tens of thousands of devices), a system for reserving a contended resource, an energy system with hard physical constraints, and a payment system. The driver wants something simple: arrive, plug in and leave charged, without queuing or fiddling with cards.
 
-In [fleet management](../03-fleet-management/README.md#10-deep-dive-4-charging-management) we already scheduled depot charging, where vehicles' departure times are known. A public network is harder: arrivals are **unpredictable**, every vehicle has its own charging curve, and payment and the driver's experience must work **even without a connection to the cloud**.
+In [fleet management](../03_Design%20a%20Fleet%20Management%20System/README.md#10-deep-dive-4-charging-management) we already scheduled depot charging, where vehicles' departure times are known. A public network is harder: arrivals are **unpredictable**, every vehicle has its own charging curve, and payment and the driver's experience must work **even without a connection to the cloud**.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -206,7 +206,7 @@ GET  /v1/sessions/ses_81                                → energy, cost, status
 | **Sessions** (state, token, start, end, metered energy, cost) | A transactional DB | Money |
 | Meter readings | A TSDB | Accounting and diagnostics |
 | Tariffs (by country, site, time, membership) | A versioned DB | Correct prices |
-| Payments and invoices | A payment system with a ledger | See [payments](../../../tier-1/20-payment-system/README.md) |
+| Payments and invoices | A payment system with a ledger | See [payments](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) |
 | Arrival intents (ETA, expected energy) | A cache with a TTL | The occupancy forecast |
 | Authorization tokens and lists for offline mode | A DB → synced to stations | Working without connectivity |
 
@@ -350,7 +350,7 @@ The sum of real needs is often below 3 MW, but at peak it can exceed the limit
 | **Storage** at the site | Smoothing peaks, reducing the grid's peak demand charges |
 | Grid demand response | Reducing power at the utility's request |
 
-📘 It's the same problem of allocating a constrained resource as [depot charging](../03-fleet-management/README.md#10-deep-dive-4-charging-management), but without known deadlines: the goal is the most energy delivered and the least driver time, within physical limits.
+📘 It's the same problem of allocating a constrained resource as [depot charging](../03_Design%20a%20Fleet%20Management%20System/README.md#10-deep-dive-4-charging-management), but without known deadlines: the goal is the most energy delivered and the least driver time, within physical limits.
 
 ---
 
@@ -420,7 +420,7 @@ sequenceDiagram
 | Decision | Why |
 |:---------|:----|
 | **Pre-authorization** at the start | A payment guarantee; the final amount isn't known in advance |
-| Charging the final amount after the session | Idempotently, keyed by the session (see [the payment system](../../../tier-1/20-payment-system/README.md#8-deep-dive-2-the-payment-state-machine)) |
+| Charging the final amount after the session | Idempotently, keyed by the session (see [the payment system](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#8-deep-dive-2-the-payment-state-machine)) |
 | A failed charge | Retries, a notification, restricting future sessions until paid |
 | A double-entry ledger | Money |
 | **On-site card payment** for guests | Other brands' vehicles, legal requirements in some countries |
@@ -457,7 +457,7 @@ sequenceDiagram
 | Anomalies in readings (power below expectations, frequent dropped sessions) | Hidden problems the station doesn't report |
 | **Each charger's availability** as a metric | SLAs and repair priority |
 | Remote diagnostics and restarts | Many problems are fixed without a site visit |
-| Station firmware updates in stages | Like [vehicle OTA](../02-ota-updates/README.md) |
+| Station firmware updates in stages | Like [vehicle OTA](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) |
 | Technician tickets prioritized by site load | Fix what's needed most first |
 
 ---
@@ -526,11 +526,11 @@ sequenceDiagram
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Charging under a power limit, OCPP | [Tier 2 · 4J · 03](../03-fleet-management/README.md) | The site controller |
-| Payments, idempotency | [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) | Charges |
-| Contention for a resource | [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md) | Queues versus reservations |
-| Firmware updates | [Tier 2 · 4J · 02](../02-ota-updates/README.md) | Stations |
-| Certificates, authentication | [Tier 2 · 4I · 01](../../4i-security-privacy/01-auth-system/README.md) | Plug & Charge, mTLS |
+| Charging under a power limit, OCPP | [Tier 2 · 4J · 03](../03_Design%20a%20Fleet%20Management%20System/README.md) | The site controller |
+| Payments, idempotency | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) | Charges |
+| Contention for a resource | [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md) | Queues versus reservations |
+| Firmware updates | [Tier 2 · 4J · 02](../02_Design%20an%20OTA%20Update%20System%20for%20a%20Vehicle%20Fleet/README.md) | Stations |
+| Certificates, authentication | [Tier 2 · 4I · 01](../../I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.md) | Plug & Charge, mTLS |
 
 ### New terms in this problem
 
@@ -628,4 +628,4 @@ The site controller treats them as additional sources: it charges the storage at
 - ISO 15118 (vehicle–station communication, Plug & Charge)
 - OCPI — the Open Charge Point Interface (roaming)
 - The EU Alternative Fuels Infrastructure Regulation (AFIR) — payment and price transparency requirements
-- The [Tier 2 · 4J · 03](../03-fleet-management/README.md) and [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) walkthroughs
+- The [Tier 2 · 4J · 03](../03_Design%20a%20Fleet%20Management%20System/README.md) and [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) walkthroughs

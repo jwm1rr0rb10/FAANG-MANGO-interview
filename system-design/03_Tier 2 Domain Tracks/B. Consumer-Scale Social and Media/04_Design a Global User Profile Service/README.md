@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4B · 04. A Global User Profile Service
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** a user's home region, a single writer for a user's data, global reads via replicas and caches, read-your-writes across regions, data residency and field classification, globally unique usernames, change events and denormalized copies, moving a user between regions, a region failure
-> **Builds on:** [05-replication](../../../05-replication/README.md), [07-consistency-models](../../../07-consistency-models/README.md#7-session-guarantees), [08-consensus](../../../08-consensus/README.md), [11-distributed-transactions](../../../11-distributed-transactions/README.md#12-cdc-change-data-capture), [02-caching](../../../02-caching/README.md), [Tier 2 · 4B · 03 TAO](../03-social-graph-tao/README.md#10-deep-dive-4-consistency-and-multiple-regions)
+> **Builds on:** [05-replication](../../../01_Fundamentals/05_Replication/README.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md#7-session-guarantees), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture), [02-caching](../../../01_Fundamentals/02_Caching/README.md), [Tier 2 · 4B · 03 TAO](../03_Design%20a%20Social%20Graph%20Storage%20%28Meta%20TAO-like%29/README.md#10-deep-dive-4-consistency-and-multiple-regions)
 
 ---
 
@@ -315,7 +315,7 @@ flowchart LR
     Q2 -->|"no"| H["Proxy to<br/>the home region"]
 ```
 
-📘 This is the **read-your-writes** session guarantee (see [07-consistency-models](../../../07-consistency-models/README.md#7-session-guarantees)): a user always sees their own changes, while everyone else sees them with a small delay.
+📘 This is the **read-your-writes** session guarantee (see [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md#7-session-guarantees)): a user always sees their own changes, while everyone else sees them with a small delay.
 
 > [!IMPORTANT]
 > **Senior+ signal:** split the guarantees by **who is reading**: others' profiles — eventual consistency, always local; your own profile — read-your-writes via a version token. Strong consistency for every read would make the system slow for no benefit.
@@ -410,7 +410,7 @@ sequenceDiagram
 
 ### A reference, not a copy
 
-📘 The best option is **not to copy** the author's name into every post, but to store `author_id` and pull the profile at display time (hydration, see [Tier 1 · 07](../../../tier-1/07-news-feed/README.md#9-deep-dive-3-reading-the-feed-and-hydration)). Then a name change shows everywhere as soon as the profile cache updates.
+📘 The best option is **not to copy** the author's name into every post, but to store `author_id` and pull the profile at display time (hydration, see [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md#9-deep-dive-3-reading-the-feed-and-hydration)). Then a name change shows everywhere as soon as the profile cache updates.
 
 ### Where copies are still needed
 
@@ -431,9 +431,9 @@ A consumer applies the event only if version > its stored version
 
 | Decision | Why |
 |:---------|:----|
-| Events from **CDC** (the database log), not from application code | They aren't lost on failures (see [11-distributed-transactions](../../../11-distributed-transactions/README.md#12-cdc-change-data-capture)) |
+| Events from **CDC** (the database log), not from application code | They aren't lost on failures (see [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture)) |
 | **A version number** in the event | Protection against applying an old event after a new one |
-| The avatar — **an immutable URL** with a version | A new avatar — a new URL; the CDN needn't be invalidated (see [Tier 1 · 08](../../../tier-1/08-instagram/README.md#8-deep-dive-2-delivering-media)) |
+| The avatar — **an immutable URL** with a version | A new avatar — a new URL; the CDN needn't be invalidated (see [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md#8-deep-dive-2-delivering-media)) |
 
 ---
 
@@ -520,11 +520,11 @@ A consumer applies the event only if version > its stored version
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Replication, replication lag | [05-replication](../../../05-replication/README.md) | Replicas of public projections |
-| Read-your-writes | [07-consistency-models](../../../07-consistency-models/README.md#7-session-guarantees) | Your own reads from another region |
-| Consensus | [08-consensus](../../../08-consensus/README.md) | The global name index |
-| CDC | [11-distributed-transactions](../../../11-distributed-transactions/README.md#12-cdc-change-data-capture) | The change stream |
-| A master region per entity | [Tier 2 · 4B · 03](../03-social-graph-tao/README.md#10-deep-dive-4-consistency-and-multiple-regions) | A user's home region |
+| Replication, replication lag | [05-replication](../../../01_Fundamentals/05_Replication/README.md) | Replicas of public projections |
+| Read-your-writes | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md#7-session-guarantees) | Your own reads from another region |
+| Consensus | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | The global name index |
+| CDC | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture) | The change stream |
+| A master region per entity | [Tier 2 · 4B · 03](../03_Design%20a%20Social%20Graph%20Storage%20%28Meta%20TAO-like%29/README.md#10-deep-dive-4-consistency-and-multiple-regions) | A user's home region |
 
 ### New terms in this problem
 
@@ -558,7 +558,7 @@ Uploading the new image to object storage via a presigned URL → a pipeline pro
 <details>
 <summary><b>How do you implement "show my profile only to friends"?</b></summary>
 
-The privacy setting is stored in the profile; on read, the profile service checks the viewer's relationship to the owner (via the graph, see [TAO](../03-social-graph-tao/README.md)) and returns only the permitted fields. Cache the full profile, and filter at serving time.
+The privacy setting is stored in the profile; on read, the profile service checks the viewer's relationship to the owner (via the graph, see [TAO](../03_Design%20a%20Social%20Graph%20Storage%20%28Meta%20TAO-like%29/README.md)) and returns only the permitted fields. Cache the full profile, and filter at serving time.
 </details>
 
 <details>
@@ -617,4 +617,4 @@ The global index stores a hash of the normalized email → user_id (without the 
 - Meta Engineering articles on multi-region infrastructure and data residency
 - The GDPR (Regulation (EU) 2016/679) — the chapters on data transfers and data subject rights
 - Martin Kleppmann, *Designing Data-Intensive Applications* — chapters 5 and 9
-- Fundamentals topics: [05-replication](../../../05-replication/README.md), [07-consistency-models](../../../07-consistency-models/README.md)
+- Fundamentals topics: [05-replication](../../../01_Fundamentals/05_Replication/README.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md)

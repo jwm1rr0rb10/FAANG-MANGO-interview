@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** почему удаление имён не анонимизирует (квазиидентификаторы, атаки связывания и разности), k-анонимность, l-разнообразие и их пределы, определение differential privacy и смысл ε, чувствительность и механизм Лапласа, ограничение вклада пользователя, отбор групп, бюджет приватности и композиция, центральная и локальная модели (рандомизированный ответ), DP в машинном обучении (DP-SGD), синтетические данные и чистые комнаты, архитектура платформы и управление
-> **Опирается на:** [Tier 2 · 4I · 03 Privacy Store](../03-privacy-data-store/README_RU.md#13-deep-dive-7-согласия-цели-и-сроки-хранения) (псевдонимизация), [Tier 2 · 4F · 05 Clickstream](../../4f-data-processing/05-clickstream-analytics/README_RU.md#13-deep-dive-7-приватность-и-удаление-данных), [Tier 2 · 4G · 07 Experimentation](../../4g-networking-reliability/07-experimentation-platform/README_RU.md#11-deep-dive-5-статистика-экспериментов) (статистика, дисперсия), [Tier 2 · 4F · 02 Batch](../../4f-data-processing/02-batch-processing/README_RU.md), [Tier 2 · 4E · 10 Training](../../4e-ai-ml-infra/10-llm-training-platform/README_RU.md)
+> **Опирается на:** [Tier 2 · 4I · 03 Privacy Store](../03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md#13-deep-dive-7-согласия-цели-и-сроки-хранения) (псевдонимизация), [Tier 2 · 4F · 05 Clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md#13-deep-dive-7-приватность-и-удаление-данных), [Tier 2 · 4G · 07 Experimentation](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.ru.md#11-deep-dive-5-статистика-экспериментов) (статистика, дисперсия), [Tier 2 · 4F · 02 Batch](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md), [Tier 2 · 4E · 10 Training](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-В [предыдущей задаче](../03-privacy-data-store/README_RU.md) мы защищали персональные данные и удаляли их. Здесь другая цель: **использовать** данные — публиковать статистику, давать доступ партнёрам и аналитикам, обучать модели — так, чтобы по результату **нельзя было узнать ничего о конкретном человеке**.
+В [предыдущей задаче](../03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md) мы защищали персональные данные и удаляли их. Здесь другая цель: **использовать** данные — публиковать статистику, давать доступ партнёрам и аналитикам, обучать модели — так, чтобы по результату **нельзя было узнать ничего о конкретном человеке**.
 
 Интуитивное решение «удалим имена и email» не работает: люди уникальны по сочетанию обычных признаков, а даже агрегаты могут выдать отдельного человека. Строгий ответ современной науки — **differential privacy (DP)**: математическая гарантия, что результат почти не зависит от того, есть ли в данных конкретный человек. Цена — шум в результатах и ограниченный **бюджет приватности**.
 
@@ -566,11 +566,11 @@ P(да) = 0,5 · π + 0,25, где π — истинная доля «да»
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Псевдонимизация | [Tier 2 · 4I · 03](../03-privacy-data-store/README_RU.md) | Отличие от анонимизации |
-| Приватность в аналитике | [Tier 2 · 4F · 05](../../4f-data-processing/05-clickstream-analytics/README_RU.md) | Пороги на маленькие группы |
-| Статистика, дисперсия | [Tier 2 · 4G · 07](../../4g-networking-reliability/07-experimentation-platform/README_RU.md) | Точность результатов |
-| Пакетная обработка | [Tier 2 · 4F · 02](../../4f-data-processing/02-batch-processing/README_RU.md) | Выполнение DP-запросов |
-| Обучение моделей | [Tier 2 · 4E · 10](../../4e-ai-ml-infra/10-llm-training-platform/README_RU.md) | DP-SGD |
+| Псевдонимизация | [Tier 2 · 4I · 03](../03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md) | Отличие от анонимизации |
+| Приватность в аналитике | [Tier 2 · 4F · 05](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md) | Пороги на маленькие группы |
+| Статистика, дисперсия | [Tier 2 · 4G · 07](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.ru.md) | Точность результатов |
+| Пакетная обработка | [Tier 2 · 4F · 02](../../F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md) | Выполнение DP-запросов |
+| Обучение моделей | [Tier 2 · 4E · 10](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md) | DP-SGD |
 
 ### Новые понятия этой задачи
 

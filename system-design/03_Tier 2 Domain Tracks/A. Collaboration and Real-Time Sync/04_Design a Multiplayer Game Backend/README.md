@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4A · 04. Multiplayer Game Backend
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** an authoritative server and the tick model, UDP and state compression, client-side prediction and reconciliation, interpolating other players, lag compensation (server-side rewind), interest management, matchmaking and ratings (Elo, Glicko, TrueSkill), the game server fleet, anti-cheat, saving progress
-> **Builds on:** [12-communication](../../../12-communication/README.md), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [Tier 1 · 11 Uber](../../../tier-1/11-uber/README.md#10-deep-dive-4-matching-and-ride-offers) (batch matching, geo), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README.md#12-deep-dive-7-a-game-leaderboard-on-redis) (leaderboards)
+> **Builds on:** [12-communication](../../../01_Fundamentals/12_Communication/README.md), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [Tier 1 · 11 Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#10-deep-dive-4-matching-and-ride-offers) (batch matching, geo), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#12-deep-dive-7-a-game-leaderboard-on-redis) (leaderboards)
 
 ---
 
@@ -440,7 +440,7 @@ sequenceDiagram
 
 | Decision | How |
 |:---------|:----|
-| A spatial grid | The map is divided into cells; a player receives objects from their cell and the neighboring ones (the same idea as the geo index in [Uber](../../../tier-1/11-uber/README.md#8-deep-dive-2-geospatial-indexes)) |
+| A spatial grid | The map is divided into cells; a player receives objects from their cell and the neighboring ones (the same idea as the geo index in [Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#8-deep-dive-2-geospatial-indexes)) |
 | Priority by distance | Nearby objects — every tick, distant ones — less often |
 | A visibility check | An enemy behind a hill isn't sent at all |
 | A per-snapshot budget | With many objects, the most important first |
@@ -499,7 +499,7 @@ flowchart TB
 | Principle | Why |
 |:----------|:----|
 | **Queues per mode and region** | A player in Europe doesn't play on a server in Asia |
-| **Batch matching** every few seconds | A better distribution than "first fit" (like batch matching in [Uber](../../../tier-1/11-uber/README.md#10-deep-dive-4-matching-and-ride-offers)) |
+| **Batch matching** every few seconds | A better distribution than "first fit" (like batch matching in [Uber](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md#10-deep-dive-4-matching-and-ride-offers)) |
 | **Widening the window over time** | Strict on skill and ping at first; if the wait grows, relax the constraints |
 | Parties | A party is treated as one ticket; its rating is e.g. a weighted average adjusted for the strongest member |
 | The quality vs wait trade-off | A perfect match in 5 minutes is worse than a good one in 40 seconds |
@@ -548,8 +548,8 @@ flowchart TB
 |:---------|:----|
 | Match results → an event in Kafka | The game server doesn't depend on database availability |
 | Granting rewards idempotently by `match_id` | A repeated event doesn't grant a reward twice |
-| Inventory and purchases — a transactional DB | Money; the same approach as in the [payment system](../../../tier-1/20-payment-system/README.md) |
-| Leaderboards | Sorted sets (see [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README.md#12-deep-dive-7-a-game-leaderboard-on-redis)) |
+| Inventory and purchases — a transactional DB | Money; the same approach as in the [payment system](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) |
+| Leaderboards | Sorted sets (see [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md#12-deep-dive-7-a-game-leaderboard-on-redis)) |
 
 ---
 
@@ -591,11 +591,11 @@ flowchart TB
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Protocols, reliability on top of transport | [12-communication](../../../12-communication/README.md) | UDP and a custom protocol |
-| Failure isolation, overload | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | A process per match, a login queue |
-| Geo indexes, batch matching | [Tier 1 · 11](../../../tier-1/11-uber/README.md) | Interest management, matchmaking |
-| Leaderboards | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README.md) | Ranking tables |
-| Idempotency, transactions | [Tier 1 · 20](../../../tier-1/20-payment-system/README.md) | Rewards and inventory |
+| Protocols, reliability on top of transport | [12-communication](../../../01_Fundamentals/12_Communication/README.md) | UDP and a custom protocol |
+| Failure isolation, overload | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | A process per match, a login queue |
+| Geo indexes, batch matching | [Tier 1 · 11](../../../02_Tier%201%20Core%20Classic/11_Design%20Uber%20or%20Ride-Sharing/README.md) | Interest management, matchmaking |
+| Leaderboards | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md) | Ranking tables |
+| Idempotency, transactions | [Tier 1 · 20](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md) | Rewards and inventory |
 
 ### New terms in this problem
 

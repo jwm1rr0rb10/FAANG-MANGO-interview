@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4B · 06. A Photo and Media Processing Pipeline
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** uploading into quarantine and validating files, security (decompression bombs, library vulnerabilities, EXIF), orchestrating the pipeline as a DAG, the critical path and deferred tasks, reliability (idempotency, retries, a DLQ), image variants ahead of time or on demand, content moderation, dedup (exact and perceptual), scaling CPUs and GPUs, reprocessing billions of files
-> **Builds on:** [14-storage-types](../../../14-storage-types/README.md#8-the-pattern-blobs-separate-from-metadata), [Tier 1 · 08 Instagram](../../../tier-1/08-instagram/README.md#7-deep-dive-1-publishing-a-post-from-phone-to-feed), [09-messaging](../../../09-messaging/README.md), [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines), [10-idempotency](../../../10-idempotency/README.md), [Tier 1 · 14 Web Crawler](../../../tier-1/14-web-crawler/README.md#10-deep-dive-5-content-dedup) (SimHash)
+> **Builds on:** [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md#8-the-pattern-blobs-separate-from-metadata), [Tier 1 · 08 Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md#7-deep-dive-1-publishing-a-post-from-phone-to-feed), [09-messaging](../../../01_Fundamentals/09_Messaging/README.md), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md), [Tier 1 · 14 Web Crawler](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#10-deep-dive-5-content-dedup) (SimHash)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [Instagram](../../../tier-1/08-instagram/README.md) the processing pipeline was one box on the diagram. Here it's **the whole problem**: how to accept hundreds of millions of files a day from untrusted users, process them safely, check them for prohibited content, find duplicates and make them available within seconds — while being able to reprocess billions of old files when a new format comes along.
+In [Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md) the processing pipeline was one box on the diagram. Here it's **the whole problem**: how to accept hundreds of millions of files a day from untrusted users, process them safely, check them for prohibited content, find duplicates and make them available within seconds — while being able to reprocess billions of old files when a new format comes along.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -311,7 +311,7 @@ flowchart LR
 | Retries and timeouts | Implemented in every step | Engine-level policies |
 | Where | Simple linear pipelines | Branching graphs with waits |
 
-📘 More on workflow engines in [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines).
+📘 More on workflow engines in [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines).
 
 ### The critical path
 
@@ -333,12 +333,12 @@ flowchart LR
 | Mechanism | How | Why |
 |:----------|:----|:----|
 | **At-least-once** | A task is acknowledged only after it succeeds | A worker crash → another worker picks up the task |
-| **Idempotent outputs** | A deterministic key: `media/{id}/v{pipeline}/320.webp`; a retry overwrites the same object | Retries are safe (see [10-idempotency](../../../10-idempotency/README.md)) |
+| **Idempotent outputs** | A deterministic key: `media/{id}/v{pipeline}/320.webp`; a retry overwrites the same object | Retries are safe (see [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md)) |
 | **Retries with exponential backoff** | Transient errors (network, overload) | Self-healing |
 | **Timeouts and heartbeats** | A stuck task is released | No waiting forever |
 | **A DLQ** | After N failures the task goes to a dead-letter queue | A "poison" file doesn't loop forever or block others |
 | **Partial success** | AVIF failed — the photo is still published with WebP/JPEG | A failure in a secondary step doesn't break the main one |
-| **An outbox for the ready event** | The `ready` status and the `media.ready` event — in one transaction | Subscribers don't miss the event (see [09-messaging](../../../09-messaging/README.md#7-the-producer-side-the-dual-write-problem-and-the-outbox)) |
+| **An outbox for the ready event** | The `ready` status and the `media.ready` event — in one transaction | Subscribers don't miss the event (see [09-messaging](../../../01_Fundamentals/09_Messaging/README.md#7-the-producer-side-the-dual-write-problem-and-the-outbox)) |
 
 > [!WARNING]
 > **"Poison" messages.** A corrupted file can reliably crash a worker. Without an attempt limit and a DLQ, such a task loops back into the queue forever, tying up workers — and if the whole worker crashes, it takes other tasks down with it. Hence: an attempt limit, task isolation, and a DLQ with an alert and manual triage.
@@ -371,7 +371,7 @@ flowchart LR
 |:---------|:----|
 | **Choosing the format by the `Accept` header** | The browser says what it supports; the CDN serves the best supported format |
 | The format in **the CDN cache key** | Otherwise a browser without AVIF support would get AVIF |
-| AVIF — for popular photos | Expensive encoding pays off only with frequent views (like expensive codecs for video in [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md#8-deep-dive-2-the-transcoding-pipeline)) |
+| AVIF — for popular photos | Expensive encoding pays off only with frequent views (like expensive codecs for video in [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#8-deep-dive-2-the-transcoding-pipeline)) |
 
 ---
 
@@ -420,12 +420,12 @@ flowchart LR
 
 ### Exact duplicates
 
-📘 **SHA-256** of the file's bytes → an index lookup. A match means the file already exists: you needn't store it again (content-addressed storage, see [14-storage-types](../../../14-storage-types/README.md#8-the-pattern-blobs-separate-from-metadata)).
+📘 **SHA-256** of the file's bytes → an index lookup. A match means the file already exists: you needn't store it again (content-addressed storage, see [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md#8-the-pattern-blobs-separate-from-metadata)).
 
 | Scope | Trade-off |
 |:------|:----------|
 | Within a user | Safe; smaller savings |
-| Global | Larger savings, but a risk of information leakage ("someone already has this file") — as in [Dropbox](../../../tier-1/10-dropbox-google-drive/README.md#8-deep-dive-2-dedup-and-the-block-store) |
+| Global | Larger savings, but a risk of information leakage ("someone already has this file") — as in [Dropbox](../../../02_Tier%201%20Core%20Classic/10_Design%20Dropbox%20or%20Google%20Drive/README.md#8-deep-dive-2-dedup-and-the-block-store) |
 
 ### Near-identical: a perceptual hash
 
@@ -451,7 +451,7 @@ Two images are similar if the Hamming distance between their hashes is small (e.
 
 ### Searching among billions
 
-📘 Finding every hash within Hamming distance ≤ k among billions uses the same trick as SimHash in the [web crawler](../../../tier-1/14-web-crawler/README.md#10-deep-dive-5-content-dedup): split the 64 bits into blocks; if two hashes differ in at most k bits, at least one block matches exactly; look up candidates by matching blocks and verify the exact distance.
+📘 Finding every hash within Hamming distance ≤ k among billions uses the same trick as SimHash in the [web crawler](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#10-deep-dive-5-content-dedup): split the 64 bits into blocks; if two hashes differ in at most k bits, at least one block matches exactly; look up candidates by matching blocks and verify the exact distance.
 
 ---
 
@@ -546,12 +546,12 @@ The choice is a product decision; what matters is that it's defined in advance, 
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Blobs + metadata, presigned URLs, content addressing | [14-storage-types](../../../14-storage-types/README.md) | Uploading and storage |
-| Publishing media | [Tier 1 · 08](../../../tier-1/08-instagram/README.md) | The pipeline as part of the product |
-| Workflow engines | [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines) | Orchestrating the DAG |
-| Queues, a DLQ, the outbox | [09-messaging](../../../09-messaging/README.md) | Reliable tasks and events |
-| Idempotency | [10-idempotency](../../../10-idempotency/README.md) | Deterministic output keys |
-| Perceptual hashes and block-based lookup | [Tier 1 · 14](../../../tier-1/14-web-crawler/README.md) | Near-duplicates |
+| Blobs + metadata, presigned URLs, content addressing | [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md) | Uploading and storage |
+| Publishing media | [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md) | The pipeline as part of the product |
+| Workflow engines | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines) | Orchestrating the DAG |
+| Queues, a DLQ, the outbox | [09-messaging](../../../01_Fundamentals/09_Messaging/README.md) | Reliable tasks and events |
+| Idempotency | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md) | Deterministic output keys |
+| Perceptual hashes and block-based lookup | [Tier 1 · 14](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md) | Near-duplicates |
 
 ### New terms in this problem
 
@@ -575,7 +575,7 @@ The choice is a product decision; what matters is that it's defined in advance, 
 <details>
 <summary><b>What changes for video?</b></summary>
 
-The same principles, but heavier: transcoding instead of resizing (see [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md#8-deep-dive-2-the-transcoding-pipeline)), moderation over keyframes and audio, a preview frame and a short animated preview, and parallel processing by chunk for long videos.
+The same principles, but heavier: transcoding instead of resizing (see [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#8-deep-dive-2-the-transcoding-pipeline)), moderation over keyframes and audio, a preview frame and a short animated preview, and parallel processing by chunk for long videos.
 </details>
 
 <details>
@@ -648,4 +648,4 @@ Processing takes seconds and needs lots of memory and CPU, and ML needs GPUs; ho
 - Material on PhotoDNA (Microsoft) and industry hash databases for fighting prohibited content
 - ImageTragick (CVE-2016-3714) — an example of vulnerabilities in image processing libraries
 - Temporal / AWS Step Functions documentation
-- The [Tier 1 · 08 Instagram](../../../tier-1/08-instagram/README.md) and [14-storage-types](../../../14-storage-types/README.md) walkthroughs
+- The [Tier 1 · 08 Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md) and [14-storage-types](../../../01_Fundamentals/14_Storage%20types/README.md) walkthroughs

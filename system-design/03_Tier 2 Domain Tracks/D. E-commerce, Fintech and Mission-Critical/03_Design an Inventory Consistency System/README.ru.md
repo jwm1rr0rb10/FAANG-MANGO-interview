@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** модель остатков (на складе, зарезервировано, доступно, распределено), атомарное резервирование без overselling, жизненный цикл резерва с TTL и гонки с оплатой, саги заказа, распределение по складам, флеш-распродажи и горячие SKU (сегментированные счётчики, атомарные операции в памяти, допуск через очередь), модель доступности для витрины, синхронизация с физическим складом и сверка, мульти-регион
-> **Опирается на:** [Tier 1 · 13 Ticketmaster](../../../tier-1/13-ticketmaster/README_RU.md#7-deep-dive-1-защита-от-двойного-бронирования), [Tier 2 · 4D · 01 E-commerce](../01-ecommerce-platform/README_RU.md#11-deep-dive-5-корзина-и-оформление-заказа), [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md), [Tier 2 · 4C · 07 Conflict-free Replication](../../4c-storage-databases/07-conflict-free-replication/README_RU.md#12-deep-dive-7-пределы--инварианты-и-координация), [04-databases](../../../04-databases/README_RU.md)
+> **Опирается на:** [Tier 1 · 13 Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.ru.md#7-deep-dive-1-защита-от-двойного-бронирования), [Tier 2 · 4D · 01 E-commerce](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.ru.md#11-deep-dive-5-корзина-и-оформление-заказа), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md), [Tier 2 · 4C · 07 Conflict-free Replication](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md#12-deep-dive-7-пределы--инварианты-и-координация), [04-databases](../../../01_Fundamentals/04_Databases/README.ru.md)
 
 ---
 
@@ -286,7 +286,7 @@ WHERE sku = :sku AND location_id = :loc
 -- затронуто 0 строк → не хватает
 ```
 
-📘 Проверка и изменение — **одна операция**: база блокирует строку на время обновления, второй запрос выполняется после первого и видит уже обновлённое значение. Это тот же приём, что для мест в [Ticketmaster](../../../tier-1/13-ticketmaster/README_RU.md#7-deep-dive-1-защита-от-двойного-бронирования).
+📘 Проверка и изменение — **одна операция**: база блокирует строку на время обновления, второй запрос выполняется после первого и видит уже обновлённое значение. Это тот же приём, что для мест в [Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.ru.md#7-deep-dive-1-защита-от-двойного-бронирования).
 
 | Подход | Как | Плюсы | Минусы |
 |:-------|:----|:------|:-------|
@@ -385,7 +385,7 @@ sequenceDiagram
 |:-------|:----|:-----------------------|:-----------|
 | **Сегментированные счётчики** | 10 000 единиц делятся на 100 сегментов по 100 (отдельные строки); запрос выбирает случайный сегмент, при пустом — пробует другие | ~в 100 раз больше одной строки | Проверка «распродано ли всё» требует обхода сегментов; хвост распродажи медленнее |
 | **Атомарный счётчик в памяти** | Redis: Lua-скрипт «если остаток ≥ q, уменьшить» — одна атомарная операция за микросекунды | Сотни тысяч/с | Нужна долговечность (AOF, репликация) и сверка с БД; вход через счётчик → затем асинхронная запись резерва в БД |
-| **Очередь допуска** | Виртуальная очередь пропускает к оформлению примерно столько людей, сколько есть товара (с запасом) | Нагрузка на остатки ограничена | Ожидание для пользователей (см. [Tier 1 · 13](../../../tier-1/13-ticketmaster/README_RU.md#10-deep-dive-4-старт-продаж-и-виртуальная-очередь)) |
+| **Очередь допуска** | Виртуальная очередь пропускает к оформлению примерно столько людей, сколько есть товара (с запасом) | Нагрузка на остатки ограничена | Ожидание для пользователей (см. [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.ru.md#10-deep-dive-4-старт-продаж-и-виртуальная-очередь)) |
 | **Предвыданные токены** | Заранее создать 10 000 токенов; покупка = забрать токен (из очереди или списка) | Высокая | Сложнее отмены и возвраты в пул |
 
 ### Комбинация на практике
@@ -472,7 +472,7 @@ flowchart LR
 | Шардирование по SKU | Резервирования разных товаров независимы |
 | Горячие SKU — отдельный путь (deep dive 5) | Не ломают шарды |
 | Остатки склада — в регионе склада | Склад физически в одной стране; запись остатка — в «домашнем» регионе склада |
-| Глобальный товар, продаваемый во многих регионах | **Escrow**: глобальная квота делится между регионами, каждый продаёт свою долю локально и запрашивает передачу при нехватке (см. [4C · 07](../../4c-storage-databases/07-conflict-free-replication/README_RU.md#12-deep-dive-7-пределы--инварианты-и-координация)) |
+| Глобальный товар, продаваемый во многих регионах | **Escrow**: глобальная квота делится между регионами, каждый продаёт свою долю локально и запрашивает передачу при нехватке (см. [4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md#12-deep-dive-7-пределы--инварианты-и-координация)) |
 | События через outbox | Модель доступности и аналитика не теряют изменений |
 | Аудит | Журнал движений и резервов хранится годами |
 
@@ -514,11 +514,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Условное обновление, удержание с TTL, очередь | [Tier 1 · 13](../../../tier-1/13-ticketmaster/README_RU.md) | Резерв и флеш-распродажи |
-| Оформление заказа, котировка | [Tier 2 · 4D · 01](../01-ecommerce-platform/README_RU.md) | Место остатков в оформлении |
-| Саги, outbox | [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md) | Сага заказа |
-| Escrow, инварианты | [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README_RU.md) | Мульти-регион |
-| Транзакции и блокировки | [04-databases](../../../04-databases/README_RU.md) | Атомарность резервирования |
+| Условное обновление, удержание с TTL, очередь | [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.ru.md) | Резерв и флеш-распродажи |
+| Оформление заказа, котировка | [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.ru.md) | Место остатков в оформлении |
+| Саги, outbox | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md) | Сага заказа |
+| Escrow, инварианты | [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.ru.md) | Мульти-регион |
+| Транзакции и блокировки | [04-databases](../../../01_Fundamentals/04_Databases/README.ru.md) | Атомарность резервирования |
 
 ### Новые понятия этой задачи
 
@@ -609,8 +609,8 @@ flowchart LR
 
 ### Что почитать
 
-- Разборы [Tier 1 · 13 Ticketmaster](../../../tier-1/13-ticketmaster/README_RU.md) и [Tier 2 · 4D · 01](../01-ecommerce-platform/README_RU.md)
+- Разборы [Tier 1 · 13 Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.ru.md) и [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.ru.md)
 - Amazon Builders' Library — статьи о работе с конкуренцией и горячими ключами
 - Документация Redis: Lua-скрипты и атомарность
 - Martin Fowler, *CQRS* и *Event Sourcing*
-- Тема [11-distributed-transactions](../../../11-distributed-transactions/README_RU.md)
+- Тема [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.ru.md)

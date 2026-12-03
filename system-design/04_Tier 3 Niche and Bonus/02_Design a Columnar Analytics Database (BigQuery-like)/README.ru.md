@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** почему колонки для аналитики, формат хранения (группы строк, кодирование, сжатие, вложенные данные, статистика), разделение хранения и вычислений, слоты и serverless-модель, партиционирование, кластеризация и отсечение данных, векторизованное выполнение и работа со сжатыми данными, распределённое выполнение (стадии, shuffle, соединения, агрегации, перекос), стоимостной оптимизатор, загрузка и потоковая вставка, UPDATE/DELETE поверх неизменяемых файлов, мультиарендность, стоимость запроса, кеши и материализованные представления
-> **Опирается на:** [Основы · 14 Хранилища](../../14-storage-types/README_RU.md#13-объектное-хранилище-для-аналитики), [Tier 2 · 4F · 02 Batch](../../tier-2/4f-data-processing/02-batch-processing/README_RU.md#9-deep-dive-3-shuffle), [Tier 2 · 4F · 05 Clickstream](../../tier-2/4f-data-processing/05-clickstream-analytics/README_RU.md#9-deep-dive-3-olap-хранилище), [Tier 2 · 4C · 01 Object Storage](../../tier-2/4c-storage-databases/01-object-storage-s3/README_RU.md), [Tier 2 · 4G · 08 Multi-tenant](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README_RU.md)
+> **Опирается на:** [Основы · 14 Хранилища](../../01_Fundamentals/14_Storage%20types/README.ru.md#13-объектное-хранилище-для-аналитики), [Tier 2 · 4F · 02 Batch](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md#9-deep-dive-3-shuffle), [Tier 2 · 4F · 05 Clickstream](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md#9-deep-dive-3-olap-хранилище), [Tier 2 · 4C · 01 Object Storage](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md), [Tier 2 · 4G · 08 Multi-tenant](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md)
 
 ---
 
@@ -227,7 +227,7 @@ Storage Read API  → параллельное чтение колонок вн�
 
 | Данные | Где | Почему |
 |:-------|:----|:-------|
-| Колоночные файлы таблиц | Распределённая ФС / [объектное хранилище](../../tier-2/4c-storage-databases/01-object-storage-s3/README_RU.md) | Дёшево, долговечно, масштабируемо |
+| Колоночные файлы таблиц | Распределённая ФС / [объектное хранилище](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md) | Дёшево, долговечно, масштабируемо |
 | Буфер потоковой записи (строчный) | Реплицированное хранилище с логом | Быстрые мелкие записи |
 | Метаданные таблиц: схема, список файлов, версии | Транзакционное распределённое хранилище (как Spanner) | Атомарные коммиты, снимки |
 | Статистика файлов и блоков (min/max, число NULL, различные значения) | Метаданные, тоже колоночные для больших таблиц | Отсечение без открытия файлов |
@@ -424,7 +424,7 @@ sum(revenue[0..4095] where mask)
 
 ### Стадии
 
-Оптимизатор превращает запрос в **граф стадий** (как в [пакетной обработке](../../tier-2/4f-data-processing/02-batch-processing/README_RU.md#8-deep-dive-2-dag-стадии-и-планирование)). Пример для `SELECT country, SUM(revenue) ... GROUP BY country`:
+Оптимизатор превращает запрос в **граф стадий** (как в [пакетной обработке](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md#8-deep-dive-2-dag-стадии-и-планирование)). Пример для `SELECT country, SUM(revenue) ... GROUP BY country`:
 
 ```mermaid
 flowchart LR
@@ -464,14 +464,14 @@ flowchart LR
 
 ### Перекос данных
 
-Если 30% строк имеют `country = 'US'`, воркер с этим ключом станет узким местом ([перекос](../../tier-2/4f-data-processing/02-batch-processing/README_RU.md#10-deep-dive-4-соединения-и-перекос-данных)). Защита:
+Если 30% строк имеют `country = 'US'`, воркер с этим ключом станет узким местом ([перекос](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md#10-deep-dive-4-соединения-и-перекос-данных)). Защита:
 - частичная агрегация до shuffle (для агрегаций проблема почти исчезает);
 - для соединений — обнаружение горячих ключей и их дробление (горячий ключ раскладывается на несколько воркеров, другая сторона для него рассылается);
 - **динамическое перепланирование**: после стадии известны реальные размеры, и план следующих стадий корректируется (число воркеров, стратегия соединения).
 
 ### Отказы
 
-Задачи стадии идемпотентны (чтение неизменяемых файлов, запись в shuffle с идентификатором попытки). Медленные или упавшие задачи перезапускаются на другом воркере, медленные дублируются спекулятивно — как [в пакетной обработке](../../tier-2/4f-data-processing/02-batch-processing/README_RU.md#11-deep-dive-5-отказоустойчивость).
+Задачи стадии идемпотентны (чтение неизменяемых файлов, запись в shuffle с идентификатором попытки). Медленные или упавшие задачи перезапускаются на другом воркере, медленные дублируются спекулятивно — как [в пакетной обработке](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md#11-deep-dive-5-отказоустойчивость).
 
 ---
 
@@ -519,7 +519,7 @@ flowchart LR
 Запрос читает: колоночные файлы + ещё не сконвертированный хвост буфера
 ```
 
-Идемпотентность — через поток с **смещениями**: клиент пишет строки с номерами, повтор с тем же смещением не создаёт дубля (как в [потоковой обработке](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md)).
+Идемпотентность — через поток с **смещениями**: клиент пишет строки с номерами, повтор с тем же смещением не создаёт дубля (как в [потоковой обработке](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md)).
 
 ### UPDATE и DELETE
 
@@ -545,7 +545,7 @@ flowchart LR
 |:---------|:---------|
 | **По требованию** | Общий пул, запрос получает слоты до предела проекта; оплата за байты |
 | **Резервирования** | Клиент покупает N слотов — гарантированная мощность, оплата за слоты, а не байты |
-| **Справедливое распределение** | Внутри резервирования слоты делятся между проектами и запросами поровну ([fair share](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README_RU.md)); незанятые одалживаются другим |
+| **Справедливое распределение** | Внутри резервирования слоты делятся между проектами и запросами поровну ([fair share](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md)); незанятые одалживаются другим |
 | **Приоритеты** | Интерактивные запросы впереди пакетных |
 | **Квоты и лимиты** | Максимум байт на запрос, на день, параллельных запросов |
 
@@ -610,11 +610,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Объектное хранилище | [Основы · 14](../../14-storage-types/README_RU.md), [Tier 2 · 4C · 01](../../tier-2/4c-storage-databases/01-object-storage-s3/README_RU.md) | Хранение файлов |
-| DAG, shuffle, перекос, отказоустойчивость | [Tier 2 · 4F · 02](../../tier-2/4f-data-processing/02-batch-processing/README_RU.md) | Выполнение запроса |
-| OLAP-хранилища | [Tier 2 · 4F · 05](../../tier-2/4f-data-processing/05-clickstream-analytics/README_RU.md) | Сравнение с real-time OLAP |
-| Потоковая обработка, идемпотентность | [Tier 2 · 4F · 01](../../tier-2/4f-data-processing/01-stream-processing/README_RU.md) | Потоковая вставка |
-| Мультиарендность, справедливые очереди | [Tier 2 · 4G · 08](../../tier-2/4g-networking-reliability/08-multi-tenant-saas/README_RU.md) | Слоты |
+| Объектное хранилище | [Основы · 14](../../01_Fundamentals/14_Storage%20types/README.ru.md), [Tier 2 · 4C · 01](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md) | Хранение файлов |
+| DAG, shuffle, перекос, отказоустойчивость | [Tier 2 · 4F · 02](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.ru.md) | Выполнение запроса |
+| OLAP-хранилища | [Tier 2 · 4F · 05](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md) | Сравнение с real-time OLAP |
+| Потоковая обработка, идемпотентность | [Tier 2 · 4F · 01](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) | Потоковая вставка |
+| Мультиарендность, справедливые очереди | [Tier 2 · 4G · 08](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md) | Слоты |
 
 ### Новые понятия этой задачи
 
@@ -644,7 +644,7 @@ flowchart LR
 <details>
 <summary><b>Чем BigQuery отличается от ClickHouse или Druid?</b></summary>
 
-ClickHouse, Druid, Pinot чаще работают с данными на локальных дисках узлов, оптимизированы на миллисекундные запросы для дашбордов и высокую частоту запросов ([4F · 05](../../tier-2/4f-data-processing/05-clickstream-analytics/README_RU.md)). BigQuery и Snowflake — serverless, хранение отдельно, эластичность на тяжёлые ad-hoc запросы и соединения больших таблиц. Граница размывается: у тех и других есть кеши, объектное хранилище и ускорители.
+ClickHouse, Druid, Pinot чаще работают с данными на локальных дисках узлов, оптимизированы на миллисекундные запросы для дашбордов и высокую частоту запросов ([4F · 05](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md)). BigQuery и Snowflake — serverless, хранение отдельно, эластичность на тяжёлые ad-hoc запросы и соединения больших таблиц. Граница размывается: у тех и других есть кеши, объектное хранилище и ускорители.
 </details>
 
 <details>

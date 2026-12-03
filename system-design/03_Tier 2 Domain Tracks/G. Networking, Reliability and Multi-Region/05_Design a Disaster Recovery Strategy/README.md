@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4G · 05. A Disaster Recovery Strategy
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** HA versus DR, kinds of disasters, RPO and RTO, service tiers, the spectrum of strategies (backup & restore, pilot light, warm standby, active-active), synchronous and asynchronous replication and the real RPO, "replication isn't a backup", PITR and immutable backups against ransomware, testing restores, hidden dependencies and the recovery order, the failover process and fencing, failback, drills, cost and organization
-> **Builds on:** [05-replication](../../../05-replication/README.md#3-synchronous-asynchronous-and-semi-synchronous-replication) ([failover](../../../05-replication/README.md#5-failover-when-the-leader-dies)), [Tier 2 · 4G · 02 Global LB](../02-global-load-balancing/README.md#12-deep-dive-6-region-failure-and-draining), [Tier 2 · 4B · 05 Active-active](../../4b-social-media/05-active-active-feed/README.md), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README.md#14-deep-dive-8-storage-classes-replication-and-security), [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens)
+> **Builds on:** [05-replication](../../../01_Fundamentals/05_Replication/README.md#3-synchronous-asynchronous-and-semi-synchronous-replication) ([failover](../../../01_Fundamentals/05_Replication/README.md#5-failover-when-the-leader-dies)), [Tier 2 · 4G · 02 Global LB](../02_Design%20a%20Global%20Load%20Balancing%20System/README.md#12-deep-dive-6-region-failure-and-draining), [Tier 2 · 4B · 05 Active-active](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md#14-deep-dive-8-storage-classes-replication-and-security), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens)
 
 ---
 
@@ -310,8 +310,8 @@ flowchart LR
 |:---------|:---------------|
 | A warm standby must be **scaled up** during failover | Autoscaling takes minutes, and cloud quotas may not allow it — check in advance |
 | Pilot light requires deployment automation (infrastructure as code) | Bringing up 300 services by hand would take days |
-| Active-active requires a decision about write conflicts | See [active-active](../../4b-social-media/05-active-active-feed/README.md) |
-| In active-active, each region has N+1 headroom | Otherwise losing one overloads the other (see [global load balancing](../02-global-load-balancing/README.md#12-deep-dive-6-region-failure-and-draining)) |
+| Active-active requires a decision about write conflicts | See [active-active](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md) |
+| In active-active, each region has N+1 headroom | Otherwise losing one overloads the other (see [global load balancing](../02_Design%20a%20Global%20Load%20Balancing%20System/README.md#12-deep-dive-6-region-failure-and-draining)) |
 
 ---
 
@@ -326,7 +326,7 @@ flowchart LR
 | **Asynchronous** | The replication lag (seconds) | On a disaster, the latest writes are lost |
 | Semi-synchronous | Nearly 0 (at least one replica received it) | A compromise |
 
-📘 The replication modes are covered in detail in [05-replication](../../../05-replication/README.md#3-synchronous-asynchronous-and-semi-synchronous-replication).
+📘 The replication modes are covered in detail in [05-replication](../../../01_Fundamentals/05_Replication/README.md#3-synchronous-asynchronous-and-semi-synchronous-replication).
 
 ### The real RPO = the replication lag
 
@@ -349,7 +349,7 @@ A disaster at that moment → 6 minutes of orders are lost, not 1 ❌
 |:--------|:---------|
 | The client got "order accepted", but the write didn't reach the DR region | Idempotency keys — the client can retry; reconciling with external systems (the payment provider) |
 | After the old region recovers, it holds "extra" writes | Reconcile and migrate them manually or automatically, rather than blindly overwriting |
-| Payments | Reconciliation with banks and providers (see [the payment system](../../../tier-1/20-payment-system/README.md#12-deep-dive-6-reconciliation)) |
+| Payments | Reconciliation with banks and providers (see [the payment system](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.md#12-deep-dive-6-reconciliation)) |
 
 ---
 
@@ -387,7 +387,7 @@ Restoring to 14:01:59 = the last full backup before that moment + the log up to 
 
 | Measure | Why |
 |:--------|:----|
-| **Immutability** (object lock / WORM) with a retention period | Even an administrator can't delete a backup before it expires (see [object storage](../../4c-storage-databases/01-object-storage-s3/README.md#14-deep-dive-8-storage-classes-replication-and-security)) |
+| **Immutability** (object lock / WORM) with a retention period | Even an administrator can't delete a backup before it expires (see [object storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md#14-deep-dive-8-storage-classes-replication-and-security)) |
 | **A separate account and credentials** for the backup vault | A production compromise doesn't grant access to the backups |
 | Write-only access from production, with no deletion | Least privilege |
 | **The 3-2-1 rule** | 3 copies, 2 different media or systems, 1 off-site (isolated) |
@@ -476,7 +476,7 @@ RTO ≈ 30 min, RPO = the replication lag at the moment of the disaster
 
 ### Fencing
 
-📘 If the old primary region "comes back to life" and keeps accepting writes, there will be **two primaries** (split brain) — the data diverges. So before promotion, the old primary is **cut off**: revoking credentials, bumping an epoch that the storage checks, network rules (see [fencing tokens](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens)).
+📘 If the old primary region "comes back to life" and keeps accepting writes, there will be **two primaries** (split brain) — the data diverges. So before promotion, the old primary is **cut off**: revoking credentials, bumping an epoch that the storage checks, network rules (see [fencing tokens](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens)).
 
 ### Failback
 
@@ -581,11 +581,11 @@ A DR dashboard: replication lag per database (the real RPO), the success and age
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Replication modes, failover | [05-replication](../../../05-replication/README.md) | The RPO |
-| Region failure and draining | [Tier 2 · 4G · 02](../02-global-load-balancing/README.md) | Shifting traffic |
-| Active-active | [Tier 2 · 4B · 05](../../4b-social-media/05-active-active-feed/README.md) | The top tier |
-| Immutable storage | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README.md) | Backups |
-| Fencing | [08-consensus](../../../08-consensus/README.md) | Protection against two primaries |
+| Replication modes, failover | [05-replication](../../../01_Fundamentals/05_Replication/README.md) | The RPO |
+| Region failure and draining | [Tier 2 · 4G · 02](../02_Design%20a%20Global%20Load%20Balancing%20System/README.md) | Shifting traffic |
+| Active-active | [Tier 2 · 4B · 05](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md) | The top tier |
+| Immutable storage | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | Backups |
+| Fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Protection against two primaries |
 
 ### New terms in this problem
 
@@ -682,4 +682,4 @@ Backup restore tests — automatically, weekly or more often. Failing over indiv
 - The Google SRE Book, the chapters *Data Integrity* and *Managing Critical State*
 - The Netflix Tech Blog — Chaos Engineering and region evacuation drills
 - NIST SP 800-34, *Contingency Planning Guide for Federal Information Systems*
-- The [05-replication](../../../05-replication/README.md) and [13-reliability-patterns](../../../13-reliability-patterns/README.md) topics
+- The [05-replication](../../../01_Fundamentals/05_Replication/README.md) and [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) topics

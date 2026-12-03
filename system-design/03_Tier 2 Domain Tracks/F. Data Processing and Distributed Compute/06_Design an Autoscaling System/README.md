@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4F · 06. An Autoscaling System
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~4–5 h
 > **Key aspects:** the control loop and the desired-replicas formula, choosing a metric (CPU, RPS, a queue, latency, Little's law), reaction lag and startup time, headroom and warm pools, stability (hysteresis, stabilization windows, rate limits), predictive and scheduled scaling, node autoscaling and bin-packing, vertical scaling, safety when metrics fail and protecting dependencies, graceful scale-down, scale-to-zero, the platform's architecture
-> **Builds on:** [01-scaling-basics](../../../01-scaling-basics/README.md#12-autoscaling), [13-reliability-patterns](../../../13-reliability-patterns/README.md#7-load-shedding-and-prioritization), [Tier 2 · 4C · 06 Time-series](../../4c-storage-databases/06-time-series-db/README.md), [Tier 2 · 4E · 11 GPU Orchestration](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#8-deep-dive-2-topology-and-fragmentation), [Tier 2 · 4E · 01 LLM Serving](../../4e-ai-ml-infra/01-llm-serving/README.md#13-deep-dive-7-capacity-autoscaling-and-cost)
+> **Builds on:** [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md#12-autoscaling), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md#7-load-shedding-and-prioritization), [Tier 2 · 4C · 06 Time-series](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md), [Tier 2 · 4E · 11 GPU Orchestration](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#8-deep-dive-2-topology-and-fragmentation), [Tier 2 · 4E · 01 LLM Serving](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#13-deep-dive-7-capacity-autoscaling-and-cost)
 
 ---
 
@@ -195,7 +195,7 @@ dependencies:
 
 | Data | Store | Why |
 |:-----|:------|:----|
-| Metrics (per pod and aggregated per service) | A TSDB (see [time-series](../../4c-storage-databases/06-time-series-db/README.md)) | Input signals |
+| Metrics (per pod and aggregated per service) | A TSDB (see [time-series](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md)) | Input signals |
 | Policies | Configuration (Kubernetes resources) | Versioning, review |
 | **The decision log** | A DB / an event log | "Why did it become 40 replicas at 19:02?" |
 | Forecasts | A forecast store | Predictive scaling |
@@ -329,7 +329,7 @@ Total until new capacity:                         from ~1 to ~7 minutes
 | **A warm node pool** | Nodes brought up in advance; or low-priority "placeholder" pods that real pods preempt instantly | The cost of reserve nodes |
 | Fast startup | Small images, an image cache on nodes, warming up before readiness | Engineering work |
 | **Predictive scaling** | Capacity ahead of growth (deep dive 5) | Forecast errors |
-| **Load shedding** while scaling | Drop low-priority work so as not to fall over (see [13-reliability-patterns](../../../13-reliability-patterns/README.md#7-load-shedding-and-prioritization)) | Some requests are rejected |
+| **Load shedding** while scaling | Drop low-priority work so as not to fall over (see [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md#7-load-shedding-and-prioritization)) | Some requests are rejected |
 
 ---
 
@@ -404,7 +404,7 @@ flowchart LR
 | Pods in an "unschedulable" state → add nodes of a suitable type | Replicas can't start without room |
 | **Choosing the machine type for the pending pods** (like Karpenter) | Not one fixed type, but one that fits by CPU, memory, GPU and price |
 | Removing underutilized nodes by evicting their pods | Cost; respecting **PodDisruptionBudgets** — not evicting too many of a service's replicas at once |
-| **Consolidation** | Repacking pods onto fewer nodes (bin-packing, as in [the GPU cluster](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md#8-deep-dive-2-topology-and-fragmentation)) |
+| **Consolidation** | Repacking pods onto fewer nodes (bin-packing, as in [the GPU cluster](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md#8-deep-dive-2-topology-and-fragmentation)) |
 | Preemptible machines with a fallback | Cheaper; on reclamation — fast replacement with on-demand ones |
 | Balancing across availability zones | A zone failure doesn't take out most of the capacity |
 
@@ -514,11 +514,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Autoscaling basics | [01-scaling-basics](../../../01-scaling-basics/README.md) | The basis |
-| Load shedding, metastability | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | While scaling |
-| TSDBs | [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README.md) | Metrics |
-| Bin-packing and fragmentation | [Tier 2 · 4E · 11](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README.md) | Nodes |
-| Warm GPU reserves | [Tier 2 · 4E · 01](../../4e-ai-ml-infra/01-llm-serving/README.md) | Slow startup |
+| Autoscaling basics | [01-scaling-basics](../../../01_Fundamentals/01_Scaling%20basics/README.md) | The basis |
+| Load shedding, metastability | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | While scaling |
+| TSDBs | [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md) | Metrics |
+| Bin-packing and fragmentation | [Tier 2 · 4E · 11](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.md) | Nodes |
+| Warm GPU reserves | [Tier 2 · 4E · 01](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) | Slow startup |
 
 ### New terms in this problem
 
@@ -557,7 +557,7 @@ Reads — read replicas added with load (slowly: data must be copied). Writes �
 <details>
 <summary><b>How do you scale ML inference on GPUs?</b></summary>
 
-By concurrent requests, or queue depth and time to first token, rather than GPU utilization; GPU nodes take minutes to start, so a warm reserve and forecasting matter especially (see [LLM serving](../../4e-ai-ml-infra/01-llm-serving/README.md#13-deep-dive-7-capacity-autoscaling-and-cost)).
+By concurrent requests, or queue depth and time to first token, rather than GPU utilization; GPU nodes take minutes to start, so a warm reserve and forecasting matter especially (see [LLM serving](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#13-deep-dive-7-capacity-autoscaling-and-cost)).
 </details>
 
 <details>
@@ -616,4 +616,4 @@ New replicas start with a cold local cache — for a while they're slower and pu
 - Karpenter and KEDA documentation
 - AWS, *Predictive Scaling for EC2 Auto Scaling*
 - Rzadca et al., *Autopilot: workload autoscaling at Google* (EuroSys 2020) — automatic right-sizing and scaling
-- The [13-reliability-patterns](../../../13-reliability-patterns/README.md) topic
+- The [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) topic

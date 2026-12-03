@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 07. A Recommender System (Netflix / Amazon)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** how catalog size determines the architecture, collaborative filtering (item-to-item, matrix factorization, two-tower), candidate generation and ranking, optimizing a page of rows, artwork personalization and contextual bandits, the offline / nearline / online split, cold start, offline metrics and A/B tests (including interleaving), feedback loops and business constraints
-> **Builds on:** [Tier 2 · 4B · 01 TikTok Feed](../../4b-social-media/01-tiktok-feed/README.md) (the funnel, two-tower, exploration), [Tier 2 · 4E · 05 Vector DB](../05-vector-database/README.md), [Tier 1 · 09 YouTube](../../../tier-1/09-youtube-netflix/README.md#12-deep-dive-6-metadata-search-and-recommendations), [Tier 2 · 4E · 06 Eval](../06-llm-eval-guardrails/README.md#8-deep-dive-2-datasets) (statistics), [02-caching](../../../02-caching/README.md)
+> **Builds on:** [Tier 2 · 4B · 01 TikTok Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) (the funnel, two-tower, exploration), [Tier 2 · 4E · 05 Vector DB](../05_Design%20a%20Vector%20Database%20or%20Embedding%20Store/README.md), [Tier 1 · 09 YouTube](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#12-deep-dive-6-metadata-search-and-recommendations), [Tier 2 · 4E · 06 Eval](../06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md#8-deep-dive-2-datasets) (statistics), [02-caching](../../../01_Fundamentals/02_Caching/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [the TikTok video feed](../../4b-social-media/01-tiktok-feed/README.md) we covered a recommendation funnel for an infinite feed of short videos. This is a different world: **a catalog** of movies or products, **a home page made of rows**, recommendations across different surfaces (home, "similar", the cart, emails), and decisions a person makes over minutes rather than within a swipe. What's new here: how **catalog size** changes the architecture, **optimizing the whole page**, **presentation** (artwork), the **offline / nearline / online** split, and **experimentation methodology**.
+In [the TikTok video feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) we covered a recommendation funnel for an infinite feed of short videos. This is a different world: **a catalog** of movies or products, **a home page made of rows**, recommendations across different surfaces (home, "similar", the cart, emails), and decisions a person makes over minutes rather than within a swipe. What's new here: how **catalog size** changes the architecture, **optimizing the whole page**, **presentation** (artwork), the **offline / nearline / online** split, and **experimentation methodology**.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -271,7 +271,7 @@ Similarity A–C = 1 shared / √(4 × 2) ≈ 0.35
 
 ### Two-tower as a generalization
 
-📘 Two-tower (as in [the feed](../../4b-social-media/01-tiktok-feed/README.md#8-deep-dive-2-candidate-generation)) is the same "interest = a dot product of vectors" idea, but the vectors are built by neural networks **from features** (history, metadata, context), so it works even for new titles with no interaction history.
+📘 Two-tower (as in [the feed](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md#8-deep-dive-2-candidate-generation)) is the same "interest = a dot product of vectors" idea, but the vectors are built by neural networks **from features** (history, metadata, context), so it works even for new titles with no interaction history.
 
 ### Explicit and implicit signals
 
@@ -306,7 +306,7 @@ Similarity A–C = 1 shared / √(4 × 2) ≈ 0.35
 | Offline: a heavy model on each profile's top 500 candidates | Recomputed nightly |
 | Online: a lightweight adjustment for context | Fitting within milliseconds |
 
-📘 For Amazon's catalog (hundreds of millions of products), the difference is in the first step: candidates come from an ANN index over embeddings (see [the vector DB](../05-vector-database/README.md)) and item-to-item tables, not from brute force.
+📘 For Amazon's catalog (hundreds of millions of products), the difference is in the first step: candidates come from an ANN index over embeddings (see [the vector DB](../05_Design%20a%20Vector%20Database%20or%20Embedding%20Store/README.md)) and item-to-item tables, not from brute force.
 
 ---
 
@@ -447,7 +447,7 @@ flowchart LR
 | **The unit of randomization** | The account (or profile), not the request — otherwise one user sees both versions |
 | **The primary metric** | Subscriber retention, viewing hours |
 | **Guardrail metrics** | Latency, errors, complaints, churn |
-| Size and duration | Retention is a slow metric: weeks and millions of users (sized by statistics, as in [LLM evaluations](../06-llm-eval-guardrails/README.md#8-deep-dive-2-datasets)) |
+| Size and duration | Retention is a slow metric: weeks and millions of users (sized by statistics, as in [LLM evaluations](../06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md#8-deep-dive-2-datasets)) |
 | **The novelty effect** | A new page is interesting for the first few days — look at the stable effect |
 | Interference | If a shared resource is limited (e.g. promo slots) — account for it in the analysis |
 
@@ -523,11 +523,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| The funnel, two-tower, exploration | [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README.md) | The basis |
-| ANN indexes | [Tier 2 · 4E · 05](../05-vector-database/README.md) | Candidates for a large catalog |
-| YouTube's recommendations | [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md) | The two-stage scheme |
-| Experiment statistics | [Tier 2 · 4E · 06](../06-llm-eval-guardrails/README.md) | Sample size |
-| Caching | [02-caching](../../../02-caching/README.md) | Precomputed rows |
+| The funnel, two-tower, exploration | [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) | The basis |
+| ANN indexes | [Tier 2 · 4E · 05](../05_Design%20a%20Vector%20Database%20or%20Embedding%20Store/README.md) | Candidates for a large catalog |
+| YouTube's recommendations | [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md) | The two-stage scheme |
+| Experiment statistics | [Tier 2 · 4E · 06](../06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md) | Sample size |
+| Caching | [02-caching](../../../01_Fundamentals/02_Caching/README.md) | Precomputed rows |
 
 ### New terms in this problem
 
@@ -565,7 +565,7 @@ Profiles are separate units of personalization; events are tied to the profile. 
 <details>
 <summary><b>How does "Top 10 in the Country" work?</b></summary>
 
-It's not a personalized row but an aggregate: the number of plays per country per day (streaming aggregation, like [Top-K](../../../tier-1/16-top-k-leaderboard/README.md)), updated daily or more often. Personalization is only in deciding where to place that row on the page.
+It's not a personalized row but an aggregate: the number of plays per country per day (streaming aggregation, like [Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.md)), updated daily or more often. Personalization is only in deciding where to place that row on the page.
 </details>
 
 <details>
@@ -624,4 +624,4 @@ Time and calendar features (holidays, season), trends from nearline aggregates, 
 - Koren, Bell, Volinsky, *Matrix Factorization Techniques for Recommender Systems* (IEEE Computer, 2009)
 - Gomez-Uribe, Hunt, *The Netflix Recommender System: Algorithms, Business Value, and Innovation* (ACM TMIS, 2015)
 - The Netflix Tech Blog: *System Architectures for Personalization and Recommendation* (2013), *Artwork Personalization at Netflix* (2017), *Innovating Faster on Personalization Algorithms at Netflix Using Interleaving* (2017)
-- The [Tier 2 · 4B · 01](../../4b-social-media/01-tiktok-feed/README.md) walkthrough
+- The [Tier 2 · 4B · 01](../../B.%20Consumer-Scale%20Social%20and%20Media/01_Design%20a%20TikTok-Style%20Video%20Feed/README.md) walkthrough

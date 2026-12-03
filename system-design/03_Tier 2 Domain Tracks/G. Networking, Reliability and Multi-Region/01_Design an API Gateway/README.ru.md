@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** разделение data plane и control plane, конвейер фильтров запроса, маршрутизация и версии API, аутентификация (JWT, OAuth2, API-ключи, mTLS) и авторизация, лимиты и квоты (локальные и глобальные), преобразование и трансляция протоколов, устойчивость (тайм-ауты, повторы, circuit breaker, load shedding), конфигурация без перезапуска, наблюдаемость, производительность, безопасность на краю, мульти-регион и надёжность самого шлюза
-> **Опирается на:** [12-communication](../../../12-communication/README_RU.md#11-api-gateway-bff-и-service-mesh), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README_RU.md#8-deep-dive-2-распределённый-лимит-и-атомарность), [Tier 2 · 4E · 02 LLM Gateway](../../4e-ai-ml-infra/02-llm-gateway/README_RU.md#14-deep-dive-8-надёжность-самого-шлюза), [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md), [16-observability](../../../16-observability/README_RU.md)
+> **Опирается на:** [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#11-api-gateway-bff-и-service-mesh), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md#8-deep-dive-2-распределённый-лимит-и-атомарность), [Tier 2 · 4E · 02 LLM Gateway](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md#14-deep-dive-8-надёжность-самого-шлюза), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)
 
 ---
 
@@ -54,7 +54,7 @@
 
 API Gateway — единая точка входа для внешних клиентов: мобильных приложений, веба и партнёров. Он берёт на себя всё, что иначе пришлось бы реализовывать в каждом из сотен сервисов: проверку токенов, лимиты, маршрутизацию, TLS, журналирование, защиту от перегрузки. Цена — шлюз оказывается **на пути каждого запроса**: его задержка добавляется ко всем, его отказ — отказ всего.
 
-В [LLM-шлюзе](../../4e-ai-ml-infra/02-llm-gateway/README_RU.md) мы разбирали особый случай. Здесь — классический шлюз общего назначения с акцентом на **архитектуру data plane / control plane**, безопасность и производительность.
+В [LLM-шлюзе](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md) мы разбирали особый случай. Здесь — классический шлюз общего назначения с акцентом на **архитектуру data plane / control plane**, безопасность и производительность.
 
 | Что проверяют | Где это в задаче |
 |:--------------|:-----------------|
@@ -359,7 +359,7 @@ flowchart LR
 | **Глобальный лимит** | Счётчик в Redis на каждый запрос | Точно, но +1 сетевой вызов и нагрузка на Redis |
 | **Гибрид** ⭐ | Локальные лимиты для грубой защиты + глобальные для важных ключей; или локальный бюджет, периодически синхронизируемый с общим счётчиком | Баланс точности и задержки |
 
-📘 Подробно алгоритмы (token bucket, скользящее окно) и атомарность — в [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md#8-deep-dive-2-распределённый-лимит-и-атомарность).
+📘 Подробно алгоритмы (token bucket, скользящее окно) и атомарность — в [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md#8-deep-dive-2-распределённый-лимит-и-атомарность).
 
 ### Измерения лимитов
 
@@ -395,7 +395,7 @@ flowchart LR
 | **Повторы — осторожно** | Только идемпотентные методы и только при ошибках соединения или 503; бюджет повторов (не больше 10% трафика) | Иначе шторм повторов добивает больной сервис |
 | **Circuit breaker** | При всплеске ошибок — быстрые отказы на время | Даёт сервису восстановиться |
 | **Ограничение параллельности на бэкенд** | Не больше N одновременных запросов к сервису | Изоляция: один медленный сервис не съедает все соединения шлюза |
-| **Load shedding** по приоритету | При перегрузке отклонять низкоприоритетные запросы | Сохранить главное (см. [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md)) |
+| **Load shedding** по приоритету | При перегрузке отклонять низкоприоритетные запросы | Сохранить главное (см. [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md)) |
 | Балансировка по наименьшему числу запросов | Меньше нагрузки на медленные реплики | Хвостовая задержка |
 | Проверки здоровья | Пассивные (по ошибкам) и активные | Исключать больные реплики |
 
@@ -470,7 +470,7 @@ flowchart LR
 
 ### Преобразования и агрегация
 
-📘 Шлюз может добавлять и удалять заголовки, переписывать пути, а также **агрегировать** несколько вызовов в один ответ. Тяжёлую агрегацию для конкретного клиента лучше выносить в **BFF** (backend for frontend — см. [12-communication](../../../12-communication/README_RU.md#11-api-gateway-bff-и-service-mesh)), иначе шлюз превращается в монолит с бизнес-логикой всех команд.
+📘 Шлюз может добавлять и удалять заголовки, переписывать пути, а также **агрегировать** несколько вызовов в один ответ. Тяжёлую агрегацию для конкретного клиента лучше выносить в **BFF** (backend for frontend — см. [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md#11-api-gateway-bff-и-service-mesh)), иначе шлюз превращается в монолит с бизнес-логикой всех команд.
 
 ---
 
@@ -501,7 +501,7 @@ flowchart LR
 
 | Сигнал | Как |
 |:-------|:----|
-| **Request ID и контекст трассировки** | Шлюз создаёт или продолжает трассу — сквозная видимость (см. [16-observability](../../../16-observability/README_RU.md)) |
+| **Request ID и контекст трассировки** | Шлюз создаёт или продолжает трассу — сквозная видимость (см. [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)) |
 | Метрики по маршрутам и сервисам | Частота, ошибки, задержка (RED) |
 | Журналы доступа | Асинхронно, с выборкой для частых успешных запросов, полностью для ошибок |
 | Метрики самого шлюза | Добавочная задержка, отказы аутентификации, срабатывания лимитов |
@@ -544,11 +544,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Шлюз, BFF, service mesh | [12-communication](../../../12-communication/README_RU.md) | Роль шлюза |
-| Алгоритмы и распределённые лимиты | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md) | Лимиты и квоты |
-| Надёжность шлюза, деградация | [Tier 2 · 4E · 02](../../4e-ai-ml-infra/02-llm-gateway/README_RU.md) | Тот же принцип |
-| Тайм-ауты, повторы, circuit breaker | [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md) | Защита сервисов |
-| Трассировка | [16-observability](../../../16-observability/README_RU.md) | Сквозная видимость |
+| Шлюз, BFF, service mesh | [12-communication](../../../01_Fundamentals/12_Communication/README.ru.md) | Роль шлюза |
+| Алгоритмы и распределённые лимиты | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md) | Лимиты и квоты |
+| Надёжность шлюза, деградация | [Tier 2 · 4E · 02](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md) | Тот же принцип |
+| Тайм-ауты, повторы, circuit breaker | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md) | Защита сервисов |
+| Трассировка | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md) | Сквозная видимость |
 
 ### Новые понятия этой задачи
 
@@ -645,4 +645,4 @@ flowchart LR
 - RFC 7519 (JWT), RFC 7517 (JWK), RFC 8725 (*JWT Best Current Practices*)
 - OWASP API Security Top 10 (BOLA и другие)
 - Netflix Tech Blog — статьи о Zuul
-- Разборы [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README_RU.md) и [Tier 2 · 4E · 02](../../4e-ai-ml-infra/02-llm-gateway/README_RU.md)
+- Разборы [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md) и [Tier 2 · 4E · 02](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md)

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4C · 07. Multi-Region Replication Without Conflicts
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** strong eventual consistency, state-, operation- and delta-based CRDTs, tracking causality (Lamport clocks, vector clocks, version vectors, dotted version vectors), a catalog of CRDTs (counters, registers, sets, maps, sequences), causal consistency and causal delivery, anti-entropy and syncing offline devices, garbage-collecting metadata and causal stability, the CALM theorem and invariants that need coordination
-> **Builds on:** [Tier 2 · 4B · 05 Active-active Feed](../../4b-social-media/05-active-active-feed/README.md#7-deep-dive-2-data-without-conflicts) (G-Counter, LWW, HLC), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md#8-deep-dive-3-versions-and-conflicts) (vector clocks), [Tier 2 · 4A · 01 Google Docs](../../4a-realtime-collaboration/01-google-docs/README.md#9-deep-dive-3-crdts) (text CRDTs), [07-consistency-models](../../../07-consistency-models/README.md), [08-consensus](../../../08-consensus/README.md)
+> **Builds on:** [Tier 2 · 4B · 05 Active-active Feed](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md#7-deep-dive-2-data-without-conflicts) (G-Counter, LWW, HLC), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#8-deep-dive-3-versions-and-conflicts) (vector clocks), [Tier 2 · 4A · 01 Google Docs](../../A.%20Collaboration%20and%20Real-Time%20Sync/01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.md#9-deep-dive-3-crdts) (text CRDTs), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md)
 
 ---
 
@@ -51,7 +51,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [the active-active feed](../../4b-social-media/05-active-active-feed/README.md) we applied a few techniques — a G-Counter, LWW on small keys, hybrid clocks — to a specific product. Here the task is broader: design **a general-purpose replication layer** where every region, and even an offline device, accepts writes locally, and every replica **is guaranteed to converge** — with no coordination and no lost updates.
+In [the active-active feed](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md) we applied a few techniques — a G-Counter, LWW on small keys, hybrid clocks — to a specific product. Here the task is broader: design **a general-purpose replication layer** where every region, and even an offline device, accepts writes locally, and every replica **is guaranteed to converge** — with no coordination and no lost updates.
 
 This is a problem about **theory applied to a system**: what mathematical properties a merge operation needs, how to track causality, how not to drown in metadata, and where the boundary lies of what can be done without coordination at all.
 
@@ -336,7 +336,7 @@ The user in the US just added the book — their intent is preserved (add-wins)
 
 ### Sequences
 
-📘 For lists and text — RGA, YATA (Yjs), Logoot: each element has a unique identifier and a position relative to its neighbors (details in [Google Docs](../../4a-realtime-collaboration/01-google-docs/README.md#9-deep-dive-3-crdts)).
+📘 For lists and text — RGA, YATA (Yjs), Logoot: each element has a unique identifier and a position relative to its neighbors (details in [Google Docs](../../A.%20Collaboration%20and%20Real-Time%20Sync/01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.md#9-deep-dive-3-crdts)).
 
 ---
 
@@ -346,7 +346,7 @@ The user in the US just added the book — their intent is preserved (add-wins)
 
 ### Causal consistency
 
-📘 **Causal consistency**: if B causally depends on A, every replica shows B only after A. Concurrent (independent) updates may appear in different orders. It's **the strongest model compatible with availability** under network partitions (see [07-consistency-models](../../../07-consistency-models/README.md)).
+📘 **Causal consistency**: if B causally depends on A, every replica shows B only after A. Concurrent (independent) updates may appear in different orders. It's **the strongest model compatible with availability** under network partitions (see [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md)).
 
 | Guarantee | Example |
 |:----------|:--------|
@@ -413,7 +413,7 @@ sequenceDiagram
 
 ### Anti-entropy between regions
 
-📘 Causal broadcast can lose messages during failures. **Anti-entropy** periodically compares replicas (Merkle trees over key ranges, as in [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#10-deep-dive-5-repairing-replicas--read-repair-and-merkle-trees)) and exchanges the missing state — for state/delta-CRDTs that's safe in any order.
+📘 Causal broadcast can lose messages during failures. **Anti-entropy** periodically compares replicas (Merkle trees over key ranges, as in [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#10-deep-dive-5-repairing-replicas--read-repair-and-merkle-trees)) and exchanges the missing state — for state/delta-CRDTs that's safe in any order.
 
 ---
 
@@ -547,11 +547,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| G-Counter, LWW, HLC | [Tier 2 · 4B · 05](../../4b-social-media/05-active-active-feed/README.md) | The basic techniques |
-| Vector clocks, siblings | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#8-deep-dive-3-versions-and-conflicts) | Causality |
-| Text CRDTs | [Tier 2 · 4A · 01](../../4a-realtime-collaboration/01-google-docs/README.md#9-deep-dive-3-crdts) | Sequences |
-| Consistency models | [07-consistency-models](../../../07-consistency-models/README.md) | SEC, causal consistency |
-| Consensus | [08-consensus](../../../08-consensus/README.md) | Operations with invariants |
+| G-Counter, LWW, HLC | [Tier 2 · 4B · 05](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.md) | The basic techniques |
+| Vector clocks, siblings | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#8-deep-dive-3-versions-and-conflicts) | Causality |
+| Text CRDTs | [Tier 2 · 4A · 01](../../A.%20Collaboration%20and%20Real-Time%20Sync/01_Design%20Google%20Docs%20%28real-time%20collaborative%20editing%29/README.md#9-deep-dive-3-crdts) | Sequences |
+| Consistency models | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md) | SEC, causal consistency |
+| Consensus | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Operations with invariants |
 
 ### New terms in this problem
 
@@ -595,7 +595,7 @@ LWW converges, but loses concurrent changes: two additions to a cart from differ
 <details>
 <summary><b>Can you get causal consistency without vectors?</b></summary>
 
-You can come close if each object has a single "home" region through which its writes pass (as in [the profile service](../../4b-social-media/04-global-profile-service/README.md)) — then that region sets the order. But for writes in any region and offline, dependency tracking is unavoidable.
+You can come close if each object has a single "home" region through which its writes pass (as in [the profile service](../../B.%20Consumer-Scale%20Social%20and%20Media/04_Design%20a%20Global%20User%20Profile%20Service/README.md)) — then that region sets the order. But for writes in any region and offline, dependency tracking is unavoidable.
 </details>
 
 <details>

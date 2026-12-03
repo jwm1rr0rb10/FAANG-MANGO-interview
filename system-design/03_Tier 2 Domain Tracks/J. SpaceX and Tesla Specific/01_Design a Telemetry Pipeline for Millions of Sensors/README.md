@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 01. A Telemetry Pipeline for Millions of Sensors
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** on-device collection (a ring buffer, a "black box", priority queues), the data transfer budget, encoding and compressing time series, selective upload and fleet campaigns (triggers), intermittent connectivity and edge ingestion, device identity, decoding via a signal catalog and firmware versions, device time and late data, storage (a lake, a TSDB, a vehicle's timeline), anomaly detection on board and across the fleet, the specifics of rocket telemetry (a narrow link, a prioritized stream, a full onboard recorder), security and privacy
-> **Builds on:** [Tier 2 · 4C · 06 Time-series DB](../../4c-storage-databases/06-time-series-db/README.md#7-deep-dive-2-gorilla-compression), [Tier 2 · 4F · 01 Stream Processing](../../4f-data-processing/01-stream-processing/README.md#8-deep-dive-2-time-and-watermarks), [Tier 2 · 4F · 05 Clickstream](../../4f-data-processing/05-clickstream-analytics/README.md#7-deep-dive-1-collecting-events), [Tier 2 · 4H · 02 Logs](../../4h-observability/02-log-aggregation/README.md), [Tier 2 · 4G · 07 Experimentation](../../4g-networking-reliability/07-experimentation-platform/README.md)
+> **Builds on:** [Tier 2 · 4C · 06 Time-series DB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#7-deep-dive-2-gorilla-compression), [Tier 2 · 4F · 01 Stream Processing](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#8-deep-dive-2-time-and-watermarks), [Tier 2 · 4F · 05 Clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md#7-deep-dive-1-collecting-events), [Tier 2 · 4H · 02 Logs](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.md), [Tier 2 · 4G · 07 Experimentation](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-We collected server metrics in [the metrics system](../../4h-observability/01-metrics-alerting/README.md) — there the servers are close by, and the network is fast and free. Vehicle and rocket telemetry works differently: **devices move**, connectivity is **intermittent and metered**, and **orders of magnitude more** data is produced on board than can be transmitted. The main question here isn't "how to store it" but **"what exactly to send"**.
+We collected server metrics in [the metrics system](../../H.%20Observability/01_Design%20a%20Metrics%20and%20Alerting%20System/README.md) — there the servers are close by, and the network is fast and free. Vehicle and rocket telemetry works differently: **devices move**, connectivity is **intermittent and metered**, and **orders of magnitude more** data is produced on board than can be transmitted. The main question here isn't "how to store it" but **"what exactly to send"**.
 
 Companies with large vehicle fleets have publicly described a "data engine" approach: vehicles collect everything locally and upload to the cloud mostly what engineers need — via **triggers** and **campaigns**. Rocket telemetry applies the same idea in an extreme form: the full stream is written to an onboard recorder, and only a prioritized part travels over the narrow radio link in real time.
 
@@ -308,7 +308,7 @@ Without events, the buffer simply gets overwritten — nothing is stored or sent
 
 | Technique | How | Effect |
 |:----------|:----|:-------|
-| **Time deltas** | Samples are regular (every 10 ms) → the delta-of-delta is almost always 0 | Time is almost free (as in [Gorilla](../../4c-storage-databases/06-time-series-db/README.md#7-deep-dive-2-gorilla-compression)) |
+| **Time deltas** | Samples are regular (every 10 ms) → the delta-of-delta is almost always 0 | Time is almost free (as in [Gorilla](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#7-deep-dive-2-gorilla-compression)) |
 | **Quantization** | A value at the sensor's resolution: speed with 0.1 km/h precision → int16, not float32 | 2× |
 | **Value deltas** | Slowly changing signals → small differences → variable length | Often 1 byte per sample |
 | **Sending on change** (a deadband) | Send only if the value changed by more than a threshold | Temperatures and states — tens of times |
@@ -401,8 +401,8 @@ A 30-minute ingestion outage:
 
 | Problem | Solution |
 |:--------|:---------|
-| The vehicle's clock is inaccurate | GPS time when available; otherwise correction via send and receive times (as in [clickstream](../../4f-data-processing/05-clickstream-analytics/README.md#7-deep-dive-1-collecting-events)) |
-| Data arrives hours or days later | Processing by **event time**, windows with allowed lateness (see [stream processing](../../4f-data-processing/01-stream-processing/README.md#8-deep-dive-2-time-and-watermarks)), recomputing daily aggregates |
+| The vehicle's clock is inaccurate | GPS time when available; otherwise correction via send and receive times (as in [clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md#7-deep-dive-1-collecting-events)) |
+| Data arrives hours or days later | Processing by **event time**, windows with allowed lateness (see [stream processing](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#8-deep-dive-2-time-and-watermarks)), recomputing daily aggregates |
 | Ordering | By event time and seq, not by receive time |
 
 ### Duplicates and gaps
@@ -427,7 +427,7 @@ A 30-minute ingestion outage:
 | An event store | Trigger firings, snapshots | Investigations |
 
 > [!WARNING]
-> A vehicle_id label in a TSDB with 5M vehicles × thousands of signals is a cardinality explosion (see [the TSDB](../../4c-storage-databases/06-time-series-db/README.md#6-deep-dive-1-cardinality)). Per-vehicle data goes into the lake and columnar stores, while the TSDB holds aggregates by model, region and firmware.
+> A vehicle_id label in a TSDB with 5M vehicles × thousands of signals is a cardinality explosion (see [the TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#6-deep-dive-1-cardinality)). Per-vehicle data goes into the lake and columnar stores, while the TSDB holds aggregates by model, region and firmware.
 
 | Decision | Why |
 |:---------|:----|
@@ -455,7 +455,7 @@ A 30-minute ingestion outage:
 |:---------|:--------|
 | **Comparing a vehicle with itself over time** | A cell's voltage slowly diverges from its neighbors → a warning weeks ahead |
 | **Comparing with similar vehicles** | The temperature is higher than for vehicles of the same model in the same climate |
-| **Comparing firmware cohorts** | New firmware on 1% of the fleet: the cohort's metrics against a control (like [experiments](../../4g-networking-reliability/07-experimentation-platform/README.md)) → a regression is visible within a day |
+| **Comparing firmware cohorts** | New firmware on 1% of the fleet: the cohort's metrics against a control (like [experiments](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md)) → a regression is visible within a day |
 | Failure prediction models | Planned maintenance instead of a breakdown |
 
 | Decision | Why |
@@ -500,7 +500,7 @@ A 30-minute ingestion outage:
 | Location — minimal, and with consent | Routes reveal home, work, habits |
 | Coarsening coordinates in aggregates | Analytics without exact routes |
 | Cameras and the cabin — only under explicit rules and consents | Especially sensitive data |
-| Tracking the data in a catalog and deleting it on request | See [the privacy-aware store](../../4i-security-privacy/03-privacy-data-store/README.md) |
+| Tracking the data in a catalog and deleting it on request | See [the privacy-aware store](../../I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md) |
 
 ---
 
@@ -542,11 +542,11 @@ A 30-minute ingestion outage:
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Time-series compression, cardinality | [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README.md) | Encoding, the TSDB |
-| Event time, lateness | [Tier 2 · 4F · 01](../../4f-data-processing/01-stream-processing/README.md) | Processing |
-| Collecting from unreliable clients | [Tier 2 · 4F · 05](../../4f-data-processing/05-clickstream-analytics/README.md) | Buffers, clock correction |
-| Pipelines with priorities and spikes | [Tier 2 · 4H · 02](../../4h-observability/02-log-aggregation/README.md) | Ingestion |
-| Cohort comparison | [Tier 2 · 4G · 07](../../4g-networking-reliability/07-experimentation-platform/README.md) | Firmware regressions |
+| Time-series compression, cardinality | [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md) | Encoding, the TSDB |
+| Event time, lateness | [Tier 2 · 4F · 01](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) | Processing |
+| Collecting from unreliable clients | [Tier 2 · 4F · 05](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.md) | Buffers, clock correction |
+| Pipelines with priorities and spikes | [Tier 2 · 4H · 02](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.md) | Ingestion |
+| Cohort comparison | [Tier 2 · 4G · 07](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md) | Firmware regressions |
 
 ### New terms in this problem
 
@@ -643,4 +643,4 @@ Stationary sensors usually have stable connectivity, fewer signals and less on-b
 - Public talks by electric vehicle makers on collecting fleet data for machine learning (the "data engine", triggers)
 - AWS IoT FleetWise and Azure IoT documentation on vehicle data collection campaigns
 - The CCSDS space telemetry standards (telemetry frames, error correction codes)
-- The [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README.md) and [Tier 2 · 4F · 01](../../4f-data-processing/01-stream-processing/README.md) walkthroughs
+- The [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md) and [Tier 2 · 4F · 01](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) walkthroughs

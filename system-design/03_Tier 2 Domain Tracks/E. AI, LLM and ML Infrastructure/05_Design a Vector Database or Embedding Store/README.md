@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 05. A Vector Database / Embedding Store
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** exact and approximate nearest-neighbor search, distance metrics, HNSW from the inside, IVF and PQ quantization, in-memory and SSD-based indexes (DiskANN), metadata filtering during search, the write path (a log, growing and sealed segments), deletes and compaction, consistency levels, sharding and scatter-gather, multi-tenancy, hybrid search, benchmarking recall versus QPS
-> **Builds on:** [15-search-basics](../../../15-search-basics/README.md#11-vector-search), [Tier 2 · 4E · 03 RAG](../03-rag-pipeline/README.md#9-deep-dive-3-embeddings-and-the-vector-index), [Tier 2 · 4C · 04 Wide-column](../../4c-storage-databases/04-wide-column-db/README.md#7-deep-dive-1-the-lsm-write-path) (segments, as in LSM), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README.md), [06-partitioning](../../../06-partitioning/README.md)
+> **Builds on:** [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#11-vector-search), [Tier 2 · 4E · 03 RAG](../03_Design%20a%20RAG%20Pipeline/README.md#9-deep-dive-3-embeddings-and-the-vector-index), [Tier 2 · 4C · 04 Wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#7-deep-dive-1-the-lsm-write-path) (segments, as in LSM), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [RAG](../03-rag-pipeline/README.md) the vector index was a ready-made block. Here you have to **build it yourself**: store a billion vectors, find the nearest ones within tens of milliseconds, accept thousands of writes per second, filter by metadata, and not go broke on memory.
+In [RAG](../03_Design%20a%20RAG%20Pipeline/README.md) the vector index was a ready-made block. Here you have to **build it yourself**: store a billion vectors, find the nearest ones within tens of milliseconds, accept thousands of writes per second, filter by metadata, and not go broke on memory.
 
 The problem combines **algorithms** (graph indexes, clustering, quantization) with **classic database infrastructure** (a log, segments, compaction, sharding). A good answer shows an understanding of both.
 
@@ -197,7 +197,7 @@ A segment stores:
   a deletion bitmap
 ```
 
-📘 The "growing segment + immutable segments + compaction" structure is the same idea as the LSM tree in [the wide-column DB](../../4c-storage-databases/04-wide-column-db/README.md#7-deep-dive-1-the-lsm-write-path), only with segments carrying a vector index instead of SSTables.
+📘 The "growing segment + immutable segments + compaction" structure is the same idea as the LSM tree in [the wide-column DB](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#7-deep-dive-1-the-lsm-write-path), only with segments carrying a vector index instead of SSTables.
 
 ---
 
@@ -509,7 +509,7 @@ Each shard searches with the same ef: the overall recall is no worse than a shar
 
 ### Hybrid search
 
-📘 Dense vectors capture meaning; **sparse** ones (BM25, or learned ones like SPLADE) capture exact terms. The database stores both types, runs both searches and fuses the results with RRF (as in [RAG](../03-rag-pipeline/README.md#10-deep-dive-4-hybrid-search-and-reranking)). Storing sparse vectors is essentially an inverted index.
+📘 Dense vectors capture meaning; **sparse** ones (BM25, or learned ones like SPLADE) capture exact terms. The database stores both types, runs both searches and fuses the results with RRF (as in [RAG](../03_Design%20a%20RAG%20Pipeline/README.md#10-deep-dive-4-hybrid-search-and-reranking)). Storing sparse vectors is essentially an inverted index.
 
 ### Benchmarking
 
@@ -577,11 +577,11 @@ Choose the smallest ef at which recall ≥ the target
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Vector search, ANN | [15-search-basics](../../../15-search-basics/README.md#11-vector-search) | The basis |
-| The vector index in RAG | [Tier 2 · 4E · 03](../03-rag-pipeline/README.md) | The main consumer |
-| LSM, segments, compaction | [Tier 2 · 4C · 04](../../4c-storage-databases/04-wide-column-db/README.md) | The write path |
-| Object storage | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README.md) | Segments and indexes |
-| Sharding | [06-partitioning](../../../06-partitioning/README.md) | Distributing vectors |
+| Vector search, ANN | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#11-vector-search) | The basis |
+| The vector index in RAG | [Tier 2 · 4E · 03](../03_Design%20a%20RAG%20Pipeline/README.md) | The main consumer |
+| LSM, segments, compaction | [Tier 2 · 4C · 04](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md) | The write path |
+| Object storage | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | Segments and indexes |
+| Sharding | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.md) | Distributing vectors |
 
 ### New terms in this problem
 

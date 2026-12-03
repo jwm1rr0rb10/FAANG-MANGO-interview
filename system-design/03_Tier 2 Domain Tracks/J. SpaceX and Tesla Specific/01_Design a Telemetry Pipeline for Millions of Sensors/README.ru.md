@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** сбор на устройстве (кольцевой буфер, «чёрный ящик», очереди по приоритету), бюджет передачи данных, кодирование и сжатие временных рядов, выборочная выгрузка и кампании по парку (триггеры), прерывистая связь и приём на краю, идентичность устройств, декодирование по каталогу сигналов и версиям прошивки, время устройства и опоздавшие данные, хранение (озеро, TSDB, временная шкала машины), обнаружение аномалий на борту и по парку, особенности телеметрии ракет (узкий канал, приоритетный поток, полный бортовой регистратор), безопасность и приватность
-> **Опирается на:** [Tier 2 · 4C · 06 Time-series DB](../../4c-storage-databases/06-time-series-db/README_RU.md#7-deep-dive-2-сжатие-gorilla), [Tier 2 · 4F · 01 Stream Processing](../../4f-data-processing/01-stream-processing/README_RU.md#8-deep-dive-2-время-и-watermarks), [Tier 2 · 4F · 05 Clickstream](../../4f-data-processing/05-clickstream-analytics/README_RU.md#7-deep-dive-1-сбор-событий), [Tier 2 · 4H · 02 Logs](../../4h-observability/02-log-aggregation/README_RU.md), [Tier 2 · 4G · 07 Experimentation](../../4g-networking-reliability/07-experimentation-platform/README_RU.md)
+> **Опирается на:** [Tier 2 · 4C · 06 Time-series DB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#7-deep-dive-2-сжатие-gorilla), [Tier 2 · 4F · 01 Stream Processing](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#8-deep-dive-2-время-и-watermarks), [Tier 2 · 4F · 05 Clickstream](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md#7-deep-dive-1-сбор-событий), [Tier 2 · 4H · 02 Logs](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md), [Tier 2 · 4G · 07 Experimentation](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-Метрики серверов мы собирали в [системе метрик](../../4h-observability/01-metrics-alerting/README_RU.md) — там серверы рядом, сеть быстрая и бесплатная. Телеметрия машин и ракет устроена иначе: **устройства движутся**, связь **прерывистая и платная**, а данных на борту рождается **на порядки больше**, чем можно передать. Главный вопрос здесь не «как хранить», а **«что именно передавать»**.
+Метрики серверов мы собирали в [системе метрик](../../H.%20Observability/01_Design%20a%20Metrics%20and%20Alerting%20System/README.ru.md) — там серверы рядом, сеть быстрая и бесплатная. Телеметрия машин и ракет устроена иначе: **устройства движутся**, связь **прерывистая и платная**, а данных на борту рождается **на порядки больше**, чем можно передать. Главный вопрос здесь не «как хранить», а **«что именно передавать»**.
 
 Компании с большими парками машин публично описывали подход «движка данных»: машины собирают всё локально, а в облако выгружают в основном то, что нужно инженерам, — по **триггерам** и **кампаниям**. В ракетной телеметрии та же идея в экстремальной форме: полный поток пишется на бортовой регистратор, а по узкому радиоканалу в реальном времени идёт только приоритетная часть.
 
@@ -308,7 +308,7 @@ flowchart LR
 
 | Приём | Как | Эффект |
 |:------|:----|:-------|
-| **Дельты времени** | Отсчёты регулярные (каждые 10 мс) → дельта-дельт почти всегда 0 | Время почти бесплатно (как в [Gorilla](../../4c-storage-databases/06-time-series-db/README_RU.md#7-deep-dive-2-сжатие-gorilla)) |
+| **Дельты времени** | Отсчёты регулярные (каждые 10 мс) → дельта-дельт почти всегда 0 | Время почти бесплатно (как в [Gorilla](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#7-deep-dive-2-сжатие-gorilla)) |
 | **Квантование** | Значение с разрешением датчика: скорость с точностью 0,1 км/ч → int16, а не float32 | 2× |
 | **Дельты значений** | Медленно меняющиеся сигналы → маленькие разности → переменная длина | Часто 1 байт на отсчёт |
 | **Отправка по изменению** (deadband) | Отправлять, только если значение изменилось больше порога | Температуры и состояния — в десятки раз |
@@ -401,8 +401,8 @@ sequenceDiagram
 
 | Проблема | Решение |
 |:---------|:--------|
-| Часы машины неточны | Время по GPS, если доступно; иначе коррекция по времени отправки и приёма (как в [кликстриме](../../4f-data-processing/05-clickstream-analytics/README_RU.md#7-deep-dive-1-сбор-событий)) |
-| Данные приходят через часы и дни | Обработка по **времени события**, окна с допустимым опозданием (см. [потоковая обработка](../../4f-data-processing/01-stream-processing/README_RU.md#8-deep-dive-2-время-и-watermarks)), пересчёт дневных агрегатов |
+| Часы машины неточны | Время по GPS, если доступно; иначе коррекция по времени отправки и приёма (как в [кликстриме](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md#7-deep-dive-1-сбор-событий)) |
+| Данные приходят через часы и дни | Обработка по **времени события**, окна с допустимым опозданием (см. [потоковая обработка](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md#8-deep-dive-2-время-и-watermarks)), пересчёт дневных агрегатов |
 | Порядок | По времени события и seq, а не по времени приёма |
 
 ### Дубли и пропуски
@@ -427,7 +427,7 @@ sequenceDiagram
 | Хранилище событий | Срабатывания триггеров, снимки | Расследования |
 
 > [!WARNING]
-> Метка vehicle_id в TSDB при 5M машин × тысячи сигналов — взрыв кардинальности (см. [TSDB](../../4c-storage-databases/06-time-series-db/README_RU.md#6-deep-dive-1-кардинальность)). Данные по отдельным машинам — в озеро и колоночные хранилища, а в TSDB — агрегаты по моделям, регионам, прошивкам.
+> Метка vehicle_id в TSDB при 5M машин × тысячи сигналов — взрыв кардинальности (см. [TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#6-deep-dive-1-кардинальность)). Данные по отдельным машинам — в озеро и колоночные хранилища, а в TSDB — агрегаты по моделям, регионам, прошивкам.
 
 | Решение | Почему |
 |:--------|:-------|
@@ -455,7 +455,7 @@ sequenceDiagram
 |:-------|:-------|
 | **Сравнение с собой во времени** | Напряжение ячейки медленно расходится с соседними → предупреждение за недели |
 | **Сравнение с похожими машинами** | Температура выше, чем у машин той же модели в том же климате |
-| **Сравнение когорт по прошивке** | Новая прошивка на 1% парка: метрики когорты против контрольной (как [эксперименты](../../4g-networking-reliability/07-experimentation-platform/README_RU.md)) → регрессия видна за день |
+| **Сравнение когорт по прошивке** | Новая прошивка на 1% парка: метрики когорты против контрольной (как [эксперименты](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.ru.md)) → регрессия видна за день |
 | Модели прогнозирования отказов | Плановое обслуживание вместо поломки |
 
 | Решение | Почему |
@@ -500,7 +500,7 @@ sequenceDiagram
 | Местоположение — минимально и с согласия | Маршруты раскрывают дом, работу, привычки |
 | Огрубление координат в агрегатах | Аналитика без точных маршрутов |
 | Камеры и салон — только по явным правилам и согласиям | Особо чувствительные данные |
-| Учёт данных в каталоге и удаление по запросу | См. [хранилище с приватностью](../../4i-security-privacy/03-privacy-data-store/README_RU.md) |
+| Учёт данных в каталоге и удаление по запросу | См. [хранилище с приватностью](../../I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.ru.md) |
 
 ---
 
@@ -542,11 +542,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Сжатие временных рядов, кардинальность | [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README_RU.md) | Кодирование, TSDB |
-| Время события, опоздания | [Tier 2 · 4F · 01](../../4f-data-processing/01-stream-processing/README_RU.md) | Обработка |
-| Сбор с ненадёжных клиентов | [Tier 2 · 4F · 05](../../4f-data-processing/05-clickstream-analytics/README_RU.md) | Буферы, коррекция часов |
-| Конвейеры с приоритетами и всплесками | [Tier 2 · 4H · 02](../../4h-observability/02-log-aggregation/README_RU.md) | Приём |
-| Сравнение когорт | [Tier 2 · 4G · 07](../../4g-networking-reliability/07-experimentation-platform/README_RU.md) | Регрессии прошивок |
+| Сжатие временных рядов, кардинальность | [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md) | Кодирование, TSDB |
+| Время события, опоздания | [Tier 2 · 4F · 01](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md) | Обработка |
+| Сбор с ненадёжных клиентов | [Tier 2 · 4F · 05](../../F.%20Data%20Processing%20and%20Distributed%20Compute/05_Design%20a%20Real-Time%20Clickstream%20Analytics%20System/README.ru.md) | Буферы, коррекция часов |
+| Конвейеры с приоритетами и всплесками | [Tier 2 · 4H · 02](../../H.%20Observability/02_Design%20a%20Log%20Aggregation%20Pipeline/README.ru.md) | Приём |
+| Сравнение когорт | [Tier 2 · 4G · 07](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.ru.md) | Регрессии прошивок |
 
 ### Новые понятия этой задачи
 
@@ -643,4 +643,4 @@ sequenceDiagram
 - Публичные выступления компаний-производителей электромобилей о сборе данных парка для машинного обучения («движок данных», триггеры)
 - AWS IoT FleetWise и Azure IoT — документация о кампаниях сбора данных с машин
 - Стандарты космической телеметрии CCSDS (кадры телеметрии, коды коррекции ошибок)
-- Разборы [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README_RU.md) и [Tier 2 · 4F · 01](../../4f-data-processing/01-stream-processing/README_RU.md)
+- Разборы [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md) и [Tier 2 · 4F · 01](../../F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.ru.md)

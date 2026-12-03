@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4H · 01. A Metrics and Alerting System
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** collecting metrics (pull versus push, target discovery), the pipeline and cardinality control, evaluating rules (recording and alerting rules, alert states), what exactly to alert on (symptoms versus causes), SLO and multi-window burn rate alerts, deduplication, grouping, inhibition and silences, routing by team, on-call and escalation, monitoring the monitoring (a dead man's switch), scale and alert quality
-> **Builds on:** [16-observability](../../../16-observability/README.md#9-alerting) ([SLOs](../../../16-observability/README.md#7-sli-slo-and-sla), [error budgets](../../../16-observability/README.md#8-error-budgets)), [Tier 2 · 4C · 06 Time-series DB](../../4c-storage-databases/06-time-series-db/README.md#6-deep-dive-1-cardinality), [Tier 2 · 4G · 04 Service Discovery](../../4g-networking-reliability/04-service-discovery/README.md), [Tier 1 · 05 Notification System](../../../tier-1/05-notification-system/README.md), [08-consensus](../../../08-consensus/README.md)
+> **Builds on:** [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md#9-alerting) ([SLOs](../../../01_Fundamentals/16_Observability%20basics/README.md#7-sli-slo-and-sla), [error budgets](../../../01_Fundamentals/16_Observability%20basics/README.md#8-error-budgets)), [Tier 2 · 4C · 06 Time-series DB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#6-deep-dive-1-cardinality), [Tier 2 · 4G · 04 Service Discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md), [Tier 1 · 05 Notification System](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.md), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-We already designed metrics storage in [the time-series DB](../../4c-storage-databases/06-time-series-db/README.md). Here it's the whole chain around it: how metrics are **collected** from hundreds of thousands of machines, how rules **turn** them into alerts, and how an alert **reaches the right person** within a minute — once, with context, and without an avalanche of a thousand messages during an outage.
+We already designed metrics storage in [the time-series DB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md). Here it's the whole chain around it: how metrics are **collected** from hundreds of thousands of machines, how rules **turn** them into alerts, and how an alert **reaches the right person** within a minute — once, with context, and without an avalanche of a thousand messages during an outage.
 
 The hardest part here isn't technology but **alert quality**. A system that wakes up the on-call at night with false alarms trains people to ignore alerts — and a real outage gets missed.
 
@@ -152,7 +152,7 @@ Notifications: normally — tens per hour
 
 | Conclusion | Design consequence |
 |:-----------|:-------------------|
-| 13M points/s | Sharded collection and storage (see [the TSDB](../../4c-storage-databases/06-time-series-db/README.md#10-deep-dive-5-ingesting-a-billion-points-per-second)) |
+| 13M points/s | Sharded collection and storage (see [the TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#10-deep-dive-5-ingesting-a-billion-points-per-second)) |
 | Thousands of heavy queries per second | Recording rules, sharded evaluators |
 | Avalanches during outages | Grouping and inhibition are mandatory |
 | Monitoring is needed precisely during an outage | Separate, independent infrastructure |
@@ -276,7 +276,7 @@ flowchart TB
 
 | Decision | Why |
 |:---------|:----|
-| Targets come from **service discovery** | The list changes constantly (see [service discovery](../../4g-networking-reliability/04-service-discovery/README.md)) |
+| Targets come from **service discovery** | The list changes constantly (see [service discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md)) |
 | **Sharding targets** across scrapers (by a hash of the target) | One scraper can't poll 100,000 machines |
 | A pair of scrapers per shard | One failing doesn't create a "hole" in the data |
 | A scraper in the same cluster or zone as its targets | Fewer network problems |
@@ -303,7 +303,7 @@ The consequences: ingestion and TSDB memory, slow queries, rule evaluation falls
 | Histograms instead of labels for latencies | A fixed set of buckets |
 | A "top services by series" report | Visibility of costs |
 
-📘 Cardinality and its cost are covered in detail in [the TSDB](../../4c-storage-databases/06-time-series-db/README.md#6-deep-dive-1-cardinality). For alerting, another consequence matters: **a cardinality explosion slows down rule evaluation**, which means alerts arrive late exactly when something has gone wrong.
+📘 Cardinality and its cost are covered in detail in [the TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md#6-deep-dive-1-cardinality). For alerting, another consequence matters: **a cardinality explosion slows down rule evaluation**, which means alerts arrive late exactly when something has gone wrong.
 
 ### Storage
 
@@ -444,7 +444,7 @@ With inhibition:     "DatacenterDown eu-1" — 1 page to the infrastructure on-c
 | **Escalation** | No acknowledgment within 5 minutes → the secondary on-call → a manager |
 | **Acknowledgment** (ack) | The on-call acknowledged — escalation stops |
 | Several channels by severity | A page: push + SMS + a phone call; a ticket: Slack, email |
-| **Delivery reliability** | Retries, several SMS and call providers (see [notifications](../../../tier-1/05-notification-system/README.md)) |
+| **Delivery reliability** | Retries, several SMS and call providers (see [notifications](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.md)) |
 | Creating an incident | A channel, participants, a timeline |
 
 ### A good alert
@@ -463,7 +463,7 @@ Recent deploys: checkout v2.14 at 13:58 (canary 25%)
 | What broke and how badly | Understanding the urgency |
 | A link to the runbook | First steps without searching |
 | A dashboard | Context |
-| **Recent changes** | Most outages are caused by changes (see [deployment](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#14-deep-dive-8-observability-metrics-and-stateful-services)) |
+| **Recent changes** | Most outages are caused by changes (see [deployment](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#14-deep-dive-8-observability-metrics-and-stateful-services)) |
 
 ---
 
@@ -558,11 +558,11 @@ No signal for 10 minutes → the external service calls the platform on-call:
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| SLIs, SLOs, error budgets, alerting basics | [16-observability](../../../16-observability/README.md) | The basis |
-| Storing series, cardinality | [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README.md) | Metrics storage |
-| Service discovery | [Tier 2 · 4G · 04](../../4g-networking-reliability/04-service-discovery/README.md) | Collection targets |
-| Reliable notification delivery | [Tier 1 · 05](../../../tier-1/05-notification-system/README.md) | Channels |
-| Clusters and agreement | [08-consensus](../../../08-consensus/README.md) | The manager's HA |
+| SLIs, SLOs, error budgets, alerting basics | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | The basis |
+| Storing series, cardinality | [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.md) | Metrics storage |
+| Service discovery | [Tier 2 · 4G · 04](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md) | Collection targets |
+| Reliable notification delivery | [Tier 1 · 05](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.md) | Channels |
+| Clusters and agreement | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | The manager's HA |
 
 ### New terms in this problem
 

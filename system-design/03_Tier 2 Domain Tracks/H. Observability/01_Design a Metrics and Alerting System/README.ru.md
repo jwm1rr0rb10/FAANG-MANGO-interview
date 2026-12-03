@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** сбор метрик (pull против push, обнаружение целей), конвейер и контроль кардинальности, вычисление правил (recording и alerting rules, состояния алерта), что именно алертить (симптомы против причин), алерты по SLO и burn rate в нескольких окнах, дедупликация, группировка, подавление и тишина, маршрутизация по командам, дежурства и эскалация, мониторинг мониторинга (dead man's switch), масштабирование и качество алертов
-> **Опирается на:** [16-observability](../../../16-observability/README_RU.md#9-алертинг) ([SLO](../../../16-observability/README_RU.md#7-sli-slo-и-sla), [error budget](../../../16-observability/README_RU.md#8-error-budget)), [Tier 2 · 4C · 06 Time-series DB](../../4c-storage-databases/06-time-series-db/README_RU.md#6-deep-dive-1-кардинальность), [Tier 2 · 4G · 04 Service Discovery](../../4g-networking-reliability/04-service-discovery/README_RU.md), [Tier 1 · 05 Notification System](../../../tier-1/05-notification-system/README_RU.md), [08-consensus](../../../08-consensus/README_RU.md)
+> **Опирается на:** [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md#9-алертинг) ([SLO](../../../01_Fundamentals/16_Observability%20basics/README.ru.md#7-sli-slo-и-sla), [error budget](../../../01_Fundamentals/16_Observability%20basics/README.ru.md#8-error-budget)), [Tier 2 · 4C · 06 Time-series DB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#6-deep-dive-1-кардинальность), [Tier 2 · 4G · 04 Service Discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md), [Tier 1 · 05 Notification System](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.ru.md), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-Хранение метрик мы уже спроектировали в [time-series БД](../../4c-storage-databases/06-time-series-db/README_RU.md). Здесь — вся цепочка вокруг: как метрики **собираются** с сотен тысяч машин, как правила **превращают** их в алерты, и как алерт **доходит до нужного человека** за минуту — один раз, с контекстом и без лавины из тысячи сообщений во время аварии.
+Хранение метрик мы уже спроектировали в [time-series БД](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md). Здесь — вся цепочка вокруг: как метрики **собираются** с сотен тысяч машин, как правила **превращают** их в алерты, и как алерт **доходит до нужного человека** за минуту — один раз, с контекстом и без лавины из тысячи сообщений во время аварии.
 
 Самое трудное здесь — не техника, а **качество алертов**. Система, которая будит дежурного ночью из-за ложных срабатываний, приучает людей игнорировать алерты — и настоящую аварию пропустят.
 
@@ -152,7 +152,7 @@
 
 | Вывод | Следствие для дизайна |
 |:------|:----------------------|
-| 13M точек/с | Шардированный сбор и хранение (см. [TSDB](../../4c-storage-databases/06-time-series-db/README_RU.md#10-deep-dive-5-приём-на-миллиард-точек-в-секунду)) |
+| 13M точек/с | Шардированный сбор и хранение (см. [TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#10-deep-dive-5-приём-на-миллиард-точек-в-секунду)) |
 | Тысячи тяжёлых запросов в секунду | Recording rules, шардирование вычислителей |
 | Лавины в авариях | Группировка и подавление — обязательны |
 | Мониторинг нужен именно в аварии | Отдельная независимая инфраструктура |
@@ -276,7 +276,7 @@ flowchart TB
 
 | Решение | Почему |
 |:--------|:-------|
-| Цели — из **обнаружения сервисов** | Список меняется постоянно (см. [service discovery](../../4g-networking-reliability/04-service-discovery/README_RU.md)) |
+| Цели — из **обнаружения сервисов** | Список меняется постоянно (см. [service discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md)) |
 | **Шардирование целей** между сборщиками (хэш цели) | 100 000 машин не опросит один сборщик |
 | Пары сборщиков на шард | Отказ одного не создаёт «дыру» в данных |
 | Сборщик в том же кластере или зоне, что и цели | Меньше сетевых проблем |
@@ -303,7 +303,7 @@ http_requests_total{service, method, code, user_id}           → × 10M пол�
 | Гистограммы вместо меток с задержками | Фиксированный набор корзин |
 | Отчёт «топ сервисов по рядам» | Видимость затрат |
 
-📘 Кардинальность и её цена подробно — в [TSDB](../../4c-storage-databases/06-time-series-db/README_RU.md#6-deep-dive-1-кардинальность). Для алертинга важно другое следствие: **взрыв кардинальности замедляет вычисление правил**, а значит, алерты приходят с опозданием именно тогда, когда что-то пошло не так.
+📘 Кардинальность и её цена подробно — в [TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md#6-deep-dive-1-кардинальность). Для алертинга важно другое следствие: **взрыв кардинальности замедляет вычисление правил**, а значит, алерты приходят с опозданием именно тогда, когда что-то пошло не так.
 
 ### Хранение
 
@@ -444,7 +444,7 @@ Burn rate = текущая доля ошибок / допустимая доля
 | **Эскалация** | Нет подтверждения за 5 минут → второй дежурный → руководитель |
 | **Подтверждение** (ack) | Дежурный подтвердил — эскалация останавливается |
 | Несколько каналов по важности | Пейдж: пуш + SMS + звонок; тикет: Slack, почта |
-| **Надёжность доставки** | Повторы, несколько провайдеров SMS и звонков (см. [уведомления](../../../tier-1/05-notification-system/README_RU.md)) |
+| **Надёжность доставки** | Повторы, несколько провайдеров SMS и звонков (см. [уведомления](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.ru.md)) |
 | Создание инцидента | Канал, участники, хронология |
 
 ### Хороший алерт
@@ -463,7 +463,7 @@ Runbook: https://runbooks.internal/checkout/errors
 | Что сломалось и насколько | Понять срочность |
 | Ссылка на runbook | Первые действия без поиска |
 | Дашборд | Контекст |
-| **Недавние изменения** | Большинство аварий вызваны изменениями (см. [деплой](../../4g-networking-reliability/06-zero-downtime-deployment/README_RU.md#14-deep-dive-8-наблюдаемость-метрики-и-stateful-сервисы)) |
+| **Недавние изменения** | Большинство аварий вызваны изменениями (см. [деплой](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#14-deep-dive-8-наблюдаемость-метрики-и-stateful-сервисы)) |
 
 ---
 
@@ -558,11 +558,11 @@ Watchdog-алерт → менеджер алертов → внешний се�
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| SLI, SLO, error budget, основы алертинга | [16-observability](../../../16-observability/README_RU.md) | База |
-| Хранение рядов, кардинальность | [Tier 2 · 4C · 06](../../4c-storage-databases/06-time-series-db/README_RU.md) | Хранилище метрик |
-| Обнаружение сервисов | [Tier 2 · 4G · 04](../../4g-networking-reliability/04-service-discovery/README_RU.md) | Цели сбора |
-| Надёжная доставка уведомлений | [Tier 1 · 05](../../../tier-1/05-notification-system/README_RU.md) | Каналы |
-| Кластеры и согласование | [08-consensus](../../../08-consensus/README_RU.md) | HA менеджера |
+| SLI, SLO, error budget, основы алертинга | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md) | База |
+| Хранение рядов, кардинальность | [Tier 2 · 4C · 06](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md) | Хранилище метрик |
+| Обнаружение сервисов | [Tier 2 · 4G · 04](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md) | Цели сбора |
+| Надёжная доставка уведомлений | [Tier 1 · 05](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.ru.md) | Каналы |
+| Кластеры и согласование | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | HA менеджера |
 
 ### Новые понятия этой задачи
 

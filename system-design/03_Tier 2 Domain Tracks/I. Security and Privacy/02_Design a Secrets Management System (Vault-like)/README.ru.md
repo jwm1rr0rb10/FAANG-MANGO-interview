@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~4–5 ч
 > **Ключевые аспекты:** проблема «нулевого секрета» и идентичность рабочих нагрузок, конвертное шифрование и запечатывание (Shamir, auto-unseal через KMS/HSM), политики доступа по путям, статические секреты с версиями, динамические секреты с арендами, ротация с двумя действующими версиями, шифрование как сервис и ротация ключей, внутренний PKI с короткими сертификатами, кластер на Raft и репликация, агенты с кэшем, журнал аудита с HMAC и fail-closed, интеграция с приложениями и реакция на утечки
-> **Опирается на:** [Tier 2 · 4I · 01 Auth](../01-auth-system/README_RU.md#13-deep-dive-7-сервисы-и-корпоративный-вход) (идентичность сервисов), [Tier 2 · 4G · 05 Disaster Recovery](../../4g-networking-reliability/05-disaster-recovery/README_RU.md#11-deep-dive-5-зависимости-и-порядок-восстановления), [08-consensus](../../../08-consensus/README_RU.md), [Tier 2 · 4C · 02 Coordination](../../4c-storage-databases/02-coordination-service/README_RU.md), [Tier 2 · 4G · 08 Multi-tenant](../../4g-networking-reliability/08-multi-tenant-saas/README_RU.md#12-deep-dive-6-безопасность-и-соответствие-требованиям)
+> **Опирается на:** [Tier 2 · 4I · 01 Auth](../01_Design%20an%20Authentication%20and%20Authorization%20System/README.ru.md#13-deep-dive-7-сервисы-и-корпоративный-вход) (идентичность сервисов), [Tier 2 · 4G · 05 Disaster Recovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md#11-deep-dive-5-зависимости-и-порядок-восстановления), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md), [Tier 2 · 4C · 02 Coordination](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md), [Tier 2 · 4G · 08 Multi-tenant](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md#12-deep-dive-6-безопасность-и-соответствие-требованиям)
 
 ---
 
@@ -250,7 +250,7 @@ flowchart TB
 | **Kubernetes** | Токен сервисного аккаунта пода (короткоживущий, с аудиторией) | Через API Kubernetes (TokenReview) или открытые ключи кластера |
 | **Облако** | Подписанный документ идентичности ВМ или IAM-роль | Проверка подписи провайдера |
 | **SPIFFE** | Короткоживущий сертификат с SPIFFE ID | Проверка цепочки доверия |
-| **Люди** | Вход через корпоративный SSO + MFA | OIDC-провайдер (см. [аутентификация](../01-auth-system/README_RU.md#13-deep-dive-7-сервисы-и-корпоративный-вход)) |
+| **Люди** | Вход через корпоративный SSO + MFA | OIDC-провайдер (см. [аутентификация](../01_Design%20an%20Authentication%20and%20Authorization%20System/README.ru.md#13-deep-dive-7-сервисы-и-корпоративный-вход)) |
 
 ```
 Под orders-7f9c (сервисный аккаунт orders в namespace prod):
@@ -441,7 +441,7 @@ sequenceDiagram
 
 | Решение | Почему |
 |:--------|:-------|
-| 3–5 узлов с хранилищем на **Raft** | Консенсус, переживает отказ меньшинства (см. [08-consensus](../../../08-consensus/README_RU.md)) |
+| 3–5 узлов с хранилищем на **Raft** | Консенсус, переживает отказ меньшинства (см. [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md)) |
 | Один активный узел обрабатывает записи | Согласованность |
 | **Резервные узлы обслуживают чтения** | Масштабирование чтений |
 | Узлы в разных зонах | Отказ зоны |
@@ -460,7 +460,7 @@ sequenceDiagram
 | **Агенты на клиентах кэшируют** действующие секреты и продлевают их заранее | Кратковременный сбой системы не останавливает сервисы |
 | Сроки аренд значительно больше возможного простоя | Время на восстановление |
 | Разброс и лимиты при массовом старте | Шторм запросов после аварии не кладёт систему |
-| Система секретов — **первая** в порядке восстановления | Без неё не стартует ничего (см. [DR](../../4g-networking-reliability/05-disaster-recovery/README_RU.md#11-deep-dive-5-зависимости-и-порядок-восстановления)) |
+| Система секретов — **первая** в порядке восстановления | Без неё не стартует ничего (см. [DR](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md#11-deep-dive-5-зависимости-и-порядок-восстановления)) |
 
 > [!WARNING]
 > Компромисс: кэш на клиенте означает, что отозванный секрет может ещё какое-то время использоваться из кэша. Поэтому сроки жизни делают короткими, а для срочного отзыва агенты получают уведомления.
@@ -546,11 +546,11 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Идентичность сервисов, SPIFFE, SSO | [Tier 2 · 4I · 01](../01-auth-system/README_RU.md) | Вход нагрузок и людей |
-| Порядок восстановления | [Tier 2 · 4G · 05](../../4g-networking-reliability/05-disaster-recovery/README_RU.md) | Секреты — первыми |
-| Raft | [08-consensus](../../../08-consensus/README_RU.md) | Кластер |
-| Сервис координации | [Tier 2 · 4C · 02](../../4c-storage-databases/02-coordination-service/README_RU.md) | Похожая архитектура |
-| Ключи на арендатора, BYOK | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README_RU.md) | Конвертное шифрование |
+| Идентичность сервисов, SPIFFE, SSO | [Tier 2 · 4I · 01](../01_Design%20an%20Authentication%20and%20Authorization%20System/README.ru.md) | Вход нагрузок и людей |
+| Порядок восстановления | [Tier 2 · 4G · 05](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.ru.md) | Секреты — первыми |
+| Raft | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | Кластер |
+| Сервис координации | [Tier 2 · 4C · 02](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md) | Похожая архитектура |
+| Ключи на арендатора, BYOK | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md) | Конвертное шифрование |
 
 ### Новые понятия этой задачи
 

@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** угрозы цепочке поставки и фреймворки TUF / Uptane (репозитории образов и директора, офлайн-ключи), защита от отката на уязвимую версию, дельта-обновления и возобновляемая загрузка, атомарная установка на A/B-разделы и автоматический возврат, координация десятков ЭБУ и совместимость версий, условия установки, поэтапный раскат с барьерами по телеметрии, обработка отказов, цифровой двойник парка и долгий хвост, регуляторные требования, пропускная способность раздачи и опыт водителя
-> **Опирается на:** [Tier 2 · 4J · 01 Telemetry](../01-telemetry-pipeline/README_RU.md#13-deep-dive-7-обнаружение-аномалий) (сравнение когорт), [Tier 2 · 4G · 06 Deployment](../../4g-networking-reliability/06-zero-downtime-deployment/README_RU.md#9-deep-dive-3-canary-и-автоматический-анализ) ([откат и совместимость](../../4g-networking-reliability/06-zero-downtime-deployment/README_RU.md#10-deep-dive-4-откат-и-совместимость-версий)), [Tier 2 · 4I · 02 Secrets](../../4i-security-privacy/02-secrets-management/README_RU.md), [Tier 2 · 4G · 03 CDN](../../4g-networking-reliability/03-cdn-edge-compute/README_RU.md#9-deep-dive-3-вытеснение-допуск-и-большие-файлы), [Tier 2 · 4F · 04 Workflow](../../4f-data-processing/04-workflow-orchestration/README_RU.md)
+> **Опирается на:** [Tier 2 · 4J · 01 Telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.ru.md#13-deep-dive-7-обнаружение-аномалий) (сравнение когорт), [Tier 2 · 4G · 06 Deployment](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#9-deep-dive-3-canary-и-автоматический-анализ) ([откат и совместимость](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#10-deep-dive-4-откат-и-совместимость-версий)), [Tier 2 · 4I · 02 Secrets](../../I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md), [Tier 2 · 4G · 03 CDN](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.ru.md#9-deep-dive-3-вытеснение-допуск-и-большие-файлы), [Tier 2 · 4F · 04 Workflow](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md)
 
 ---
 
@@ -52,7 +52,7 @@
 
 ## 0. Чему учит эта задача
 
-[Деплой серверов](../../4g-networking-reliability/06-zero-downtime-deployment/README_RU.md) мы уже проектировали. Обновление машин похоже по идеям (поэтапность, барьеры, откат), но ставки другие:
+[Деплой серверов](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md) мы уже проектировали. Обновление машин похоже по идеям (поэтапность, барьеры, откат), но ставки другие:
 
 - **Безопасность людей**: ошибка в обновлении тормозной системы — не 500-я ошибка, а риск аварии.
 - **Нельзя «зайти на сервер»**: машина может быть без связи, без заряда, у владельца в другой стране; неудачное обновление может превратить её в «кирпич», требующий эвакуатора.
@@ -321,7 +321,7 @@ flowchart LR
 | Возобновляемая загрузка по частям с хэшем каждой части | Обрыв связи не начинает загрузку заново |
 | **Фоновая загрузка**, предпочтительно по Wi-Fi | Не тратить сотовый трафик и не мешать |
 | Отдельная область хранения для загрузок | Не вытеснять рабочие данные |
-| Раздача через CDN | Гбит/с без нагрузки на центр (см. [CDN](../../4g-networking-reliability/03-cdn-edge-compute/README_RU.md#9-deep-dive-3-вытеснение-допуск-и-большие-файлы)) |
+| Раздача через CDN | Гбит/с без нагрузки на центр (см. [CDN](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.ru.md#9-deep-dive-3-вытеснение-допуск-и-большие-файлы)) |
 | Срочные исправления малого размера — по сотовой связи | Скорость реакции |
 
 ---
@@ -420,7 +420,7 @@ stateDiagram-v2
 | Энергопотребление, температура | Когорта против контроля с учётом климата |
 | Жалобы и обращения в сервис | Ручной сигнал |
 
-📘 Сравнение когорт по телеметрии — та же идея, что в [canary-анализе](../../4g-networking-reliability/06-zero-downtime-deployment/README_RU.md#9-deep-dive-3-canary-и-автоматический-анализ) и [телеметрии парка](../01-telemetry-pipeline/README_RU.md#13-deep-dive-7-обнаружение-аномалий): обновлённые машины сравниваются с похожими необновлёнными в тот же период.
+📘 Сравнение когорт по телеметрии — та же идея, что в [canary-анализе](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#9-deep-dive-3-canary-и-автоматический-анализ) и [телеметрии парка](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.ru.md#13-deep-dive-7-обнаружение-аномалий): обновлённые машины сравниваются с похожими необновлёнными в тот же период.
 
 | Решение | Почему |
 |:--------|:-------|
@@ -551,11 +551,11 @@ stateDiagram-v2
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Сравнение когорт по телеметрии | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README_RU.md) | Барьеры раската |
-| Canary, совместимость версий | [Tier 2 · 4G · 06](../../4g-networking-reliability/06-zero-downtime-deployment/README_RU.md) | Этапы и откат |
-| Ключи в HSM, подписи | [Tier 2 · 4I · 02](../../4i-security-privacy/02-secrets-management/README_RU.md) | Подпись образов |
-| CDN и большие файлы | [Tier 2 · 4G · 03](../../4g-networking-reliability/03-cdn-edge-compute/README_RU.md) | Раздача |
-| Оркестрация процессов | [Tier 2 · 4F · 04](../../4f-data-processing/04-workflow-orchestration/README_RU.md) | Кампании |
+| Сравнение когорт по телеметрии | [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.ru.md) | Барьеры раската |
+| Canary, совместимость версий | [Tier 2 · 4G · 06](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md) | Этапы и откат |
+| Ключи в HSM, подписи | [Tier 2 · 4I · 02](../../I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.ru.md) | Подпись образов |
+| CDN и большие файлы | [Tier 2 · 4G · 03](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.ru.md) | Раздача |
+| Оркестрация процессов | [Tier 2 · 4F · 04](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.ru.md) | Кампании |
 
 ### Новые понятия этой задачи
 
@@ -654,4 +654,4 @@ stateDiagram-v2
 - Samuel et al., *Survivable Key Compromise in Software Update Systems* (TUF, CCS 2010)
 - UNECE R156 — Software Update and Software Update Management System
 - Документация Android A/B (seamless) system updates; Mender и SWUpdate — открытые OTA-системы
-- Разбор [Tier 2 · 4G · 06 Deployment](../../4g-networking-reliability/06-zero-downtime-deployment/README_RU.md)
+- Разбор [Tier 2 · 4G · 06 Deployment](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md)

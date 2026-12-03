@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 3 · 01. Google Search: A Full Web-Scale Search Engine
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~6 h
 > **Key aspects:** the full path from crawling to serving, crawl priorities and freshness, document processing (rendering, canonicalization, spam, the link graph), building the inverted index in batch and incrementally, posting-list compression, index tiers, document sharding and query fan-out, tail latency and hedging, early termination (WAND), static importance (PageRank), multi-stage ML ranking, query understanding, caches, quality evaluation and experiments, fighting spam
-> **Builds on:** [Tier 1 · 14 Web Crawler](../../tier-1/14-web-crawler/README.md#12-deep-dive-7-recrawling-and-freshness), [Fundamentals · 15 Search](../../15-search-basics/README.md#2-the-inverted-index), [Fundamentals · 15 Ranking](../../15-search-basics/README.md#6-multi-stage-ranking-and-quality-metrics), [Tier 1 · 15 Autocomplete](../../tier-1/15-search-autocomplete/README.md), [Tier 2 · 4F · 02 Batch](../../tier-2/4f-data-processing/02-batch-processing/README.md), [Tier 2 · 4G · 07 Experimentation](../../tier-2/4g-networking-reliability/07-experimentation-platform/README.md)
+> **Builds on:** [Tier 1 · 14 Web Crawler](../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#12-deep-dive-7-recrawling-and-freshness), [Fundamentals · 15 Search](../../01_Fundamentals/15_Search%20basics/README.md#2-the-inverted-index), [Fundamentals · 15 Ranking](../../01_Fundamentals/15_Search%20basics/README.md#6-multi-stage-ranking-and-quality-metrics), [Tier 1 · 15 Autocomplete](../../02_Tier%201%20Core%20Classic/15_Design%20Typeahead%20or%20Search%20Autocomplete/README.md), [Tier 2 · 4F · 02 Batch](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md), [Tier 2 · 4G · 07 Experimentation](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md)
 
 ---
 
@@ -55,7 +55,7 @@ The walkthrough is structured as an interview, but every step comes with explana
 
 ## 0. What This Problem Teaches
 
-We have already covered the individual parts of search: the [crawler](../../tier-1/14-web-crawler/README.md), the [inverted index and BM25](../../15-search-basics/README.md), [autocomplete](../../tier-1/15-search-autocomplete/README.md). This problem is **end to end**: how to connect them into a system that holds an index of tens of billions of pages, answers ~100k times per second in a fraction of a second, and finds the **best** pages rather than just the ones containing the words.
+We have already covered the individual parts of search: the [crawler](../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md), the [inverted index and BM25](../../01_Fundamentals/15_Search%20basics/README.md), [autocomplete](../../02_Tier%201%20Core%20Classic/15_Design%20Typeahead%20or%20Search%20Autocomplete/README.md). This problem is **end to end**: how to connect them into a system that holds an index of tens of billions of pages, answers ~100k times per second in a fraction of a second, and finds the **best** pages rather than just the ones containing the words.
 
 The main ideas:
 - **Two halves governed by different laws:** the offline pipeline (crawl → process → index) runs in batch and incrementally and is optimized for throughput; online serving is optimized for **tail latency**.
@@ -206,7 +206,7 @@ Internal:
 
 | Interface | Properties |
 |:----------|:-----------|
-| User → Root | HTTPS, nearest region ([global load balancing](../../tier-2/4g-networking-reliability/02-global-load-balancing/README.md)) |
+| User → Root | HTTPS, nearest region ([global load balancing](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/02_Design%20a%20Global%20Load%20Balancing%20System/README.md)) |
 | Root → aggregators → leaves | RPC with deadlines, hedging |
 | Indexer → leaves | Loading new segments without stopping serving |
 
@@ -218,7 +218,7 @@ Internal:
 
 | Data | Storage | Why |
 |:-----|:--------|:----|
-| URL state (when crawled, how often it changes, importance) | A distributed table ([wide-column](../../tier-2/4c-storage-databases/04-wide-column-db/README.md)), key = reversed domain + path | Hundreds of billions of rows, a site's pages stored together |
+| URL state (when crawled, how often it changes, importance) | A distributed table ([wide-column](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md)), key = reversed domain + path | Hundreds of billions of rows, a site's pages stored together |
 | Raw pages | Distributed FS / object storage | Reprocessing |
 | Processed documents (text, metadata, signals) | Wide-column table | Input to the indexer and snippets |
 | Link graph | Distributed FS, compressed adjacency lists | PageRank, anchor text |
@@ -270,7 +270,7 @@ flowchart LR
 
 > 🎤 "Hundreds of billions of URLs. What do you crawl and how often?"
 
-🗣️ "The crawler's mechanics — the frontier, politeness, robots.txt, DNS, dedup — we covered [in Tier 1](../../tier-1/14-web-crawler/README.md). What matters more here is **economics**: crawl bandwidth is limited, and it has to be spent where it improves results the most."
+🗣️ "The crawler's mechanics — the frontier, politeness, robots.txt, DNS, dedup — we covered [in Tier 1](../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md). What matters more here is **economics**: crawl bandwidth is limited, and it has to be spent where it improves results the most."
 
 ### URL priority
 
@@ -309,7 +309,7 @@ Sources of new URLs: links on crawled pages, sitemaps, push protocols (a site re
 | **Rendering** | Running JS in a headless browser for pages whose content is built by scripts | Otherwise the page is empty. Expensive, so a separate queue and only where needed |
 | **Extraction** | Main text, headings, links, structured data; discarding menus and ads | Index the content, not the chrome |
 | **Language and encoding** | Language detection | Per-language text analysis (stemming, tokenization) |
-| **Duplicates** | Exact (hash) and near-duplicates (SimHash, [as in the crawler](../../tier-1/14-web-crawler/README.md#10-deep-dive-5-content-dedup)) | Do not show the same thing 10 times |
+| **Duplicates** | Exact (hash) and near-duplicates (SimHash, [as in the crawler](../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#10-deep-dive-5-content-dedup)) | Do not show the same thing 10 times |
 | **Canonicalization** | Choosing the canonical URL among duplicates (rel=canonical, redirects, signals) | Signals are consolidated on one URL |
 | **Quality and spam** | Classifiers for spam, thin content, malicious pages | Do not index junk |
 | **Entities** | Recognizing people, places, organizations, linking to a knowledge graph | Understanding meaning |
@@ -321,7 +321,7 @@ Links are one of the most valuable signals:
 - **anchor text** (the text of a link) describes a page in other people's words. A page may not contain the words "official site", but thousands of links with that text say that it is. Anchor text is indexed **as part of the target document**;
 - **the graph** gives static importance.
 
-📘 **PageRank in brief.** A page's importance is the probability that a "random surfer", who follows a random link and with probability ~15% jumps to a random page, ends up on it. It is computed iteratively: PR(p) = (1 − d)/N + d × Σ PR(q)/out(q) over all q linking to p. On a graph of 2.5 trillion edges, one iteration is a distributed batch job ([MapReduce-like](../../tier-2/4f-data-processing/02-batch-processing/README.md)): each node sends its share along outgoing edges, then sums are collected per target node. Dozens of iterations are needed to converge, and it is recomputed every few days.
+📘 **PageRank in brief.** A page's importance is the probability that a "random surfer", who follows a random link and with probability ~15% jumps to a random page, ends up on it. It is computed iteratively: PR(p) = (1 − d)/N + d × Σ PR(q)/out(q) over all q linking to p. On a graph of 2.5 trillion edges, one iteration is a distributed batch job ([MapReduce-like](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md)): each node sends its share along outgoing edges, then sums are collected per target node. Dozens of iterations are needed to converge, and it is recomputed every few days.
 
 > [!WARNING]
 > Pure PageRank is easy to game with link farms. In practice you account for source trust (TrustRank-like methods seeded from vetted sites), discount links that look bought or part of schemes, and cap one site's contribution. PageRank today is one of hundreds of signals, not "the main formula".
@@ -334,7 +334,7 @@ Links are one of the most valuable signals:
 
 ### Structure
 
-An [inverted index](../../15-search-basics/README.md#2-the-inverted-index): for each term, a list of documents (postings) with frequencies and positions.
+An [inverted index](../../01_Fundamentals/15_Search%20basics/README.md#2-the-inverted-index): for each term, a list of documents (postings) with frequencies and positions.
 
 ```
 term "borscht" → [doc 17: tf=5, pos=[3, 40, 77...]], [doc 912: tf=2, ...], ...
@@ -365,7 +365,7 @@ A query goes to tier 1 and the fresh index. Tier 2 is queried only when results 
 
 Google's public history: moving from batch updates to an incremental system (Percolator, Caffeine, ~2010) dramatically improved freshness.
 
-🗣️ "I would combine them: **base segments** are rebuilt in batch (optimally compressed and ordered), while **delta segments** are written incrementally. A leaf searches the base and the deltas and merges results. Deleted and changed documents are marked in a deletion bitmap. Periodically the deltas are merged into a new base — like segments in [Lucene](../../15-search-basics/README.md#7-how-lucene-and-elasticsearch-work) or levels in an LSM tree."
+🗣️ "I would combine them: **base segments** are rebuilt in batch (optimally compressed and ordered), while **delta segments** are written incrementally. A leaf searches the base and the deltas and merges results. Deleted and changed documents are marked in a deletion bitmap. Periodically the deltas are merged into a new base — like segments in [Lucene](../../01_Fundamentals/15_Search%20basics/README.md#7-how-lucene-and-elasticsearch-work) or levels in an LSM tree."
 
 ### Rolling out a new index
 
@@ -436,11 +436,11 @@ From the estimates: with fan-out to 500 shards, the p99 of one shard becomes the
 
 > 🎤 "BM25 found thousands of pages with the words. How do you choose the best 10?"
 
-[Multi-stage ranking](../../15-search-basics/README.md#6-multi-stage-ranking-and-quality-metrics) is a funnel where each stage has fewer candidates and a more expensive model:
+[Multi-stage ranking](../../01_Fundamentals/15_Search%20basics/README.md#6-multi-stage-ranking-and-quality-metrics) is a funnel where each stage has fewer candidates and a more expensive model:
 
 | Stage | Candidates | Where | Model |
 |:------|:-----------|:------|:------|
-| **Retrieval** | Billions → thousands per shard | Leaves | BM25 + static signals, WAND. Plus vector retrieval over embeddings ([hybrid](../../15-search-basics/README.md#12-hybrid-search)) |
+| **Retrieval** | Billions → thousands per shard | Leaves | BM25 + static signals, WAND. Plus vector retrieval over embeddings ([hybrid](../../01_Fundamentals/15_Search%20basics/README.md#12-hybrid-search)) |
 | **L1** | ~1,000 | Leaves / aggregators | A fast model (gradient boosting) on dozens of features |
 | **L2** | ~100–200 | Root | A neural model on hundreds of features |
 | **L3** | ~20–50 | Root | A heavy model (a transformer) reading the query and the document text together |
@@ -493,7 +493,7 @@ A snippet is the piece of text that best explains why the document fits **this q
 
 ### Generative answers on top of search
 
-If a summary answer is needed, it is built as [RAG](../../tier-2/4e-ai-ml-infra/03-rag-pipeline/README.md): top results → passage extraction → an LLM forms an answer with citations. Search remains the foundation — it provides fresh, verifiable sources. The cost is latency and compute, so the answer is not shown on every query and is cached for popular ones.
+If a summary answer is needed, it is built as [RAG](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/03_Design%20a%20RAG%20Pipeline/README.md): top results → passage extraction → an LLM forms an answer with citations. Search remains the foundation — it provides fresh, verifiable sources. The cost is latency and compute, so the answer is not shown on every query and is cached for popular ones.
 
 ---
 
@@ -515,7 +515,7 @@ If a summary answer is needed, it is built as [RAG](../../tier-2/4e-ai-ml-infra/
 ### Multiple data centres
 
 - A full copy of the serving index (tier 1 + fresh) lives in each large region; tier 2 may live in fewer regions.
-- The user goes to the nearest region via [global load balancing](../../tier-2/4g-networking-reliability/02-global-load-balancing/README.md); if a region fails, to a neighbour with headroom.
+- The user goes to the nearest region via [global load balancing](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/02_Design%20a%20Global%20Load%20Balancing%20System/README.md); if a region fails, to a neighbour with headroom.
 - The offline pipeline runs centrally, and segments are distributed to every region.
 
 ### Degradation under load
@@ -539,7 +539,7 @@ Slightly worse results are better than an error or a timeout.
 |:-------|:--------------|
 | **Raters** | Relevance grades following detailed guidelines, offline metrics (NDCG@10) on query sets |
 | **Side-by-side comparisons** | A rater sees two result pages next to each other and picks the better one |
-| **Online A/B** | [Experiments](../../tier-2/4g-networking-reliability/07-experimentation-platform/README.md) on a share of traffic: long clicks, reformulations, returns to results, "no click but the answer was on the page" |
+| **Online A/B** | [Experiments](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md) on a share of traffic: long clicks, reformulations, returns to results, "no click but the answer was on the page" |
 | **Interleaving** | Mix results from two algorithms into one page and see whose get clicked — more sensitive than A/B |
 
 📘 **NDCG.** Normalized discounted cumulative gain: the sum of the results' relevance grades, weighted by a factor that falls with position (1/log₂(position + 1)), divided by the best possible sum. It reflects that a good result in position 1 is worth more than in position 9.
@@ -570,7 +570,7 @@ Search is an adversarial environment: someone tries to game every ranking factor
 
 ### Privacy of logs
 
-Query logs contain personal data. They are stored with a limited retention period, anonymization and aggregation; for training and autocomplete, frequency thresholds and [differential privacy](../../tier-2/4i-security-privacy/04-anonymization-dp/README.md) ensure that one person's rare query does not surface in suggestions.
+Query logs contain personal data. They are stored with a limited retention period, anonymization and aggregation; for training and autocomplete, frequency thresholds and [differential privacy](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/04_Design%20a%20Data%20Anonymization%20or%20Differential%20Privacy%20Pipeline/README.md) ensure that one person's rare query does not surface in suggestions.
 
 ---
 
@@ -614,15 +614,15 @@ Query logs contain personal data. They are stored with a limited retention perio
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Crawler, frontier, dedup | [Tier 1 · 14](../../tier-1/14-web-crawler/README.md) | Crawling |
-| Inverted index, BM25, Lucene | [Fundamentals · 15](../../15-search-basics/README.md) | Index and retrieval |
-| Autocomplete | [Tier 1 · 15](../../tier-1/15-search-autocomplete/README.md) | Suggestions from logs |
-| Batch processing | [Tier 2 · 4F · 02](../../tier-2/4f-data-processing/02-batch-processing/README.md) | Indexing, PageRank |
-| Wide-column storage | [Tier 2 · 4C · 04](../../tier-2/4c-storage-databases/04-wide-column-db/README.md) | URL state, documents |
-| Global load balancing | [Tier 2 · 4G · 02](../../tier-2/4g-networking-reliability/02-global-load-balancing/README.md) | Regions |
-| Experiments | [Tier 2 · 4G · 07](../../tier-2/4g-networking-reliability/07-experimentation-platform/README.md) | Evaluating ranking |
-| RAG | [Tier 2 · 4E · 03](../../tier-2/4e-ai-ml-infra/03-rag-pipeline/README.md) | Generative answers |
-| Differential privacy | [Tier 2 · 4I · 04](../../tier-2/4i-security-privacy/04-anonymization-dp/README.md) | Logs |
+| Crawler, frontier, dedup | [Tier 1 · 14](../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md) | Crawling |
+| Inverted index, BM25, Lucene | [Fundamentals · 15](../../01_Fundamentals/15_Search%20basics/README.md) | Index and retrieval |
+| Autocomplete | [Tier 1 · 15](../../02_Tier%201%20Core%20Classic/15_Design%20Typeahead%20or%20Search%20Autocomplete/README.md) | Suggestions from logs |
+| Batch processing | [Tier 2 · 4F · 02](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md) | Indexing, PageRank |
+| Wide-column storage | [Tier 2 · 4C · 04](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md) | URL state, documents |
+| Global load balancing | [Tier 2 · 4G · 02](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/02_Design%20a%20Global%20Load%20Balancing%20System/README.md) | Regions |
+| Experiments | [Tier 2 · 4G · 07](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/07_Design%20a%20Feature%20Flag%20and%20A-B%20Testing%20Platform/README.md) | Evaluating ranking |
+| RAG | [Tier 2 · 4E · 03](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/03_Design%20a%20RAG%20Pipeline/README.md) | Generative answers |
+| Differential privacy | [Tier 2 · 4I · 04](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/04_Design%20a%20Data%20Anonymization%20or%20Differential%20Privacy%20Pipeline/README.md) | Logs |
 
 ### New terms in this problem
 

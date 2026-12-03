@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4F · 04. A Workflow Orchestration System (Airflow / Temporal)
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** two styles of orchestration (scheduled DAGs and durable execution), task states and trigger rules, the logical date and idempotent tasks, backfill and catchup, waiting for data without occupying workers, the event history and deterministic replay, versioning long-lived processes, activities with retries and timeouts, the engine's architecture (history shards, task queues, timers), choosing a tool
-> **Builds on:** [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines) (sagas and engines), [Tier 2 · 4F · 03 Job Scheduler](../03-distributed-job-scheduler/README.md#9-deep-dive-3-exactly-once-in-practice), [Tier 2 · 4E · 04 Agents](../../4e-ai-ml-infra/04-agentic-system/README.md#7-deep-dive-1-the-agent-loop-and-durable-execution), [Tier 2 · 4F · 02 Batch](../02-batch-processing/README.md), [10-idempotency](../../../10-idempotency/README.md)
+> **Builds on:** [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines) (sagas and engines), [Tier 2 · 4F · 03 Job Scheduler](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md#9-deep-dive-3-exactly-once-in-practice), [Tier 2 · 4E · 04 Agents](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/04_Design%20an%20Agentic%20AI%20System/README.md#7-deep-dive-1-the-agent-loop-and-durable-execution), [Tier 2 · 4F · 02 Batch](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md), [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-[The job scheduler](../03-distributed-job-scheduler/README.md) runs **individual** jobs on time. A workflow orchestrator manages **multi-step processes** with dependencies, retries and state that may live from minutes to months.
+[The job scheduler](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md) runs **individual** jobs on time. A workflow orchestrator manages **multi-step processes** with dependencies, retries and state that may live from minutes to months.
 
 In interviews, "workflow orchestration" hides two different worlds:
 
@@ -368,7 +368,7 @@ sequenceDiagram
     H->>A: Enqueue the activity task
 ```
 
-📘 **Durable execution**: the process code is an ordinary function, but each of its interactions with the outside world (an activity, a timer, a signal) is recorded in the history. After a failure, the code runs again, and the results of steps that already happened are taken from the history — this restores all of the state, including local variables. It's the same idea as [durable execution for agents](../../4e-ai-ml-infra/04-agentic-system/README.md#7-deep-dive-1-the-agent-loop-and-durable-execution).
+📘 **Durable execution**: the process code is an ordinary function, but each of its interactions with the outside world (an activity, a timer, a signal) is recorded in the history. After a failure, the code runs again, and the results of steps that already happened are taken from the history — this restores all of the state, including local variables. It's the same idea as [durable execution for agents](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/04_Design%20an%20Agentic%20AI%20System/README.md#7-deep-dive-1-the-agent-loop-and-durable-execution).
 
 | Advantage | Why |
 |:----------|:----|
@@ -421,7 +421,7 @@ The process from October 1 continues on a v2 worker:
 
 > 🎤 "An activity charges money. The worker crashed after the charge but before reporting. What happens?"
 
-📘 An activity runs **at least once**: if its result isn't recorded in the history, the engine retries it. So side-effecting activities must be **idempotent** — the key `workflow_id + activity_id` is passed to the payment service (like `run_id` in [the scheduler](../03-distributed-job-scheduler/README.md#9-deep-dive-3-exactly-once-in-practice)).
+📘 An activity runs **at least once**: if its result isn't recorded in the history, the engine retries it. So side-effecting activities must be **idempotent** — the key `workflow_id + activity_id` is passed to the payment service (like `run_id` in [the scheduler](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md#9-deep-dive-3-exactly-once-in-practice)).
 
 ### Timeouts
 
@@ -438,7 +438,7 @@ The process from October 1 continues on a v2 worker:
 |:---------|:----|
 | A retry policy with exponential backoff | Transient errors |
 | **Non-retryable errors** (business errors: "the card was declined") | Don't retry; handle them in the process code |
-| Compensations | Undoing completed steps — a saga (see [11-distributed-transactions](../../../11-distributed-transactions/README.md#13-workflow-engines)) |
+| Compensations | Undoing completed steps — a saga (see [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md#13-workflow-engines)) |
 | Heartbeats carrying progress | Retrying a long activity resumes from the saved progress |
 
 ---
@@ -462,7 +462,7 @@ The process from October 1 continues on a v2 worker:
 | A shard belongs to one history service host (membership, leases) | A process's events are handled sequentially, without conflicts |
 | An event and the state change — **in one shard transaction** | Consistency |
 | **A transfer queue** in the same transaction → then into the task queue service | Like an outbox: a task isn't lost or created without an event |
-| **A timer queue** with a time index | Millions of timers fire on time (as in [the scheduler](../03-distributed-job-scheduler/README.md#7-deep-dive-1-finding-jobs-that-are-due)) |
+| **A timer queue** with a time index | Millions of timers fire on time (as in [the scheduler](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md#7-deep-dive-1-finding-jobs-that-are-due)) |
 | Handing a task synchronously to a waiting worker | Minimal latency if a worker is already polling |
 | Workers pull tasks themselves | Backpressure, and workers live in the customer's network |
 
@@ -519,8 +519,8 @@ The process from October 1 continues on a v2 worker:
 |:-----|:-----|
 | Nightly data pipelines with dependencies and backfill | Airflow, Dagster |
 | Long-lived business processes, sagas, waiting for people | Temporal, Cadence, Step Functions |
-| Continuous event processing | [Stream processing](../01-stream-processing/README.md) |
-| Single jobs on a schedule | [The job scheduler](../03-distributed-job-scheduler/README.md) |
+| Continuous event processing | [Stream processing](../01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) |
+| Single jobs on a schedule | [The job scheduler](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md) |
 
 ---
 
@@ -560,11 +560,11 @@ The process from October 1 continues on a v2 worker:
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Sagas and workflow engines | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | The basis |
-| Unique runs and idempotency | [Tier 2 · 4F · 03](../03-distributed-job-scheduler/README.md) | Activities, timers |
-| Durable execution for agents | [Tier 2 · 4E · 04](../../4e-ai-ml-infra/04-agentic-system/README.md) | The same principle |
-| Batch processing | [Tier 2 · 4F · 02](../02-batch-processing/README.md) | What pipelines run |
-| Idempotency | [10-idempotency](../../../10-idempotency/README.md) | Retrying steps |
+| Sagas and workflow engines | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | The basis |
+| Unique runs and idempotency | [Tier 2 · 4F · 03](../03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.md) | Activities, timers |
+| Durable execution for agents | [Tier 2 · 4E · 04](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/04_Design%20an%20Agentic%20AI%20System/README.md) | The same principle |
+| Batch processing | [Tier 2 · 4F · 02](../02_Design%20a%20Batch%20Compute%20Engine%20%28MapReduce%20or%20Spark%29/README.md) | What pipelines run |
+| Idempotency | [10-idempotency](../../../01_Fundamentals/10_Idempotency/README.md) | Retrying steps |
 
 ### New terms in this problem
 
@@ -662,4 +662,4 @@ It can, but pipeline tools provide data-specific conveniences: logical dates, ba
 - Apache Airflow documentation: the logical date, backfill, deferrable operators
 - Maxime Beauchemin, *Functional Data Engineering — a modern paradigm for batch data processing* (2018)
 - Uber Engineering articles on Cadence
-- The [11-distributed-transactions](../../../11-distributed-transactions/README.md) topic
+- The [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) topic

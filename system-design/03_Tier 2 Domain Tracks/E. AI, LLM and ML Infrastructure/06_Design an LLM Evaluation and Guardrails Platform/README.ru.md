@@ -4,7 +4,7 @@
 
 > **Уровень:** Medium · **Время на интервью:** 45 мин · **Время на разбор:** ~4 ч
 > **Ключевые аспекты:** почему тестировать LLM сложно, наборы данных для оценки и их размер, оценщики (детерминированные, по сходству, модель-судья) и их смещения, массовый запуск оценок и блокировка релизов в CI, онлайн-мониторинг качества и дрейфа, конвейер guardrails в бюджете задержки, red teaming, приватность данных и стоимость
-> **Опирается на:** [Tier 2 · 4E · 02 LLM Gateway](../02-llm-gateway/README_RU.md#13-deep-dive-7-журналирование-наблюдаемость-и-защитные-проверки), [Tier 2 · 4E · 03 RAG](../03-rag-pipeline/README_RU.md#14-deep-dive-8-оценка-качества-наблюдаемость-и-стоимость), [Tier 2 · 4E · 04 Agents](../04-agentic-system/README_RU.md#14-deep-dive-8-наблюдаемость-оценка-и-бюджеты), [Tier 2 · 4D · 05 Fraud](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md#12-deep-dive-6-безопасный-выпуск-правил-и-моделей), [16-observability](../../../16-observability/README_RU.md)
+> **Опирается на:** [Tier 2 · 4E · 02 LLM Gateway](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md#13-deep-dive-7-журналирование-наблюдаемость-и-защитные-проверки), [Tier 2 · 4E · 03 RAG](../03_Design%20a%20RAG%20Pipeline/README.ru.md#14-deep-dive-8-оценка-качества-наблюдаемость-и-стоимость), [Tier 2 · 4E · 04 Agents](../04_Design%20an%20Agentic%20AI%20System/README.ru.md#14-deep-dive-8-наблюдаемость-оценка-и-бюджеты), [Tier 2 · 4D · 05 Fraud](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md#12-deep-dive-6-безопасный-выпуск-правил-и-моделей), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)
 
 ---
 
@@ -315,7 +315,7 @@ flowchart TB
 | **Детерминированные** | Валидный JSON, соответствие схеме, длина, регулярные выражения, наличие обязательных фактов, тесты для сгенерированного кода | Структурированные задачи — дёшево и надёжно |
 | По сходству | Эмбеддинг-сходство с эталоном | Грубая проверка; плохо различает тонкие ошибки |
 | **Модель-судья** | Оценка по рубрике (1–5), попарное сравнение A/B, сравнение с эталоном | Открытые ответы |
-| Специализированные | Обоснованность в RAG (подтверждено ли источниками), полнота поиска; траектория агента | RAG, агенты (см. [4E · 03](../03-rag-pipeline/README_RU.md#14-deep-dive-8-оценка-качества-наблюдаемость-и-стоимость), [4E · 04](../04-agentic-system/README_RU.md#14-deep-dive-8-наблюдаемость-оценка-и-бюджеты)) |
+| Специализированные | Обоснованность в RAG (подтверждено ли источниками), полнота поиска; траектория агента | RAG, агенты (см. [4E · 03](../03_Design%20a%20RAG%20Pipeline/README.ru.md#14-deep-dive-8-оценка-качества-наблюдаемость-и-стоимость), [4E · 04](../04_Design%20an%20Agentic%20AI%20System/README.ru.md#14-deep-dive-8-наблюдаемость-оценка-и-бюджеты)) |
 
 ### Смещения модели-судьи
 
@@ -342,7 +342,7 @@ flowchart TB
 | Решение | Почему |
 |:--------|:-------|
 | Очередь заданий и пул воркеров | Параллельный запуск тысяч генераций |
-| **Лимиты через LLM-шлюз** | Оценки не съедают лимиты продакшена (отдельный класс приоритета, см. [4E · 02](../02-llm-gateway/README_RU.md#10-deep-dive-4-лимиты-провайдеров-и-квоты-команд)) |
+| **Лимиты через LLM-шлюз** | Оценки не съедают лимиты продакшена (отдельный класс приоритета, см. [4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md#10-deep-dive-4-лимиты-провайдеров-и-квоты-команд)) |
 | **Кэш генераций** по (модель, версия, промпт, вход, параметры) | База не пересчитывается на каждом PR |
 | Несколько выборок на пример | Учёт недетерминированности |
 | Быстрый набор на PR + полный ночью | Минуты на PR, полное покрытие раз в сутки |
@@ -365,7 +365,7 @@ flowchart TB
 - Список улучшившихся примеров.
 - Стоимость и задержка новой версии.
 
-📘 Это тот же цикл безопасного выпуска, что для правил антифрода (см. [4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md#12-deep-dive-6-безопасный-выпуск-правил-и-моделей)): проверка на исторических данных → теневой режим → канареечный выпуск → полный.
+📘 Это тот же цикл безопасного выпуска, что для правил антифрода (см. [4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md#12-deep-dive-6-безопасный-выпуск-правил-и-моделей)): проверка на исторических данных → теневой режим → канареечный выпуск → полный.
 
 ---
 
@@ -526,11 +526,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| LLM-шлюз, журналы, guardrails | [Tier 2 · 4E · 02](../02-llm-gateway/README_RU.md) | Точка встраивания |
-| Оценка RAG | [Tier 2 · 4E · 03](../03-rag-pipeline/README_RU.md) | Обоснованность, полнота поиска |
-| Оценка агентов | [Tier 2 · 4E · 04](../04-agentic-system/README_RU.md) | Траектории |
-| Безопасный выпуск | [Tier 2 · 4D · 05](../../4d-ecommerce-fintech/05-fraud-detection/README_RU.md) | Shadow, canary |
-| Метрики и алерты | [16-observability](../../../16-observability/README_RU.md) | Онлайн-мониторинг |
+| LLM-шлюз, журналы, guardrails | [Tier 2 · 4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md) | Точка встраивания |
+| Оценка RAG | [Tier 2 · 4E · 03](../03_Design%20a%20RAG%20Pipeline/README.ru.md) | Обоснованность, полнота поиска |
+| Оценка агентов | [Tier 2 · 4E · 04](../04_Design%20an%20Agentic%20AI%20System/README.ru.md) | Траектории |
+| Безопасный выпуск | [Tier 2 · 4D · 05](../../D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/05_Design%20a%20Real-Time%20Fraud%20Detection%20System/README.ru.md) | Shadow, canary |
+| Метрики и алерты | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md) | Онлайн-мониторинг |
 
 ### Новые понятия этой задачи
 
@@ -626,4 +626,4 @@ flowchart LR
 - Liang et al., *Holistic Evaluation of Language Models (HELM)* (2022)
 - Perez et al., *Red Teaming Language Models with Language Models* (2022)
 - Inan et al., *Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations* (2023)
-- Разборы [Tier 2 · 4E · 02](../02-llm-gateway/README_RU.md) и [Tier 2 · 4E · 03](../03-rag-pipeline/README_RU.md)
+- Разборы [Tier 2 · 4E · 02](../02_Design%20an%20LLM%20Gateway%20or%20Router/README.ru.md) и [Tier 2 · 4E · 03](../03_Design%20a%20RAG%20Pipeline/README.ru.md)

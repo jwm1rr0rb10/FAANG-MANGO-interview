@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** gang scheduling и взаимоблокировки частичного выделения, резервирование и backfilling, размещение с учётом топологии, фрагментация, мультиарендность (гарантированные и заимствуемые квоты, иерархические очереди, справедливость), вытеснение с чекпоинтами, разделение GPU для маленьких задач (MIG, MPS, time-slicing), совместная работа обучения и инференса, здоровье узлов и обслуживание, архитектура планировщика и метрики утилизации
-> **Опирается на:** [Tier 2 · 4E · 10 Training Platform](../10-llm-training-platform/README_RU.md#14-deep-dive-8-планирование-приоритеты-и-стоимость), [Tier 2 · 4E · 09 Inference](../09-ml-inference-service/README_RU.md#13-deep-dive-7-масштабирование-мультиарендность-и-стоимость), [08-consensus](../../../08-consensus/README_RU.md), [Tier 2 · 4C · 02 Coordination](../../4c-storage-databases/02-coordination-service/README_RU.md), [16-observability](../../../16-observability/README_RU.md)
+> **Опирается на:** [Tier 2 · 4E · 10 Training Platform](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md#14-deep-dive-8-планирование-приоритеты-и-стоимость), [Tier 2 · 4E · 09 Inference](../09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.ru.md#13-deep-dive-7-масштабирование-мультиарендность-и-стоимость), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md), [Tier 2 · 4C · 02 Coordination](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)
 
 ---
 
@@ -303,7 +303,7 @@ GPU → сервер (8 GPU, NVLink: сотни ГБ/с между GPU)
 | Параллелизм по данным | Одна сетевая зона с полной пропускной способностью |
 | Маленькая задача на 1–4 GPU | Любой сервер, лучше уже частично занятый |
 
-📘 Задача, разбросанная по разным сетевым зонам, может работать заметно медленнее из-за коммуникаций (см. размещение параллелизма в [платформе обучения](../10-llm-training-platform/README_RU.md#8-deep-dive-2-параллелизм)). Поэтому планировщик **оценивает варианты размещения** по числу сетевых переходов и выбирает лучший.
+📘 Задача, разбросанная по разным сетевым зонам, может работать заметно медленнее из-за коммуникаций (см. размещение параллелизма в [платформе обучения](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md#8-deep-dive-2-параллелизм)). Поэтому планировщик **оценивает варианты размещения** по числу сетевых переходов и выбирает лучший.
 
 ### Фрагментация
 
@@ -402,7 +402,7 @@ sequenceDiagram
     S->>N: Запустить высокоприоритетную задачу
 ```
 
-📘 Вытеснение «стоит» потерянной работы после последнего чекпоинта и времени перезапуска. Частые и быстрые чекпоинты (см. [платформу обучения](../10-llm-training-platform/README_RU.md#9-deep-dive-3-отказы-и-чекпоинты)) делают вытеснение почти бесплатным — и это позволяет агрессивно заимствовать простаивающие ресурсы.
+📘 Вытеснение «стоит» потерянной работы после последнего чекпоинта и времени перезапуска. Частые и быстрые чекпоинты (см. [платформу обучения](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md#9-deep-dive-3-отказы-и-чекпоинты)) делают вытеснение почти бесплатным — и это позволяет агрессивно заимствовать простаивающие ресурсы.
 
 ---
 
@@ -493,7 +493,7 @@ stateDiagram-v2
 | Решение | Почему |
 |:--------|:-------|
 | **Централизованный планировщик** с полным состоянием кластера (как Borg в Google) | Решения gang scheduling и топологии требуют глобального взгляда; тысяча с лишним узлов — посильно для одного планировщика |
-| Лидер + резервные реплики (выбор лидера через консенсус) | Отказ планировщика не останавливает кластер (см. [08-consensus](../../../08-consensus/README_RU.md)) |
+| Лидер + резервные реплики (выбор лидера через консенсус) | Отказ планировщика не останавливает кластер (см. [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md)) |
 | **Работающие задачи не зависят от планировщика** | Агенты узлов продолжают выполнение при его недоступности |
 | Цикл планирования | Отсортировать очереди → для каждой задачи найти размещение → зафиксировать выделение атомарно |
 | Эвристики размещения + точная оптимизация для огромных задач | Скорость против качества |
@@ -559,11 +559,11 @@ stateDiagram-v2
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Параллелизм и чекпоинты обучения | [Tier 2 · 4E · 10](../10-llm-training-platform/README_RU.md) | Требования к размещению, дешёвое вытеснение |
-| Упаковка моделей на GPU | [Tier 2 · 4E · 09](../09-ml-inference-service/README_RU.md) | MIG, MPS |
-| Выбор лидера | [08-consensus](../../../08-consensus/README_RU.md) | Отказоустойчивость планировщика |
-| Сервис координации | [Tier 2 · 4C · 02](../../4c-storage-databases/02-coordination-service/README_RU.md) | Хранилище состояния кластера, выбор лидера |
-| Метрики | [16-observability](../../../16-observability/README_RU.md) | Утилизация, ожидание |
+| Параллелизм и чекпоинты обучения | [Tier 2 · 4E · 10](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md) | Требования к размещению, дешёвое вытеснение |
+| Упаковка моделей на GPU | [Tier 2 · 4E · 09](../09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.ru.md) | MIG, MPS |
+| Выбор лидера | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | Отказоустойчивость планировщика |
+| Сервис координации | [Tier 2 · 4C · 02](../../C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.ru.md) | Хранилище состояния кластера, выбор лидера |
+| Метрики | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md) | Утилизация, ожидание |
 
 ### Новые понятия этой задачи
 
@@ -661,4 +661,4 @@ stateDiagram-v2
 - Ghodsi et al., *Dominant Resource Fairness* (NSDI 2011)
 - Jeon et al., *Analysis of Large-Scale Multi-Tenant GPU Clusters for DNN Training Workloads* (USENIX ATC 2019)
 - Документация Slurm (backfill, topology), Kueue и Volcano, NVIDIA MIG
-- Разбор [Tier 2 · 4E · 10](../10-llm-training-platform/README_RU.md)
+- Разбор [Tier 2 · 4E · 10](../10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md)

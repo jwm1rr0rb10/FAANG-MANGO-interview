@@ -1,10 +1,13 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4C · 02. A Distributed Lock and Coordination Service (Chubby / ZooKeeper)
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** a replicated state machine on consensus, a hierarchical namespace, read consistency guarantees, sessions and ephemeral nodes, watches, recipes (leader election, locks, service discovery, configuration), fencing tokens, scaling reads and client-side caching, operations, and what the service shouldn't be
-> **Builds on:** [08-consensus](../../../08-consensus/README.md) (Raft, quorums, [leases](../../../08-consensus/README.md#9-leases-and-leader-election-for-applications), [fencing](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens), [the ZooKeeper and etcd overview](../../../08-consensus/README.md#11-coordination-services-zookeeper-etcd-consul)), [07-consistency-models](../../../07-consistency-models/README.md), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md#11-deep-dive-6-membership-and-failure-detection)
+> **Builds on:** [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) (Raft, quorums, [leases](../../../01_Fundamentals/08_Consensus/README.md#9-leases-and-leader-election-for-applications), [fencing](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens), [the ZooKeeper and etcd overview](../../../01_Fundamentals/08_Consensus/README.md#11-coordination-services-zookeeper-etcd-consul)), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#11-deep-dive-6-membership-and-failure-detection)
+
+> [!NOTE]
+> This is an extension of the [08-consensus interview walkthrough](../../../01_Fundamentals/08_Consensus/INTERVIEW.md), which already covers the Raft cluster, sessions and leases, fencing tokens and split brain in detail. Here, focus on what's new: the namespace, consistency guarantees for reads, watches, recipes and client-side caching.
 
 ---
 
@@ -52,7 +55,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [08-consensus](../../../08-consensus/README.md) we covered consensus algorithms and how to **use** ZooKeeper and etcd. Here you have to **design such a service**: a small but ultra-reliable store on which other systems build leader election, locks, configuration and service discovery.
+In [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) we covered consensus algorithms and how to **use** ZooKeeper and etcd. Here you have to **design such a service**: a small but ultra-reliable store on which other systems build leader election, locks, configuration and service discovery.
 
 What's special about it: it's a **CP system** — consistency matters more than availability. If a coordination service told two clients "you're the leader", the consequences for every system relying on it would be worse than if it were briefly unavailable.
 
@@ -248,7 +251,7 @@ flowchart TB
 
 > 🎤 "How do you guarantee every replica has the same state?"
 
-📘 **A replicated state machine**: if every replica starts from the same state and applies **the same operations in the same order**, they all arrive at the same state. Consensus's job is agreeing on that order (details in [08-consensus](../../../08-consensus/README.md)).
+📘 **A replicated state machine**: if every replica starts from the same state and applies **the same operations in the same order**, they all arrive at the same state. Consensus's job is agreeing on that order (details in [08-consensus](../../../01_Fundamentals/08_Consensus/README.md)).
 
 ### A write
 
@@ -474,7 +477,7 @@ sequenceDiagram
 | **The resource** does the check | Only it can reject a late write |
 | If the resource can't check tokens | The lock provides only **efficiency** (usually not two workers), not **correctness** — design operations to be idempotent |
 
-More in [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens).
+More in [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens).
 
 > [!WARNING]
 > A lock with a timeout **without fencing** doesn't guarantee mutual exclusion. That's Martin Kleppmann's main argument in his critique of the Redlock algorithm for Redis: no timeout protects against a process pause.
@@ -574,10 +577,10 @@ More in [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencin
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Raft, quorums, leader elections | [08-consensus](../../../08-consensus/README.md) | The service's core |
-| Leases and fencing | [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens) | Protection against an old owner |
-| Consistency models | [07-consistency-models](../../../07-consistency-models/README.md) | Linearizable writes, possibly stale reads |
-| Failure detection | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#11-deep-dive-6-membership-and-failure-detection) | Sessions and timeouts |
+| Raft, quorums, leader elections | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | The service's core |
+| Leases and fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens) | Protection against an old owner |
+| Consistency models | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md) | Linearizable writes, possibly stale reads |
+| Failure detection | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#11-deep-dive-6-membership-and-failure-detection) | Sessions and timeouts |
 
 ### New terms in this problem
 
@@ -621,7 +624,7 @@ A quorum of 4 is 3 servers, so 4 replicas survive one failure — the same as 3 
 <details>
 <summary><b>How do you implement a distributed counter (e.g. an ID generator)?</b></summary>
 
-With a conditional update: read the value and version, write value + 1 with the expected version, and retry on conflict. Or use sequential nodes. But for high rates it's better to hand out **ranges** of IDs (as in [Tier 1 · 04](../../../tier-1/04-unique-id-generator/README.md)): one write to the service per thousand IDs.
+With a conditional update: read the value and version, write value + 1 with the expected version, and retry on conflict. Or use sequential nodes. But for high rates it's better to hand out **ranges** of IDs (as in [Tier 1 · 04](../../../02_Tier%201%20Core%20Classic/04_Design%20a%20Unique%20ID%20Generator/README.md)): one write to the service per thousand IDs.
 </details>
 
 <details>
@@ -675,4 +678,4 @@ The side with a majority of replicas elects a leader and keeps working. Minority
 - Junqueira, Reed, Serafini, *Zab: High-performance broadcast for primary-backup systems* (DSN 2011)
 - Martin Kleppmann, *How to do distributed locking* (2016)
 - ZooKeeper (Recipes) and etcd documentation
-- The [08-consensus](../../../08-consensus/README.md) topic
+- The [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) topic

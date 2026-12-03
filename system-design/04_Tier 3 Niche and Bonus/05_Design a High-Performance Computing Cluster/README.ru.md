@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** чем HPC отличается от облачных распределённых систем, модель MPI и декомпозиция области, сильная и слабая масштабируемость (Амдал и Густафсон), интерконнект с низкой задержкой (RDMA, обход ядра, топологии fat-tree и dragonfly, адаптивная маршрутизация), коллективные операции и модель α–β, шум ОС, пакетный планировщик (очереди, backfilling, fair-share, размещение по топологии), параллельная файловая система и burst buffer, отказы на масштабе и checkpoint/restart (формула Юнга), узел и программная среда (NUMA, привязка, модули, контейнеры), энергия и охлаждение, облачный HPC
-> **Опирается на:** [Tier 2 · 4E · 11 GPU Cluster](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#8-deep-dive-2-топология-и-фрагментация), [Tier 2 · 4E · 10 LLM Training](../../tier-2/4e-ai-ml-infra/10-llm-training-platform/README_RU.md#9-deep-dive-3-отказы-и-чекпоинты), [Tier 2 · 4C · 05 Distributed FS](../../tier-2/4c-storage-databases/05-distributed-file-system/README_RU.md), [Tier 2 · 4F · 03 Job Scheduler](../../tier-2/4f-data-processing/03-distributed-job-scheduler/README_RU.md#12-deep-dive-6-приоритеты-справедливость-и-вытеснение), [Tier 2 · 4J · 05 Safety-critical](../../tier-2/4j-spacex-tesla/05-safety-critical-control/README_RU.md)
+> **Опирается на:** [Tier 2 · 4E · 11 GPU Cluster](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#8-deep-dive-2-топология-и-фрагментация), [Tier 2 · 4E · 10 LLM Training](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md#9-deep-dive-3-отказы-и-чекпоинты), [Tier 2 · 4C · 05 Distributed FS](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.ru.md), [Tier 2 · 4F · 03 Job Scheduler](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md#12-deep-dive-6-приоритеты-справедливость-и-вытеснение), [Tier 2 · 4J · 05 Safety-critical](../../03_Tier%202%20Domain%20Tracks/J.%20SpaceX%20and%20Tesla%20Specific/05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.ru.md)
 
 ---
 
@@ -336,7 +336,7 @@ flowchart LR
 - **Изоляция задач**: размещение задачи в пределах групп коммутаторов уменьшает взаимное влияние (§10).
 
 > [!TIP]
-> Сравнение с [GPU-кластером для обучения](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#8-deep-dive-2-топология-и-фрагментация): там тоже RDMA и топологически осознанное размещение, но доминируют крупные allreduce градиентов. В классическом HPC больше мелких обменов с соседями, поэтому задержка важнее.
+> Сравнение с [GPU-кластером для обучения](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#8-deep-dive-2-топология-и-фрагментация): там тоже RDMA и топологически осознанное размещение, но доминируют крупные allreduce градиентов. В классическом HPC больше мелких обменов с соседями, поэтому задержка важнее.
 
 ---
 
@@ -362,7 +362,7 @@ flowchart LR
 
 ### Шум ОС и джиттер
 
-📘 **Почему фоновый процесс на одном узле тормозит всю задачу.** Перед коллективной операцией все ранки ждут самого медленного. Если на каждом узле раз в секунду на 1 мс просыпается демон мониторинга, то при 5 000 узлах почти на каждом шаге хотя бы один узел задержится. Задержки одного узла превращаются в задержку всех — тот же эффект, что [хвост разветвления](../01-google-search/README_RU.md#10-deep-dive-4-шардирование-и-обслуживание-запроса) в поиске.
+📘 **Почему фоновый процесс на одном узле тормозит всю задачу.** Перед коллективной операцией все ранки ждут самого медленного. Если на каждом узле раз в секунду на 1 мс просыпается демон мониторинга, то при 5 000 узлах почти на каждом шаге хотя бы один узел задержится. Задержки одного узла превращаются в задержку всех — тот же эффект, что [хвост разветвления](../01_Design%20Google%20Search%20%28full%20engine%29/README.ru.md#10-deep-dive-4-шардирование-и-обслуживание-запроса) в поиске.
 
 Борьба с шумом:
 - минимальная ОС на вычислительных узлах, никаких лишних демонов;
@@ -411,7 +411,7 @@ fair-share: чем больше группа израсходовала отно
 ```
 
 - Квоты групп — доли кластера и/или бюджет узло-часов на период.
-- Перерасход не запрещает запуск, а понижает приоритет: свободные узлы не должны простаивать ([справедливость](../../tier-2/4f-data-processing/03-distributed-job-scheduler/README_RU.md#12-deep-dive-6-приоритеты-справедливость-и-вытеснение)).
+- Перерасход не запрещает запуск, а понижает приоритет: свободные узлы не должны простаивать ([справедливость](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md#12-deep-dive-6-приоритеты-справедливость-и-вытеснение)).
 - QOS: «срочные» задачи (например, оперативный прогноз погоды) с гарантированным стартом.
 
 ### Размещение по топологии
@@ -420,7 +420,7 @@ fair-share: чем больше группа израсходовала отно
 
 ### Вытеснение
 
-В HPC вытеснение редкое и дорогое (задача теряет прогресс с последней контрольной точки). Используется для срочных задач или в очередях «запуск с возможностью вытеснения» за меньшую цену — как [вытеснение в GPU-кластере](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#10-deep-dive-4-вытеснение-и-чекпоинты).
+В HPC вытеснение редкое и дорогое (задача теряет прогресс с последней контрольной точки). Используется для срочных задач или в очередях «запуск с возможностью вытеснения» за меньшую цену — как [вытеснение в GPU-кластере](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#10-deep-dive-4-вытеснение-и-чекпоинты).
 
 ---
 
@@ -436,7 +436,7 @@ fair-share: чем больше группа израсходовала отно
 | **Серверы объектов (OSS/OST)** | Хранят данные файлов полосами (stripes) |
 | **Клиент на узлах** | Получает у MDS раскладку файла и читает/пишет напрямую на OSS параллельно |
 
-**Чередование (striping)**: файл делится на полосы, разложенные по многим OST. Большой файл пишется со всех серверов сразу — пропускная способность складывается. Похоже на [распределённую ФС](../../tier-2/4c-storage-databases/05-distributed-file-system/README_RU.md), но с POSIX-семантикой и оптимизацией под параллельную запись одного файла многими клиентами.
+**Чередование (striping)**: файл делится на полосы, разложенные по многим OST. Большой файл пишется со всех серверов сразу — пропускная способность складывается. Похоже на [распределённую ФС](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.ru.md), но с POSIX-семантикой и оптимизацией под параллельную запись одного файла многими клиентами.
 
 ### Узкое место — метаданные
 
@@ -623,12 +623,12 @@ sequenceDiagram
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Gang scheduling, топология, вытеснение | [Tier 2 · 4E · 11](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md) | Планирование и размещение |
-| Чекпоинты при обучении, отказы | [Tier 2 · 4E · 10](../../tier-2/4e-ai-ml-infra/10-llm-training-platform/README_RU.md) | Checkpoint/restart |
-| Распределённая ФС | [Tier 2 · 4C · 05](../../tier-2/4c-storage-databases/05-distributed-file-system/README_RU.md) | Параллельная ФС |
-| Приоритеты и справедливость | [Tier 2 · 4F · 03](../../tier-2/4f-data-processing/03-distributed-job-scheduler/README_RU.md) | Fair-share |
-| Хвостовая задержка разветвления | [Tier 3 · 01](../01-google-search/README_RU.md) | Шум ОС |
-| Детерминизм и реальное время | [Tier 2 · 4J · 05](../../tier-2/4j-spacex-tesla/05-safety-critical-control/README_RU.md) | Предсказуемость узла |
+| Gang scheduling, топология, вытеснение | [Tier 2 · 4E · 11](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md) | Планирование и размещение |
+| Чекпоинты при обучении, отказы | [Tier 2 · 4E · 10](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md) | Checkpoint/restart |
+| Распределённая ФС | [Tier 2 · 4C · 05](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/05_Design%20a%20Distributed%20File%20System%20%28GFS%20or%20HDFS%29/README.ru.md) | Параллельная ФС |
+| Приоритеты и справедливость | [Tier 2 · 4F · 03](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/03_Design%20a%20Distributed%20Job%20Scheduler%20%28cron%20at%20scale%29/README.ru.md) | Fair-share |
+| Хвостовая задержка разветвления | [Tier 3 · 01](../01_Design%20Google%20Search%20%28full%20engine%29/README.ru.md) | Шум ОС |
+| Детерминизм и реальное время | [Tier 2 · 4J · 05](../../03_Tier%202%20Domain%20Tracks/J.%20SpaceX%20and%20Tesla%20Specific/05_Design%20a%20Safety-Critical%20Real-Time%20Control%20System/README.ru.md) | Предсказуемость узла |
 
 ### Новые понятия этой задачи
 
@@ -732,4 +732,4 @@ Kubernetes оптимизирован для долгоживущих незав
 - Young, *A First Order Approximation to the Optimum Checkpoint Interval* (1974); Daly, *A Higher Order Estimate of the Optimum Checkpoint Interval for Restart Dumps* (2006)
 - Petrini, Kerbyson, Pakin, *The Case of the Missing Supercomputer Performance* (SC 2003) — шум ОС
 - Документация Slurm (backfill, fair-share, topology) и Lustre (striping)
-- Разборы [Tier 2 · 4E · 11](../../tier-2/4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md) и [Tier 2 · 4E · 10](../../tier-2/4e-ai-ml-infra/10-llm-training-platform/README_RU.md)
+- Разборы [Tier 2 · 4E · 11](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md) и [Tier 2 · 4E · 10](../../03_Tier%202%20Domain%20Tracks/E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/10_Design%20an%20LLM%20Fine-Tuning%20and%20Training%20Platform/README.ru.md)

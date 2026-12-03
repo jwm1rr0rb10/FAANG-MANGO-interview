@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4E · 10. An LLM Training and Fine-Tuning Platform
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** computing training compute and memory, kinds of parallelism (data, ZeRO/FSDP, tensor, pipeline, expert) and their placement on the network, failures across thousands of GPUs and checkpoints (the interval via Young's formula), the data pipeline and dataset versions, training stability and stragglers, a fine-tuning service (LoRA), experiments and reproducibility, scheduling, priorities and cost
-> **Builds on:** [Tier 2 · 4E · 01 LLM Serving](../01-llm-serving/README.md#12-deep-dive-6-large-models--parallelism-quantization-speculative-decoding), [Tier 2 · 4E · 06 Eval](../06-llm-eval-guardrails/README.md), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README.md), [Tier 1 · 14 Web Crawler](../../../tier-1/14-web-crawler/README.md#10-deep-dive-5-content-dedup), [13-reliability-patterns](../../../13-reliability-patterns/README.md)
+> **Builds on:** [Tier 2 · 4E · 01 LLM Serving](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#12-deep-dive-6-large-models--parallelism-quantization-speculative-decoding), [Tier 2 · 4E · 06 Eval](../06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md), [Tier 1 · 14 Web Crawler](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#10-deep-dive-5-content-dedup), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md)
 
 ---
 
@@ -374,7 +374,7 @@ flowchart LR
 
 | Decision | Why |
 |:---------|:----|
-| **Dedup** (exact by hash and approximate via MinHash) | Repeats lower quality and increase memorization (as in [the crawler](../../../tier-1/14-web-crawler/README.md#10-deep-dive-5-content-dedup)) |
+| **Dedup** (exact by hash and approximate via MinHash) | Repeats lower quality and increase memorization (as in [the crawler](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md#10-deep-dive-5-content-dedup)) |
 | Quality classifiers | Keep useful text, remove junk |
 | Removing personal data | Privacy |
 | **Removing overlap with evaluation sets** | Otherwise evaluations are inflated — the model "saw the answers" |
@@ -429,7 +429,7 @@ flowchart LR
 | What's trained | All weights | Small adapter matrices in the layers (a fraction of a percent of parameters) |
 | Memory | As in training (16 B per parameter) | Base weights are frozen → many times less; QLoRA — the base in 4 bits |
 | The result | A full copy of the model (140 GB for 70B) | An adapter of megabytes |
-| Serving | A separate model per team | **Many adapters on one base model** (see [4E · 01](../01-llm-serving/README.md#18-variations-and-follow-up-questions)) |
+| Serving | A separate model per team | **Many adapters on one base model** (see [4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md#18-variations-and-follow-up-questions)) |
 | When | Deeply changing behavior | Most product tasks |
 
 ### The service
@@ -453,7 +453,7 @@ flowchart LR
 |:---------|:----|
 | **Every run records**: the code commit, the environment image, the data version, the configuration, the seed | Reproducing the model six months later |
 | Tracking metrics by step | Comparing runs |
-| **Automatic checkpoint evaluation** | A test suite runs on every Nth checkpoint (see [4E · 06](../06-llm-eval-guardrails/README.md)) |
+| **Automatic checkpoint evaluation** | A test suite runs on every Nth checkpoint (see [4E · 06](../06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md)) |
 | Lineage | Data → run → checkpoint → model → rollout |
 | Small trial runs | Validating a configuration on a small model before the large one |
 
@@ -516,11 +516,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Model parallelism at inference | [Tier 2 · 4E · 01](../01-llm-serving/README.md) | Tensor and pipeline |
-| Evaluating models | [Tier 2 · 4E · 06](../06-llm-eval-guardrails/README.md) | Evaluating checkpoints |
-| Object storage | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README.md) | Checkpoints and data |
-| Dedup | [Tier 1 · 14](../../../tier-1/14-web-crawler/README.md) | Preparing data |
-| Retries and recovery | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | Restarting after failures |
+| Model parallelism at inference | [Tier 2 · 4E · 01](../01_Design%20a%20ChatGPT-like%20LLM%20Serving%20System/README.md) | Tensor and pipeline |
+| Evaluating models | [Tier 2 · 4E · 06](../06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md) | Evaluating checkpoints |
+| Object storage | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.md) | Checkpoints and data |
+| Dedup | [Tier 1 · 14](../../../02_Tier%201%20Core%20Classic/14_Design%20a%20Web%20Crawler/README.md) | Preparing data |
+| Retries and recovery | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | Restarting after failures |
 
 ### New terms in this problem
 

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4J · 02. An OTA Update System for a Vehicle Fleet
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** supply chain threats and the TUF / Uptane frameworks (image and director repositories, offline keys), protection against rollback to a vulnerable version, delta updates and resumable downloads, atomic installation on A/B partitions with automatic fallback, coordinating dozens of ECUs and version compatibility, installation preconditions, a staged rollout with telemetry gates, handling failures, a digital twin of the fleet and the long tail, regulatory requirements, distribution bandwidth and the driver's experience
-> **Builds on:** [Tier 2 · 4J · 01 Telemetry](../01-telemetry-pipeline/README.md#13-deep-dive-7-anomaly-detection) (cohort comparison), [Tier 2 · 4G · 06 Deployment](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#9-deep-dive-3-canaries-and-automated-analysis) ([rollback and compatibility](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#10-deep-dive-4-rollback-and-version-compatibility)), [Tier 2 · 4I · 02 Secrets](../../4i-security-privacy/02-secrets-management/README.md), [Tier 2 · 4G · 03 CDN](../../4g-networking-reliability/03-cdn-edge-compute/README.md#9-deep-dive-3-eviction-admission-and-large-files), [Tier 2 · 4F · 04 Workflow](../../4f-data-processing/04-workflow-orchestration/README.md)
+> **Builds on:** [Tier 2 · 4J · 01 Telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#13-deep-dive-7-anomaly-detection) (cohort comparison), [Tier 2 · 4G · 06 Deployment](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#9-deep-dive-3-canaries-and-automated-analysis) ([rollback and compatibility](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#10-deep-dive-4-rollback-and-version-compatibility)), [Tier 2 · 4I · 02 Secrets](../../I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md), [Tier 2 · 4G · 03 CDN](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.md#9-deep-dive-3-eviction-admission-and-large-files), [Tier 2 · 4F · 04 Workflow](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-We already designed [deploying servers](../../4g-networking-reliability/06-zero-downtime-deployment/README.md). Updating vehicles is similar in its ideas (stages, gates, rollback), but the stakes are different:
+We already designed [deploying servers](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md). Updating vehicles is similar in its ideas (stages, gates, rollback), but the stakes are different:
 
 - **People's safety**: a bug in a braking system update isn't a 500 error but a crash risk.
 - **You can't "log into the server"**: a vehicle may be offline, out of charge, with its owner in another country; a failed update can turn it into a "brick" that needs a tow truck.
@@ -321,7 +321,7 @@ It checks the resulting image's hash — it must match the one signed in the met
 | A resumable download in parts, with a hash per part | A dropped connection doesn't restart the download |
 | **Background downloading**, preferably over Wi-Fi | Not spending cellular data, not getting in the way |
 | A separate storage area for downloads | Not crowding out working data |
-| Distribution via a CDN | Gbps without load on the center (see [the CDN](../../4g-networking-reliability/03-cdn-edge-compute/README.md#9-deep-dive-3-eviction-admission-and-large-files)) |
+| Distribution via a CDN | Gbps without load on the center (see [the CDN](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.md#9-deep-dive-3-eviction-admission-and-large-files)) |
 | Small urgent fixes — over cellular | Reaction speed |
 
 ---
@@ -420,7 +420,7 @@ Only whole bundles are released and tested — not individual ECU versions
 | Energy consumption, temperature | The cohort versus the control, accounting for climate |
 | Complaints and service visits | A manual signal |
 
-📘 Comparing cohorts via telemetry is the same idea as in [canary analysis](../../4g-networking-reliability/06-zero-downtime-deployment/README.md#9-deep-dive-3-canaries-and-automated-analysis) and [fleet telemetry](../01-telemetry-pipeline/README.md#13-deep-dive-7-anomaly-detection): updated vehicles are compared with similar non-updated ones over the same period.
+📘 Comparing cohorts via telemetry is the same idea as in [canary analysis](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md#9-deep-dive-3-canaries-and-automated-analysis) and [fleet telemetry](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md#13-deep-dive-7-anomaly-detection): updated vehicles are compared with similar non-updated ones over the same period.
 
 | Decision | Why |
 |:---------|:----|
@@ -551,11 +551,11 @@ Only whole bundles are released and tested — not individual ECU versions
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Comparing cohorts via telemetry | [Tier 2 · 4J · 01](../01-telemetry-pipeline/README.md) | Rollout gates |
-| Canaries, version compatibility | [Tier 2 · 4G · 06](../../4g-networking-reliability/06-zero-downtime-deployment/README.md) | Stages and rollback |
-| Keys in an HSM, signatures | [Tier 2 · 4I · 02](../../4i-security-privacy/02-secrets-management/README.md) | Signing images |
-| CDNs and large files | [Tier 2 · 4G · 03](../../4g-networking-reliability/03-cdn-edge-compute/README.md) | Distribution |
-| Orchestrating processes | [Tier 2 · 4F · 04](../../4f-data-processing/04-workflow-orchestration/README.md) | Campaigns |
+| Comparing cohorts via telemetry | [Tier 2 · 4J · 01](../01_Design%20a%20Telemetry%20Pipeline%20for%20Millions%20of%20Sensors/README.md) | Rollout gates |
+| Canaries, version compatibility | [Tier 2 · 4G · 06](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md) | Stages and rollback |
+| Keys in an HSM, signatures | [Tier 2 · 4I · 02](../../I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md) | Signing images |
+| CDNs and large files | [Tier 2 · 4G · 03](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/03_Design%20a%20CDN%20with%20Edge%20Compute/README.md) | Distribution |
+| Orchestrating processes | [Tier 2 · 4F · 04](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md) | Campaigns |
 
 ### New terms in this problem
 
@@ -654,4 +654,4 @@ The feature's code is already in the image, and enabling it is a signed configur
 - Samuel et al., *Survivable Key Compromise in Software Update Systems* (TUF, CCS 2010)
 - UNECE R156 — Software Update and Software Update Management System
 - Android A/B (seamless) system updates documentation; Mender and SWUpdate — open-source OTA systems
-- The [Tier 2 · 4G · 06 Deployment](../../4g-networking-reliability/06-zero-downtime-deployment/README.md) walkthrough
+- The [Tier 2 · 4G · 06 Deployment](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/06_Design%20a%20Zero-Downtime%20Deployment%20System/README.md) walkthrough

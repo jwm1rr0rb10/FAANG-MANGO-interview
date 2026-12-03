@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4D · 03. Inventory Consistency
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** the stock model (on hand, reserved, available, allocated), atomic reservation without overselling, the reservation lifecycle with a TTL and races with payment, order sagas, allocation across warehouses, flash sales and hot SKUs (sharded counters, atomic in-memory operations, queue-based admission), an availability model for the storefront, syncing with the physical warehouse and reconciliation, multi-region
-> **Builds on:** [Tier 1 · 13 Ticketmaster](../../../tier-1/13-ticketmaster/README.md#7-deep-dive-1-preventing-double-booking), [Tier 2 · 4D · 01 E-commerce](../01-ecommerce-platform/README.md#11-deep-dive-5-the-cart-and-checkout), [11-distributed-transactions](../../../11-distributed-transactions/README.md), [Tier 2 · 4C · 07 Conflict-free Replication](../../4c-storage-databases/07-conflict-free-replication/README.md#12-deep-dive-7-the-limits--invariants-and-coordination), [04-databases](../../../04-databases/README.md)
+> **Builds on:** [Tier 1 · 13 Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md#7-deep-dive-1-preventing-double-booking), [Tier 2 · 4D · 01 E-commerce](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.md#11-deep-dive-5-the-cart-and-checkout), [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md), [Tier 2 · 4C · 07 Conflict-free Replication](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md#12-deep-dive-7-the-limits--invariants-and-coordination), [04-databases](../../../01_Fundamentals/04_Databases/README.md)
 
 ---
 
@@ -286,7 +286,7 @@ WHERE sku = :sku AND location_id = :loc
 -- 0 rows affected → not enough
 ```
 
-📘 The check and the change are **one operation**: the database locks the row for the duration of the update, so the second query runs after the first and sees the already-updated value. It's the same technique as for seats in [Ticketmaster](../../../tier-1/13-ticketmaster/README.md#7-deep-dive-1-preventing-double-booking).
+📘 The check and the change are **one operation**: the database locks the row for the duration of the update, so the second query runs after the first and sees the already-updated value. It's the same technique as for seats in [Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md#7-deep-dive-1-preventing-double-booking).
 
 | Approach | How | Pros | Cons |
 |:---------|:----|:-----|:-----|
@@ -385,7 +385,7 @@ sequenceDiagram
 |:---------|:----|:-----------|:----------|
 | **Sharded counters** | The 10,000 units are split into 100 buckets of 100 (separate rows); a request picks a random bucket and tries others if it's empty | ~100× a single row | Checking "is everything sold out" means scanning buckets; the tail of the sale is slower |
 | **An in-memory atomic counter** | Redis: a Lua script "if stock ≥ q, decrement" — one atomic operation in microseconds | Hundreds of thousands/s | Needs durability (AOF, replication) and reconciliation with the DB; passing the counter → then an async reservation write to the DB |
-| **An admission queue** | A virtual waiting room lets roughly as many people into checkout as there are items (with a margin) | Load on inventory is bounded | Users wait (see [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md#10-deep-dive-4-on-sale-time-and-the-virtual-waiting-room)) |
+| **An admission queue** | A virtual waiting room lets roughly as many people into checkout as there are items (with a margin) | Load on inventory is bounded | Users wait (see [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md#10-deep-dive-4-on-sale-time-and-the-virtual-waiting-room)) |
 | **Pre-issued tokens** | Create 10,000 tokens up front; a purchase = taking a token (from a queue or list) | High | Cancellations and returns to the pool are more complex |
 
 ### The combination in practice
@@ -472,7 +472,7 @@ flowchart LR
 | Sharding by SKU | Reservations of different items are independent |
 | Hot SKUs take a separate path (deep dive 5) | They don't break the shards |
 | A warehouse's stock lives in the warehouse's region | A warehouse is physically in one country; stock is written in the warehouse's "home" region |
-| A global item sold in many regions | **Escrow**: a global quota is split among regions; each sells its share locally and requests a transfer when short (see [4C · 07](../../4c-storage-databases/07-conflict-free-replication/README.md#12-deep-dive-7-the-limits--invariants-and-coordination)) |
+| A global item sold in many regions | **Escrow**: a global quota is split among regions; each sells its share locally and requests a transfer when short (see [4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md#12-deep-dive-7-the-limits--invariants-and-coordination)) |
 | Events via the outbox | The availability model and analytics don't lose changes |
 | Auditing | The movements and reservations logs are kept for years |
 
@@ -514,11 +514,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Conditional updates, holds with a TTL, a queue | [Tier 1 · 13](../../../tier-1/13-ticketmaster/README.md) | Reservations and flash sales |
-| Checkout, the quote | [Tier 2 · 4D · 01](../01-ecommerce-platform/README.md) | Inventory's place in checkout |
-| Sagas, the outbox | [11-distributed-transactions](../../../11-distributed-transactions/README.md) | The order saga |
-| Escrow, invariants | [Tier 2 · 4C · 07](../../4c-storage-databases/07-conflict-free-replication/README.md) | Multi-region |
-| Transactions and locks | [04-databases](../../../04-databases/README.md) | Atomic reservation |
+| Conditional updates, holds with a TTL, a queue | [Tier 1 · 13](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md) | Reservations and flash sales |
+| Checkout, the quote | [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.md) | Inventory's place in checkout |
+| Sagas, the outbox | [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) | The order saga |
+| Escrow, invariants | [Tier 2 · 4C · 07](../../C.%20Distributed%20Storage%20and%20Databases/07_Design%20a%20Multi-Region%20Conflict-Free%20Replication%20System/README.md) | Multi-region |
+| Transactions and locks | [04-databases](../../../01_Fundamentals/04_Databases/README.md) | Atomic reservation |
 
 ### New terms in this problem
 
@@ -609,8 +609,8 @@ A return is a `RETURN` movement: the item arrives at the warehouse, is inspected
 
 ### Further reading
 
-- The [Tier 1 · 13 Ticketmaster](../../../tier-1/13-ticketmaster/README.md) and [Tier 2 · 4D · 01](../01-ecommerce-platform/README.md) walkthroughs
+- The [Tier 1 · 13 Ticketmaster](../../../02_Tier%201%20Core%20Classic/13_Design%20Ticketmaster%20or%20Hotel%20Booking/README.md) and [Tier 2 · 4D · 01](../01_Design%20an%20E-commerce%20Platform%20%28Amazon%20or%20Shopify%29/README.md) walkthroughs
 - The Amazon Builders' Library — articles on handling contention and hot keys
 - Redis documentation: Lua scripts and atomicity
 - Martin Fowler, *CQRS* and *Event Sourcing*
-- The [11-distributed-transactions](../../../11-distributed-transactions/README.md) topic
+- The [11-distributed-transactions](../../../01_Fundamentals/11_Distributed%20transactions/README.md) topic

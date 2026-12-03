@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4H · 03. A Distributed Tracing System
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** the trace and span model, instrumentation (automatic and manual, OpenTelemetry), context propagation (W3C traceparent, asynchronous code, queues, span links, baggage), sampling (head-based, tail-based, adaptive), a two-tier collection pipeline routing by trace_id, storing and searching traces, assembling a trace (late spans, clock skew), metrics from spans before sampling, the dependency graph, linking with metrics and logs, overhead and security
-> **Builds on:** [16-observability](../../../16-observability/README.md#6-distributed-traces), [Tier 2 · 4H · 01 Metrics](../01-metrics-alerting/README.md#10-deep-dive-4-what-to-alert-on--slos-and-burn-rate), [Tier 2 · 4H · 02 Logs](../02-log-aggregation/README.md#8-deep-dive-2-log-structure-and-processing), [Tier 2 · 4C · 04 Wide-column](../../4c-storage-databases/04-wide-column-db/README.md), [Tier 2 · 4G · 01 API Gateway](../../4g-networking-reliability/01-api-gateway/README.md#14-deep-dive-8-gateway-reliability-security-and-observability)
+> **Builds on:** [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md#6-distributed-traces), [Tier 2 · 4H · 01 Metrics](../01_Design%20a%20Metrics%20and%20Alerting%20System/README.md#10-deep-dive-4-what-to-alert-on--slos-and-burn-rate), [Tier 2 · 4H · 02 Logs](../02_Design%20a%20Log%20Aggregation%20Pipeline/README.md#8-deep-dive-2-log-structure-and-processing), [Tier 2 · 4C · 04 Wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md), [Tier 2 · 4G · 01 API Gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.md#14-deep-dive-8-gateway-reliability-security-and-observability)
 
 ---
 
@@ -418,7 +418,7 @@ flowchart LR
 
 | Approach | How | Characteristics |
 |:---------|:----|:----------------|
-| Wide-column (Cassandra) | The row key is the trace_id, spans are columns (see [wide-column](../../4c-storage-databases/04-wide-column-db/README.md)) | Fast by trace_id; search needs separate index tables |
+| Wide-column (Cassandra) | The row key is the trace_id, spans are columns (see [wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md)) | Fast by trace_id; search needs separate index tables |
 | **Object storage in blocks** (Grafana Tempo's approach) | Blocks of traces + a trace_id bloom filter per block; a minimal index | Very cheap; lookup by trace_id = checking the bloom filters of blocks in the period |
 | Columnar (ClickHouse) | Spans as rows with attribute columns | Fast search and aggregations by attribute |
 | Elasticsearch | A full-text index of spans | Flexible search, expensive |
@@ -463,7 +463,7 @@ flowchart LR
 | Transition | Mechanism |
 |:-----------|:----------|
 | **Metric → trace** | **Exemplars**: the trace_id of one of the requests is attached to a point in a latency histogram; on a p99 graph you can click and open an example |
-| **Log → trace** | trace_id and span_id in every log line (see [logs](../02-log-aggregation/README.md#8-deep-dive-2-log-structure-and-processing)) |
+| **Log → trace** | trace_id and span_id in every log line (see [logs](../02_Design%20a%20Log%20Aggregation%20Pipeline/README.md#8-deep-dive-2-log-structure-and-processing)) |
 | **Trace → logs** | A log query by trace_id over the trace's time span |
 | A user-facing response → trace | The trace_id in the response header (or in the error text) — support finds the trace from a complaint |
 | Trace → profile | Linking a span to a CPU profile from the same moment |
@@ -541,11 +541,11 @@ flowchart LR
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Tracing basics | [16-observability](../../../16-observability/README.md) | The basis |
-| Metrics and SLOs | [Tier 2 · 4H · 01](../01-metrics-alerting/README.md) | Metrics from spans, exemplars |
-| Structured logs | [Tier 2 · 4H · 02](../02-log-aggregation/README.md) | trace_id in logs |
-| Wide-column stores | [Tier 2 · 4C · 04](../../4c-storage-databases/04-wide-column-db/README.md) | Storage by trace_id |
-| The gateway as a trace's start | [Tier 2 · 4G · 01](../../4g-networking-reliability/01-api-gateway/README.md) | The edge and trust |
+| Tracing basics | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | The basis |
+| Metrics and SLOs | [Tier 2 · 4H · 01](../01_Design%20a%20Metrics%20and%20Alerting%20System/README.md) | Metrics from spans, exemplars |
+| Structured logs | [Tier 2 · 4H · 02](../02_Design%20a%20Log%20Aggregation%20Pipeline/README.md) | trace_id in logs |
+| Wide-column stores | [Tier 2 · 4C · 04](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md) | Storage by trace_id |
+| The gateway as a trace's start | [Tier 2 · 4G · 01](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.md) | The edge and trust |
 
 ### New terms in this problem
 
@@ -589,7 +589,7 @@ Tracing shows a request's path between services and the time per stage; profilin
 <details>
 <summary><b>What about very long processes (an order that takes days)?</b></summary>
 
-One trace spanning days is impractical: it can't be "completed" for tail sampling. Each step of the process is a separate trace, connected via links and a shared process ID in the attributes (see [workflows](../../4f-data-processing/04-workflow-orchestration/README.md)).
+One trace spanning days is impractical: it can't be "completed" for tail sampling. Each step of the process is a separate trace, connected via links and a shared process ID in the attributes (see [workflows](../../F.%20Data%20Processing%20and%20Distributed%20Compute/04_Design%20a%20Workflow%20Orchestration%20System%20%28Airflow%20or%20Temporal%29/README.md)).
 </details>
 
 <details>
@@ -642,4 +642,4 @@ A debug flag (e.g. a special header from an engineer or support) — "always kee
 - The W3C Trace Context recommendation
 - OpenTelemetry documentation: the SDK, the Collector, the tail sampling processor
 - Jaeger and Grafana Tempo documentation
-- The [16-observability](../../../16-observability/README.md) topic
+- The [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) topic

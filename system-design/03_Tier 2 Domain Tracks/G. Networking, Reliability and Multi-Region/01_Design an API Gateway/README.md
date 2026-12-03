@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4G · 01. An API Gateway
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** separating the data plane and the control plane, the request filter pipeline, routing and API versions, authentication (JWT, OAuth2, API keys, mTLS) and authorization, rate limits and quotas (local and global), transformation and protocol translation, resilience (timeouts, retries, circuit breakers, load shedding), configuration without restarts, observability, performance, security at the edge, multi-region and the reliability of the gateway itself
-> **Builds on:** [12-communication](../../../12-communication/README.md#11-api-gateway-bff-and-service-mesh), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README.md#8-deep-dive-2-distributed-limits-and-atomicity), [Tier 2 · 4E · 02 LLM Gateway](../../4e-ai-ml-infra/02-llm-gateway/README.md#14-deep-dive-8-the-reliability-of-the-gateway-itself), [13-reliability-patterns](../../../13-reliability-patterns/README.md), [16-observability](../../../16-observability/README.md)
+> **Builds on:** [12-communication](../../../01_Fundamentals/12_Communication/README.md#11-api-gateway-bff-and-service-mesh), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md#8-deep-dive-2-distributed-limits-and-atomicity), [Tier 2 · 4E · 02 LLM Gateway](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.md#14-deep-dive-8-the-reliability-of-the-gateway-itself), [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md), [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md)
 
 ---
 
@@ -54,7 +54,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 An API gateway is the single entry point for external clients: mobile apps, the web and partners. It takes on everything that would otherwise have to be implemented in each of hundreds of services: validating tokens, rate limits, routing, TLS, logging, overload protection. The price is that the gateway sits **on the path of every request**: its latency is added to all of them, and its failure is the failure of everything.
 
-In [the LLM gateway](../../4e-ai-ml-infra/02-llm-gateway/README.md) we covered a special case. Here it's a classic general-purpose gateway, with the emphasis on **the data plane / control plane architecture**, security and performance.
+In [the LLM gateway](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.md) we covered a special case. Here it's a classic general-purpose gateway, with the emphasis on **the data plane / control plane architecture**, security and performance.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -359,7 +359,7 @@ The gateway's checks:
 | **A global limit** | A counter in Redis on every request | Accurate, but +1 network call and load on Redis |
 | **A hybrid** ⭐ | Local limits for coarse protection + global ones for important keys; or a local budget periodically synced with a shared counter | A balance of accuracy and latency |
 
-📘 The algorithms (token bucket, sliding window) and atomicity are covered in detail in [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md#8-deep-dive-2-distributed-limits-and-atomicity).
+📘 The algorithms (token bucket, sliding window) and atomicity are covered in detail in [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md#8-deep-dive-2-distributed-limits-and-atomicity).
 
 ### Limit dimensions
 
@@ -395,7 +395,7 @@ The gateway's checks:
 | **Retries — carefully** | Only idempotent methods, only on connection errors or 503; a retry budget (no more than 10% of traffic) | Otherwise a retry storm finishes off a sick service |
 | **Circuit breakers** | On a burst of errors — fast failures for a while | Lets the service recover |
 | **A per-backend concurrency limit** | No more than N concurrent requests to a service | Isolation: one slow service doesn't consume all of the gateway's connections |
-| **Priority-based load shedding** | Under overload, reject low-priority requests | Preserve what matters (see [13-reliability-patterns](../../../13-reliability-patterns/README.md)) |
+| **Priority-based load shedding** | Under overload, reject low-priority requests | Preserve what matters (see [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md)) |
 | Least-requests balancing | Less load on slow replicas | Tail latency |
 | Health checks | Passive (by errors) and active | Excluding sick replicas |
 
@@ -470,7 +470,7 @@ With a per-backend concurrency limit:
 
 ### Transformations and aggregation
 
-📘 The gateway can add and remove headers and rewrite paths, and it can also **aggregate** several calls into one response. Heavy, client-specific aggregation is better moved into **a BFF** (backend for frontend — see [12-communication](../../../12-communication/README.md#11-api-gateway-bff-and-service-mesh)); otherwise the gateway turns into a monolith holding every team's business logic.
+📘 The gateway can add and remove headers and rewrite paths, and it can also **aggregate** several calls into one response. Heavy, client-specific aggregation is better moved into **a BFF** (backend for frontend — see [12-communication](../../../01_Fundamentals/12_Communication/README.md#11-api-gateway-bff-and-service-mesh)); otherwise the gateway turns into a monolith holding every team's business logic.
 
 ---
 
@@ -501,7 +501,7 @@ With a per-backend concurrency limit:
 
 | Signal | How |
 |:-------|:----|
-| **A request ID and the trace context** | The gateway starts or continues a trace — end-to-end visibility (see [16-observability](../../../16-observability/README.md)) |
+| **A request ID and the trace context** | The gateway starts or continues a trace — end-to-end visibility (see [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md)) |
 | Metrics per route and service | Rate, errors, duration (RED) |
 | Access logs | Asynchronously, sampled for frequent successful requests, in full for errors |
 | The gateway's own metrics | Added latency, authentication failures, limit hits |
@@ -544,11 +544,11 @@ With a per-backend concurrency limit:
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Gateways, BFFs, service meshes | [12-communication](../../../12-communication/README.md) | The gateway's role |
-| Algorithms and distributed limits | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README.md) | Limits and quotas |
-| Gateway reliability, degradation | [Tier 2 · 4E · 02](../../4e-ai-ml-infra/02-llm-gateway/README.md) | The same principle |
-| Timeouts, retries, circuit breakers | [13-reliability-patterns](../../../13-reliability-patterns/README.md) | Protecting services |
-| Tracing | [16-observability](../../../16-observability/README.md) | End-to-end visibility |
+| Gateways, BFFs, service meshes | [12-communication](../../../01_Fundamentals/12_Communication/README.md) | The gateway's role |
+| Algorithms and distributed limits | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md) | Limits and quotas |
+| Gateway reliability, degradation | [Tier 2 · 4E · 02](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.md) | The same principle |
+| Timeouts, retries, circuit breakers | [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.md) | Protecting services |
+| Tracing | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.md) | End-to-end visibility |
 
 ### New terms in this problem
 
@@ -645,4 +645,4 @@ Sign-up, issuing and rotating API keys, choosing a plan, documentation (OpenAPI)
 - RFC 7519 (JWT), RFC 7517 (JWK), RFC 8725 (*JWT Best Current Practices*)
 - OWASP API Security Top 10 (BOLA and others)
 - The Netflix Tech Blog — articles on Zuul
-- The [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README.md) and [Tier 2 · 4E · 02](../../4e-ai-ml-infra/02-llm-gateway/README.md) walkthroughs
+- The [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.md) and [Tier 2 · 4E · 02](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/02_Design%20an%20LLM%20Gateway%20or%20Router/README.md) walkthroughs

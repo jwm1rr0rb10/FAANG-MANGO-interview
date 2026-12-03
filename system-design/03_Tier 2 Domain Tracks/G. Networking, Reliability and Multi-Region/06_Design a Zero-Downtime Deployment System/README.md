@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4G · 06. A Zero-Downtime Deployment System
 
 > **Level:** Medium · **Interview time:** 45 min · **Study time:** ~4 h
 > **Key aspects:** deployment strategies (rolling, blue-green, canary, shadow traffic, feature flags), the mechanics of gradual replacement and draining, canaries with automated analysis and statistics, rollback versus rolling forward, compatibility between versions N and N+1, schema migrations via expand–contract and online DDL, feature flags as separating deployment from release, waves across cells and regions, configuration as code, DORA metrics, stateful services
-> **Builds on:** [Tier 2 · 4G · 04 Service Discovery](../04-service-discovery/README.md#7-deep-dive-1-registration-and-deregistration) (graceful shutdown), [Tier 2 · 4G · 01 API Gateway](../01-api-gateway/README.md#12-deep-dive-6-the-control-plane-and-configuration), [Tier 2 · 4E · 06 Eval](../../4e-ai-ml-infra/06-llm-eval-guardrails/README.md#8-deep-dive-2-datasets) (statistics), [Tier 2 · 4F · 06 Autoscaling](../../4f-data-processing/06-autoscaling/README.md), [04-databases](../../../04-databases/README.md)
+> **Builds on:** [Tier 2 · 4G · 04 Service Discovery](../04_Design%20a%20Service%20Discovery%20System/README.md#7-deep-dive-1-registration-and-deregistration) (graceful shutdown), [Tier 2 · 4G · 01 API Gateway](../01_Design%20an%20API%20Gateway/README.md#12-deep-dive-6-the-control-plane-and-configuration), [Tier 2 · 4E · 06 Eval](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md#8-deep-dive-2-datasets) (statistics), [Tier 2 · 4F · 06 Autoscaling](../../F.%20Data%20Processing%20and%20Distributed%20Compute/06_Design%20an%20Autoscaling%20System/README.md), [04-databases](../../../01_Fundamentals/04_Databases/README.md)
 
 ---
 
@@ -283,7 +283,7 @@ flowchart LR
 5. The process exits
 ```
 
-📘 Graceful shutdown and change propagation are covered in detail in [service discovery](../04-service-discovery/README.md#7-deep-dive-1-registration-and-deregistration).
+📘 Graceful shutdown and change propagation are covered in detail in [service discovery](../04_Design%20a%20Service%20Discovery%20System/README.md#7-deep-dive-1-registration-and-deregistration).
 
 ### New pods
 
@@ -325,7 +325,7 @@ The comparison: canary versus baseline, under identical conditions
 
 ### The decision
 
-📘 For each metric — a statistical test (e.g. Mann–Whitney for latency distributions), a "better / same / worse" verdict, and an overall score. As the estimates showed, the test's **power** depends on traffic: low-traffic services need a larger canary percentage or more time (the same logic as [sample size in LLM evaluations](../../4e-ai-ml-infra/06-llm-eval-guardrails/README.md#8-deep-dive-2-datasets)).
+📘 For each metric — a statistical test (e.g. Mann–Whitney for latency distributions), a "better / same / worse" verdict, and an overall score. As the estimates showed, the test's **power** depends on traffic: low-traffic services need a larger canary percentage or more time (the same logic as [sample size in LLM evaluations](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md#8-deep-dive-2-datasets)).
 
 ### Steps and rollback
 
@@ -485,7 +485,7 @@ Between waves — bake time (the time it takes slow problems to show: memory lea
 
 ### Configuration is a deploy too
 
-📘 Many major outages are caused by a **configuration** change, not code: a wrong routing rule, a limit, a flag. So configuration goes through the same pipeline: review, checks, waves, automatic rollback (see [the gateway's control plane](../01-api-gateway/README.md#12-deep-dive-6-the-control-plane-and-configuration)).
+📘 Many major outages are caused by a **configuration** change, not code: a wrong routing rule, a limit, a flag. So configuration goes through the same pipeline: review, checks, waves, automatic rollback (see [the gateway's control plane](../01_Design%20an%20API%20Gateway/README.md#12-deep-dive-6-the-control-plane-and-configuration)).
 
 ### The supply chain
 
@@ -566,11 +566,11 @@ Between waves — bake time (the time it takes slow problems to show: memory lea
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Graceful shutdown | [Tier 2 · 4G · 04](../04-service-discovery/README.md) | Draining during replacement |
-| Safely distributing configuration | [Tier 2 · 4G · 01](../01-api-gateway/README.md) | Configuration as a deploy |
-| Sample statistics | [Tier 2 · 4E · 06](../../4e-ai-ml-infra/06-llm-eval-guardrails/README.md) | Canary power |
-| Capacity during a rollout | [Tier 2 · 4F · 06](../../4f-data-processing/06-autoscaling/README.md) | maxSurge and headroom |
-| Databases | [04-databases](../../../04-databases/README.md) | Migrations |
+| Graceful shutdown | [Tier 2 · 4G · 04](../04_Design%20a%20Service%20Discovery%20System/README.md) | Draining during replacement |
+| Safely distributing configuration | [Tier 2 · 4G · 01](../01_Design%20an%20API%20Gateway/README.md) | Configuration as a deploy |
+| Sample statistics | [Tier 2 · 4E · 06](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/06_Design%20an%20LLM%20Evaluation%20and%20Guardrails%20Platform/README.md) | Canary power |
+| Capacity during a rollout | [Tier 2 · 4F · 06](../../F.%20Data%20Processing%20and%20Distributed%20Compute/06_Design%20an%20Autoscaling%20System/README.md) | maxSurge and headroom |
+| Databases | [04-databases](../../../01_Fundamentals/04_Databases/README.md) | Migrations |
 
 ### New terms in this problem
 
@@ -608,7 +608,7 @@ The same principles, but a larger blast radius: one deploy contains many teams' 
 <details>
 <summary><b>How do you roll out changes to a machine learning model?</b></summary>
 
-Like code: a model is a versioned artifact; shadow mode (it predicts but isn't used), a canary with business and quality metrics, and fast rollback to the previous model (see [the inference service](../../4e-ai-ml-infra/09-ml-inference-service/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models)).
+Like code: a model is a versioned artifact; shadow mode (it predicts but isn't used), a canary with business and quality metrics, and fast rollback to the previous model (see [the inference service](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/09_Design%20a%20Real-Time%20ML%20Inference%20Service%20%2810M%20RPS%2C%20%3C10%20ms%29/README.md#12-deep-dive-6-rolling-out-and-hot-swapping-models)).
 </details>
 
 <details>

@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4A · 01. Google Docs (Real-Time Collaborative Editing)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~6–7 h
 > **Key aspects:** why concurrent edits diverge, Operational Transformation (OT), CRDTs (Yjs, Automerge), the document server as the single source of ordering, an operation log and snapshots, cursors and presence, offline edits, version history, rich text and comments, access control
-> **Builds on:** [12-communication](../../../12-communication/README.md#8-scaling-websockets), [07-consistency-models](../../../07-consistency-models/README.md), [08-consensus](../../../08-consensus/README.md#9-leases-and-leader-election-for-applications), [Tier 1 · 06 Chat](../../../tier-1/06-chat-system/README.md#8-deep-dive-2-sending-a-message-and-ordering), [Tier 1 · 19 KV Store](../../../tier-1/19-distributed-kv-store/README.md#8-deep-dive-3-versions-and-conflicts) (CRDTs)
+> **Builds on:** [12-communication](../../../01_Fundamentals/12_Communication/README.md#8-scaling-websockets), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#9-leases-and-leader-election-for-applications), [Tier 1 · 06 Chat](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#8-deep-dive-2-sending-a-message-and-ordering), [Tier 1 · 19 KV Store](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#8-deep-dive-3-versions-and-conflicts) (CRDTs)
 
 ---
 
@@ -436,7 +436,7 @@ sequenceDiagram
 | Mechanism | Why |
 |:----------|:----|
 | An edit is acknowledged **only after it's written to the log** | Nothing acknowledged is lost when the owner dies |
-| **The lease epoch** in log records (a conditional write) | If the old owner "wakes up", its writes with a stale epoch are rejected — fencing (see [08-consensus](../../../08-consensus/README.md#10-split-brain-and-fencing-tokens)) |
+| **The lease epoch** in log records (a conditional write) | If the old owner "wakes up", its writes with a stale epoch are rejected — fencing (see [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#10-split-brain-and-fencing-tokens)) |
 | Idempotency by `client_id` + `seq` | Resending unacknowledged edits doesn't duplicate them |
 
 ### A popular document
@@ -559,7 +559,7 @@ sequenceDiagram
 | **A comment anchor** | A range of text; its positions are transformed along with edits (or tied to character identifiers in a CRDT) |
 | The text under a comment was deleted | The comment is marked as having "lost its anchor" and stays in the list |
 | **Suggestion mode** | Edits are marked as suggestions: visible to others, but they become part of the text only once accepted |
-| Reply threads and notifications | Ordinary CRUD + notifications to those mentioned (see [Tier 1 · 05](../../../tier-1/05-notification-system/README.md)) |
+| Reply threads and notifications | Ordinary CRUD + notifications to those mentioned (see [Tier 1 · 05](../../../02_Tier%201%20Core%20Classic/05_Design%20a%20Notification%20System%20%28push%2C%20email%2C%20SMS%29/README.md)) |
 
 ### Access control
 
@@ -609,11 +609,11 @@ sequenceDiagram
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| WebSocket gateways | [12-communication](../../../12-communication/README.md#8-scaling-websockets) | Editing sessions |
-| Leases and fencing | [08-consensus](../../../08-consensus/README.md#9-leases-and-leader-election-for-applications) | The document owner |
-| Ordering from the entity's owner | [Tier 1 · 06](../../../tier-1/06-chat-system/README.md#8-deep-dive-2-sending-a-message-and-ordering) | Document revisions, like chat seq |
-| CRDTs | [Tier 1 · 19](../../../tier-1/19-distributed-kv-store/README.md#8-deep-dive-3-versions-and-conflicts) | Merging without a central order |
-| Consistency models | [07-consistency-models](../../../07-consistency-models/README.md) | Convergence (strong eventual consistency) |
+| WebSocket gateways | [12-communication](../../../01_Fundamentals/12_Communication/README.md#8-scaling-websockets) | Editing sessions |
+| Leases and fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md#9-leases-and-leader-election-for-applications) | The document owner |
+| Ordering from the entity's owner | [Tier 1 · 06](../../../02_Tier%201%20Core%20Classic/06_Design%20a%20Chat%20System%20%28WhatsApp%20or%20Messenger%29/README.md#8-deep-dive-2-sending-a-message-and-ordering) | Document revisions, like chat seq |
+| CRDTs | [Tier 1 · 19](../../../02_Tier%201%20Core%20Classic/19_Design%20a%20Distributed%20Key-Value%20Store%20%28Dynamo-like%29/README.md#8-deep-dive-3-versions-and-conflicts) | Merging without a central order |
+| Consistency models | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.md) | Convergence (strong eventual consistency) |
 
 ### New terms in this problem
 
@@ -661,7 +661,7 @@ It's one large edit: cap the message size and send large insertions in parts or 
 <details>
 <summary><b>How do you implement search across documents?</b></summary>
 
-Asynchronously: a revision stream from the log → an indexer periodically takes the document's current text (from a snapshot + the tail) and updates the search index, respecting access permissions (see [15-search-basics](../../../15-search-basics/README.md)).
+Asynchronously: a revision stream from the log → an indexer periodically takes the document's current text (from a snapshot + the tail) and updates the search index, respecting access permissions (see [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md)).
 </details>
 
 ---

@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** HA против DR, виды катастроф, RPO и RTO, классы сервисов, спектр стратегий (backup & restore, pilot light, warm standby, active-active), синхронная и асинхронная репликация и реальный RPO, «репликация — не бэкап», PITR и неизменяемые бэкапы против шифровальщиков, проверка восстановления, скрытые зависимости и порядок восстановления, процесс переключения и fencing, возврат, учения, стоимость и организация
-> **Опирается на:** [05-replication](../../../05-replication/README_RU.md#3-синхронная-асинхронная-и-полусинхронная-репликация) ([failover](../../../05-replication/README_RU.md#5-failover-когда-лидер-падает)), [Tier 2 · 4G · 02 Global LB](../02-global-load-balancing/README_RU.md#12-deep-dive-6-отказ-и-вывод-региона), [Tier 2 · 4B · 05 Active-active](../../4b-social-media/05-active-active-feed/README_RU.md), [Tier 2 · 4C · 01 Object Storage](../../4c-storage-databases/01-object-storage-s3/README_RU.md#14-deep-dive-8-классы-хранения-репликация-и-безопасность), [08-consensus](../../../08-consensus/README_RU.md#10-split-brain-и-fencing-токены)
+> **Опирается на:** [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md#3-синхронная-асинхронная-и-полусинхронная-репликация) ([failover](../../../01_Fundamentals/05_Replication/README.ru.md#5-failover-когда-лидер-падает)), [Tier 2 · 4G · 02 Global LB](../02_Design%20a%20Global%20Load%20Balancing%20System/README.ru.md#12-deep-dive-6-отказ-и-вывод-региона), [Tier 2 · 4B · 05 Active-active](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.ru.md), [Tier 2 · 4C · 01 Object Storage](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md#14-deep-dive-8-классы-хранения-репликация-и-безопасность), [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md#10-split-brain-и-fencing-токены)
 
 ---
 
@@ -310,8 +310,8 @@ flowchart LR
 |:---------|:-------------|
 | Warm standby нужно **масштабировать** при переключении | Автоскейлинг занимает минуты, квоты облака могут не позволить — проверять заранее |
 | Pilot light требует автоматизации развёртывания (инфраструктура как код) | Ручной подъём 300 сервисов займёт дни |
-| Active-active требует решения о конфликтах записи | См. [active-active](../../4b-social-media/05-active-active-feed/README_RU.md) |
-| В active-active каждый регион с запасом N+1 | Иначе потеря одного перегружает другой (см. [глобальная балансировка](../02-global-load-balancing/README_RU.md#12-deep-dive-6-отказ-и-вывод-региона)) |
+| Active-active требует решения о конфликтах записи | См. [active-active](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.ru.md) |
+| В active-active каждый регион с запасом N+1 | Иначе потеря одного перегружает другой (см. [глобальная балансировка](../02_Design%20a%20Global%20Load%20Balancing%20System/README.ru.md#12-deep-dive-6-отказ-и-вывод-региона)) |
 
 ---
 
@@ -326,7 +326,7 @@ flowchart LR
 | **Асинхронная** | Отставание репликации (секунды) | При аварии последние записи теряются |
 | Полусинхронная | Почти 0 (хотя бы одна реплика получила) | Компромисс |
 
-📘 Подробно режимы репликации — в [05-replication](../../../05-replication/README_RU.md#3-синхронная-асинхронная-и-полусинхронная-репликация).
+📘 Подробно режимы репликации — в [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md#3-синхронная-асинхронная-и-полусинхронная-репликация).
 
 ### Реальный RPO = отставание репликации
 
@@ -349,7 +349,7 @@ flowchart LR
 |:---------|:--------|
 | Клиент получил «заказ принят», а запись не дошла до DR-региона | Идемпотентные ключи — клиент может повторить; сверка с внешними системами (платёжный провайдер) |
 | После восстановления старого региона в нём есть «лишние» записи | Сверка и ручной или автоматический перенос, а не слепое перезаписывание |
-| Платежи | Сверка с банками и провайдерами (см. [платёжная система](../../../tier-1/20-payment-system/README_RU.md#12-deep-dive-6-сверка)) |
+| Платежи | Сверка с банками и провайдерами (см. [платёжная система](../../../02_Tier%201%20Core%20Classic/20_Design%20an%20Idempotent%20Payment%20System%20%28Stripe-like%29/README.ru.md#12-deep-dive-6-сверка)) |
 
 ---
 
@@ -387,7 +387,7 @@ flowchart LR
 
 | Мера | Почему |
 |:-----|:-------|
-| **Неизменяемость** (object lock / WORM) с периодом хранения | Даже администратор не может удалить бэкап раньше срока (см. [объектное хранилище](../../4c-storage-databases/01-object-storage-s3/README_RU.md#14-deep-dive-8-классы-хранения-репликация-и-безопасность)) |
+| **Неизменяемость** (object lock / WORM) с периодом хранения | Даже администратор не может удалить бэкап раньше срока (см. [объектное хранилище](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md#14-deep-dive-8-классы-хранения-репликация-и-безопасность)) |
 | **Отдельный аккаунт и учётные данные** для хранилища бэкапов | Компрометация продакшена не даёт доступа к бэкапам |
 | Только запись из продакшена, без удаления | Минимальные права |
 | **Правило 3-2-1** | 3 копии, 2 разных носителя или системы, 1 вне основной площадки (изолированная) |
@@ -476,7 +476,7 @@ RTO ≈ 30 мин, RPO = отставание репликации на моме
 
 ### Fencing
 
-📘 Если старый основной регион «оживёт» и продолжит принимать записи, будут **два основных** (split brain) — данные разойдутся. Поэтому перед промоутом старый основной **отрезается**: отзыв учётных данных, повышение эпохи, на которую проверяет хранилище, сетевые правила (см. [fencing-токены](../../../08-consensus/README_RU.md#10-split-brain-и-fencing-токены)).
+📘 Если старый основной регион «оживёт» и продолжит принимать записи, будут **два основных** (split brain) — данные разойдутся. Поэтому перед промоутом старый основной **отрезается**: отзыв учётных данных, повышение эпохи, на которую проверяет хранилище, сетевые правила (см. [fencing-токены](../../../01_Fundamentals/08_Consensus/README.ru.md#10-split-brain-и-fencing-токены)).
 
 ### Возврат (failback)
 
@@ -581,11 +581,11 @@ RTO ≈ 30 мин, RPO = отставание репликации на моме
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Режимы репликации, failover | [05-replication](../../../05-replication/README_RU.md) | RPO |
-| Отказ и вывод региона | [Tier 2 · 4G · 02](../02-global-load-balancing/README_RU.md) | Переключение трафика |
-| Active-active | [Tier 2 · 4B · 05](../../4b-social-media/05-active-active-feed/README_RU.md) | Высший класс |
-| Неизменяемое хранение | [Tier 2 · 4C · 01](../../4c-storage-databases/01-object-storage-s3/README_RU.md) | Бэкапы |
-| Fencing | [08-consensus](../../../08-consensus/README_RU.md) | Защита от двух основных |
+| Режимы репликации, failover | [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md) | RPO |
+| Отказ и вывод региона | [Tier 2 · 4G · 02](../02_Design%20a%20Global%20Load%20Balancing%20System/README.ru.md) | Переключение трафика |
+| Active-active | [Tier 2 · 4B · 05](../../B.%20Consumer-Scale%20Social%20and%20Media/05_Design%20a%20Multi-Region%20Active-Active%20News%20Feed/README.ru.md) | Высший класс |
+| Неизменяемое хранение | [Tier 2 · 4C · 01](../../C.%20Distributed%20Storage%20and%20Databases/01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md) | Бэкапы |
+| Fencing | [08-consensus](../../../01_Fundamentals/08_Consensus/README.ru.md) | Защита от двух основных |
 
 ### Новые понятия этой задачи
 
@@ -682,4 +682,4 @@ RTO ≈ 30 мин, RPO = отставание репликации на моме
 - Google SRE Book, главы *Data Integrity* и *Managing Critical State*
 - Netflix Tech Blog — Chaos Engineering и учения по эвакуации регионов
 - NIST SP 800-34, *Contingency Planning Guide for Federal Information Systems*
-- Темы [05-replication](../../../05-replication/README_RU.md) и [13-reliability-patterns](../../../13-reliability-patterns/README_RU.md)
+- Темы [05-replication](../../../01_Fundamentals/05_Replication/README.ru.md) и [13-reliability-patterns](../../../01_Fundamentals/13_Reliability%20patterns/README.ru.md)

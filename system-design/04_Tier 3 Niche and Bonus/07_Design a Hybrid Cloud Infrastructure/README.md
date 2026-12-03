@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 3 · 07. Hybrid Cloud Infrastructure
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** why hybrid and what goes where (data gravity, latency, regulation, cost, elasticity), network connectivity (dedicated links, VPN, BGP, an address plan, hybrid DNS), identity federation for people and workloads, data synchronization (CDC, the initial load, a single writer), a unified platform (Kubernetes, GitOps, IaC, policy as code), service communication across the boundary (mesh, mTLS, "chatty" calls), observability and security, key management, link failures and DR, cost and an exit strategy
-> **Builds on:** [Tier 2 · 4G · 05 Disaster Recovery](../../tier-2/4g-networking-reliability/05-disaster-recovery/README.md#8-deep-dive-2-the-spectrum-of-strategies), [Tier 2 · 4I · 01 Auth](../../tier-2/4i-security-privacy/01-auth-system/README.md#13-deep-dive-7-services-and-enterprise-sign-in), [Tier 2 · 4I · 02 Secrets](../../tier-2/4i-security-privacy/02-secrets-management/README.md#7-deep-dive-1-secret-zero-and-authenticating-workloads), [Fundamentals · 11 CDC](../../11-distributed-transactions/README.md#12-cdc-change-data-capture), [Tier 2 · 4G · 04 Service Discovery](../../tier-2/4g-networking-reliability/04-service-discovery/README.md#14-deep-dive-8-multi-cluster-identity-and-operations)
+> **Builds on:** [Tier 2 · 4G · 05 Disaster Recovery](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md#8-deep-dive-2-the-spectrum-of-strategies), [Tier 2 · 4I · 01 Auth](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.md#13-deep-dive-7-services-and-enterprise-sign-in), [Tier 2 · 4I · 02 Secrets](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md#7-deep-dive-1-secret-zero-and-authenticating-workloads), [Fundamentals · 11 CDC](../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture), [Tier 2 · 4G · 04 Service Discovery](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md#14-deep-dive-8-multi-cluster-identity-and-operations)
 
 ---
 
@@ -277,7 +277,7 @@ flowchart LR
 | **Tiered application** | Front end and API in the cloud, the system of record on-prem | The bank's mobile app |
 | **Data to the cloud for analytics** | CDC and exports → a cloud store | Analytics, anti-fraud, ML |
 | **Cloud bursting** | Baseline on-prem, peaks in the cloud | Quarterly risk calculations |
-| **DR to the cloud** | A copy in the cloud, started in a disaster | [DR strategies](../../tier-2/4g-networking-reliability/05-disaster-recovery/README.md#8-deep-dive-2-the-spectrum-of-strategies) |
+| **DR to the cloud** | A copy in the cloud, started in a disaster | [DR strategies](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md#8-deep-dive-2-the-spectrum-of-strategies) |
 | **Edge + cloud** | Processing next to equipment, aggregates to the cloud | Factories, stores |
 | **Staged migration** | Hybrid as a transitional state | Moving services one by one |
 
@@ -342,11 +342,11 @@ The corporate directory (AD/LDAP) — the source of truth about employees and gr
 - **Temporary access**: elevating privileges on request for a limited time (just-in-time), with auditing.
 - **Break-glass**: emergency accounts for when the IdP is unavailable — kept in a vault, with alerts on use.
 
-More on enterprise sign-in — [4I · 01](../../tier-2/4i-security-privacy/01-auth-system/README.md#13-deep-dive-7-services-and-enterprise-sign-in).
+More on enterprise sign-in — [4I · 01](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.md#13-deep-dive-7-services-and-enterprise-sign-in).
 
 ### Workloads (services)
 
-📘 **The problem with long-lived keys.** An on-prem service needs access to cloud storage. The easy path is to create an access key and put it in a config file. That is "secret zero": the key lives for years, leaks and is hard to rotate ([4I · 02](../../tier-2/4i-security-privacy/02-secrets-management/README.md#7-deep-dive-1-secret-zero-and-authenticating-workloads)).
+📘 **The problem with long-lived keys.** An on-prem service needs access to cloud storage. The easy path is to create an access key and put it in a config file. That is "secret zero": the key lives for years, leaks and is hard to rotate ([4I · 02](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md#7-deep-dive-1-secret-zero-and-authenticating-workloads)).
 
 **Workload identity federation**:
 ```
@@ -382,8 +382,8 @@ flowchart LR
 ```
 
 1. **A snapshot** at a fixed DB log position. 50 TB over the network takes ~16 hours; a petabyte archive goes on a physical appliance.
-2. **CDC** ([Change Data Capture](../../11-distributed-transactions/README.md#12-cdc-change-data-capture)) reads the transaction log from the snapshot position and streams the changes — ~2.3 MB/s on average.
-3. In the cloud the stream is applied to the store (a [lakehouse](../03-data-lakehouse/README.md#12-deep-dive-6-row-changes-merge-and-cdc) or a columnar warehouse) and fed to anti-fraud in parallel.
+2. **CDC** ([Change Data Capture](../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture)) reads the transaction log from the snapshot position and streams the changes — ~2.3 MB/s on average.
+3. In the cloud the stream is applied to the store (a [lakehouse](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.md#12-deep-dive-6-row-changes-merge-and-cdc) or a columnar warehouse) and fed to anti-fraud in parallel.
 
 ### Consistency rules
 
@@ -403,7 +403,7 @@ flowchart LR
 
 ### Minimizing personal data
 
-Only the needed fields go to the cloud, and personal data is **tokenized or pseudonymized** ([the privacy store](../../tier-2/4i-security-privacy/03-privacy-data-store/README.md#8-deep-dive-2-encryption-and-tokenization)): analytics does not need the customer's name, a stable token is enough. The detokenization service stays on-prem.
+Only the needed fields go to the cloud, and personal data is **tokenized or pseudonymized** ([the privacy store](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md#8-deep-dive-2-encryption-and-tokenization)): analytics does not need the customer's name, a stable token is enough. The detokenization service stays on-prem.
 
 > [!IMPORTANT]
 > Senior+ signal: "move compute to the data, not data to the compute". If a report needs data that lives on-prem and the result is small, running it on-prem and transferring the result is cheaper and safer than copying the raw data to the cloud.
@@ -453,7 +453,7 @@ From the estimates: 20 sequential calls at 10 ms = +200 ms. Solutions:
 
 ### A service mesh across clusters
 
-- Cross-cluster service discovery ([multi-cluster](../../tier-2/4g-networking-reliability/04-service-discovery/README.md#14-deep-dive-8-multi-cluster-identity-and-operations)): `core-api.bank` resolves to the right environment.
+- Cross-cluster service discovery ([multi-cluster](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md#14-deep-dive-8-multi-cluster-identity-and-operations)): `core-api.bank` resolves to the right environment.
 - **East-west gateways**: cross-environment traffic goes through dedicated gateways at the boundary — a single point for policies, observability and rate limiting.
 - **mTLS** with SPIFFE identities and "who may call whom" policies.
 
@@ -475,7 +475,7 @@ From the estimates: 20 sequential calls at 10 ms = +200 ms. Solutions:
 
 ### Unified observability
 
-- Metrics, logs and traces from both environments go to one system ([observability](../../16-observability/README.md)), labelled by environment.
+- Metrics, logs and traces from both environments go to one system ([observability](../../01_Fundamentals/16_Observability%20basics/README.md)), labelled by environment.
 - **End-to-end traces** across the boundary: a request from the mobile app to the core is visible in full, including time spent on the link.
 - Monitoring **the link itself**: latency, loss, utilization, BGP session state.
 - The SIEM receives audit logs from cloud IAM, Kubernetes, the IdP and the network — a single security picture.
@@ -527,7 +527,7 @@ If a system runs active-active in both environments and the link fails, both sid
 
 ### DR to the cloud
 
-- The cloud is a cheap backup site for systems that do not have to be on-prem: [pilot light or warm standby](../../tier-2/4g-networking-reliability/05-disaster-recovery/README.md#8-deep-dive-2-the-spectrum-of-strategies), with data replicated and infrastructure described as code and brought up on command.
+- The cloud is a cheap backup site for systems that do not have to be on-prem: [pilot light or warm standby](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md#8-deep-dive-2-the-spectrum-of-strategies), with data replicated and infrastructure described as code and brought up on command.
 - For the core — the second on-prem DC (regulation), with the cloud as a third tier for selected components.
 - Regular **drills**: the failover is actually executed, otherwise DR does not work.
 
@@ -544,7 +544,7 @@ If a system runs active-active in both environments and the link fails, both sid
 
 ### An exit strategy
 
-Regulators require a plan for leaving a cloud provider. A portable platform core (Kubernetes, IaC, open data formats such as [Iceberg](../03-data-lakehouse/README.md)) makes an exit real rather than theoretical. Lock-in to managed services is documented and assessed.
+Regulators require a plan for leaving a cloud provider. A portable platform core (Kubernetes, IaC, open data formats such as [Iceberg](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.md)) makes an exit real rather than theoretical. Lock-in to managed services is documented and assessed.
 
 ---
 
@@ -588,14 +588,14 @@ Regulators require a plan for leaving a cloud provider. A portable platform core
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| DR strategies, RPO/RTO | [Tier 2 · 4G · 05](../../tier-2/4g-networking-reliability/05-disaster-recovery/README.md) | The cloud as a backup site |
-| SSO, federation, OIDC | [Tier 2 · 4I · 01](../../tier-2/4i-security-privacy/01-auth-system/README.md) | Access for people |
-| Secret zero, dynamic credentials | [Tier 2 · 4I · 02](../../tier-2/4i-security-privacy/02-secrets-management/README.md) | Access for workloads |
-| Tokenization, residency | [Tier 2 · 4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README.md) | Data in the cloud |
-| CDC | [Fundamentals · 11](../../11-distributed-transactions/README.md) | Synchronization |
-| Multi-cluster, SPIFFE | [Tier 2 · 4G · 04](../../tier-2/4g-networking-reliability/04-service-discovery/README.md) | Service communication |
-| Lakehouse, open formats | [Tier 3 · 03](../03-data-lakehouse/README.md) | Analytics and exit |
-| Observability | [Fundamentals · 16](../../16-observability/README.md) | Unified telemetry |
+| DR strategies, RPO/RTO | [Tier 2 · 4G · 05](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md) | The cloud as a backup site |
+| SSO, federation, OIDC | [Tier 2 · 4I · 01](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/01_Design%20an%20Authentication%20and%20Authorization%20System/README.md) | Access for people |
+| Secret zero, dynamic credentials | [Tier 2 · 4I · 02](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md) | Access for workloads |
+| Tokenization, residency | [Tier 2 · 4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md) | Data in the cloud |
+| CDC | [Fundamentals · 11](../../01_Fundamentals/11_Distributed%20transactions/README.md) | Synchronization |
+| Multi-cluster, SPIFFE | [Tier 2 · 4G · 04](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.md) | Service communication |
+| Lakehouse, open formats | [Tier 3 · 03](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.md) | Analytics and exit |
+| Observability | [Fundamentals · 16](../../01_Fundamentals/16_Observability%20basics/README.md) | Unified telemetry |
 
 ### New terms in this problem
 
@@ -698,4 +698,4 @@ A platform team owns the shared foundation (network, identity, Kubernetes, GitOp
 - OpenGitOps — GitOps principles
 - The Well-Architected Frameworks (AWS, Azure, Google) — sections on hybrid and multi-cloud architectures
 - The FinOps Foundation — cost management practices
-- The walkthroughs [Tier 2 · 4G · 05](../../tier-2/4g-networking-reliability/05-disaster-recovery/README.md) and [Tier 2 · 4I · 02](../../tier-2/4i-security-privacy/02-secrets-management/README.md)
+- The walkthroughs [Tier 2 · 4G · 05](../../03_Tier%202%20Domain%20Tracks/G.%20Networking%2C%20Reliability%20and%20Multi-Region/05_Design%20a%20Disaster%20Recovery%20Strategy/README.md) and [Tier 2 · 4I · 02](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/02_Design%20a%20Secrets%20Management%20System%20%28Vault-like%29/README.md)

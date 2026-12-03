@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5–6 ч
 > **Ключевые аспекты:** модель серий и меток, проблема высокой кардинальности, сжатие Gorilla (delta-of-delta и XOR), головной блок в памяти и неизменяемые блоки, инвертированный индекс по меткам, движок запросов и агрегации, шардирование приёма, даунсэмплинг и уровни хранения, опоздавшие данные и сбросы счётчиков, сравнение с колоночными базами
-> **Опирается на:** [16-observability](../../../16-observability/README_RU.md), [Tier 2 · 4C · 04 Wide-column](../04-wide-column-db/README_RU.md#9-deep-dive-3-compaction-и-усиления), [Tier 2 · 4C · 01 Object Storage](../01-object-storage-s3/README_RU.md), [Tier 1 · 16 Top-K](../../../tier-1/16-top-k-leaderboard/README_RU.md#7-deep-dive-2-скользящие-окна-и-затухание), [15-search-basics](../../../15-search-basics/README_RU.md)
+> **Опирается на:** [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md), [Tier 2 · 4C · 04 Wide-column](../04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md#9-deep-dive-3-compaction-и-усиления), [Tier 2 · 4C · 01 Object Storage](../01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md), [Tier 1 · 16 Top-K](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#7-deep-dive-2-скользящие-окна-и-затухание), [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md)
 
 ---
 
@@ -325,7 +325,7 @@ flowchart LR
 | **WAL** | Восстановление головного блока после перезапуска ингестера |
 | **Блок** | Неизменяемый каталог за временной диапазон: файлы чанков, **индекс** (метки → серии → чанки), метаданные |
 | **Компакция** | Слияние соседних блоков в более длинные: меньше файлов и дублирования индекса; удаление помеченных данных |
-| **Удаление по сроку хранения** | Целым блоком — без перезаписи (как time-window compaction в [wide-column](../04-wide-column-db/README_RU.md#9-deep-dive-3-compaction-и-усиления)) |
+| **Удаление по сроку хранения** | Целым блоком — без перезаписи (как time-window compaction в [wide-column](../04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md#9-deep-dive-3-compaction-и-усиления)) |
 
 | Почему блоки по времени | Объяснение |
 |:------------------------|:-----------|
@@ -341,7 +341,7 @@ flowchart LR
 
 ### Инвертированный индекс
 
-📘 Как в поисковой системе ([15-search-basics](../../../15-search-basics/README_RU.md)): для каждой пары **метка = значение** хранится отсортированный список ID серий (**posting list**).
+📘 Как в поисковой системе ([15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md)): для каждой пары **метка = значение** хранится отсортированный список ID серий (**posting list**).
 
 ```
 __name__="http_requests_total"  → [3, 7, 12, 18, 25, 31, 44, …]
@@ -486,7 +486,7 @@ rate() обнаруживает уменьшение как сброс:
 | Высокая кардинальность (user_id) | Плохо | Хорошо |
 | Где | Мониторинг инфраструктуры, алерты | Аналитика событий, «широкие события», логи |
 
-📘 Наблюдаемость включает **метрики, логи и трассировки** (см. [16-observability](../../../16-observability/README_RU.md)). Логи и трассировки — высококардинальные события; для них лучше подходят колоночные базы или специализированные хранилища с индексами только по меткам (как Loki), а не TSDB.
+📘 Наблюдаемость включает **метрики, логи и трассировки** (см. [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)). Логи и трассировки — высококардинальные события; для них лучше подходят колоночные базы или специализированные хранилища с индексами только по меткам (как Loki), а не TSDB.
 
 ### Известные системы
 
@@ -535,11 +535,11 @@ rate() обнаруживает уменьшение как сброс:
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Метрики, логи, трассировки, SLO | [16-observability](../../../16-observability/README_RU.md) | Назначение системы |
-| Compaction по временным окнам | [Tier 2 · 4C · 04](../04-wide-column-db/README_RU.md#9-deep-dive-3-compaction-и-усиления) | Блоки и удаление по сроку |
-| Объектное хранилище | [Tier 2 · 4C · 01](../01-object-storage-s3/README_RU.md) | Долгосрочные блоки |
-| Скользящие окна | [Tier 1 · 16](../../../tier-1/16-top-k-leaderboard/README_RU.md#7-deep-dive-2-скользящие-окна-и-затухание) | rate за окно |
-| Инвертированный индекс | [15-search-basics](../../../15-search-basics/README_RU.md) | Индекс по меткам |
+| Метрики, логи, трассировки, SLO | [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md) | Назначение системы |
+| Compaction по временным окнам | [Tier 2 · 4C · 04](../04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.ru.md#9-deep-dive-3-compaction-и-усиления) | Блоки и удаление по сроку |
+| Объектное хранилище | [Tier 2 · 4C · 01](../01_Design%20Blob%20or%20Object%20Storage%20%28S3-like%29/README.ru.md) | Долгосрочные блоки |
+| Скользящие окна | [Tier 1 · 16](../../../02_Tier%201%20Core%20Classic/16_Design%20Top-K%20or%20Leaderboard%20or%20Trending/README.ru.md#7-deep-dive-2-скользящие-окна-и-затухание) | rate за окно |
+| Инвертированный индекс | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.ru.md) | Индекс по меткам |
 
 ### Новые понятия этой задачи
 
@@ -637,4 +637,4 @@ Pull (Prometheus опрашивает цели) упрощает обнаруж�
 - Fabian Reinartz, *Writing a Time Series Database from Scratch* (2017) — устройство Prometheus TSDB
 - Документация Grafana Mimir / Thanos / Cortex — архитектура
 - Uber Engineering, статьи о M3
-- Тема [16-observability](../../../16-observability/README_RU.md)
+- Тема [16-observability](../../../01_Fundamentals/16_Observability%20basics/README.ru.md)

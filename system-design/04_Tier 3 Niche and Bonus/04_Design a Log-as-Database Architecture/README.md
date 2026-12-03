@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 3 · 04. The Log-as-Database Architecture
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5 h
 > **Key aspects:** an event log as the source of truth instead of mutable tables, event sourcing and aggregates, commands and events, enforcing invariants and optimistic concurrency on the aggregate version, the event store (partitions, ordering, durability, indefinite retention), materialized views (projections) and keeping them consistent with the log, replay and rebuilding views, aggregate snapshots, evolving event schemas, processes across aggregates (sagas) and exactly-once, read-your-writes, deleting personal data from an immutable log, when this approach is not needed
-> **Builds on:** [Fundamentals · 09 Messaging](../../09-messaging/README.md#2-queue-vs-log), [Tier 1 · 18 Message Queue](../../tier-1/18-distributed-message-queue/README.md#7-deep-dive-1-the-partitioned-log), [Fundamentals · 11 Distributed Transactions](../../11-distributed-transactions/README.md#11-outbox-and-inbox), [Tier 2 · 4F · 01 Stream Processing](../../tier-2/4f-data-processing/01-stream-processing/README.md#11-deep-dive-5-end-to-end-exactly-once), [Tier 2 · 4D · 04 Ledger](../../tier-2/4d-ecommerce-fintech/04-ledger-wallet/README.md)
+> **Builds on:** [Fundamentals · 09 Messaging](../../01_Fundamentals/09_Messaging/README.md#2-queue-vs-log), [Tier 1 · 18 Message Queue](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md#7-deep-dive-1-the-partitioned-log), [Fundamentals · 11 Distributed Transactions](../../01_Fundamentals/11_Distributed%20transactions/README.md#11-outbox-and-inbox), [Tier 2 · 4F · 01 Stream Processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#11-deep-dive-5-end-to-end-exactly-once), [Tier 2 · 4D · 04 Ledger](../../03_Tier%202%20Domain%20Tracks/D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/04_Design%20a%20Double-Entry%20Ledger%20or%20Wallet/README.md)
 
 ---
 
@@ -276,7 +276,7 @@ flowchart LR
 | Several stores | Dual writes or CDC | Everyone reads one log |
 | Wrong logic | Corrupted data forever | Fix the code and rebuild |
 
-📘 **Dual writes are the main problem the log solves.** A service writes to Postgres and to Elasticsearch and sends an event to Kafka. If one write fails, the stores diverge forever, and writes from different threads land in different orders. The solutions: an [outbox](../../11-distributed-transactions/README.md#11-outbox-and-inbox) or [CDC](../../11-distributed-transactions/README.md#12-cdc-change-data-capture) from the database (the database's log becomes the shared one) — or the log as the primary write. In all three cases **there is exactly one place you write to**, and everything else is derived.
+📘 **Dual writes are the main problem the log solves.** A service writes to Postgres and to Elasticsearch and sends an event to Kafka. If one write fails, the stores diverge forever, and writes from different threads land in different orders. The solutions: an [outbox](../../01_Fundamentals/11_Distributed%20transactions/README.md#11-outbox-and-inbox) or [CDC](../../01_Fundamentals/11_Distributed%20transactions/README.md#12-cdc-change-data-capture) from the database (the database's log becomes the shared one) — or the log as the primary write. In all three cases **there is exactly one place you write to**, and everything else is derived.
 
 ### Three degrees of "log as database"
 
@@ -292,7 +292,7 @@ flowchart LR
 
 - Names in the past tense: `OrderPaid`, not `PayOrder`.
 - An event carries **enough data** that projections do not need to call other services at processing time (otherwise a replay three years later would read data that has since changed).
-- Events **never change**. A mistake is corrected with a new event (`PaymentRefunded`, `OrderCorrected`), as in accounting — a reversal, not an erasure ([ledger](../../tier-2/4d-ecommerce-fintech/04-ledger-wallet/README.md)).
+- Events **never change**. A mistake is corrected with a new event (`PaymentRefunded`, `OrderCorrected`), as in accounting — a reversal, not an erasure ([ledger](../../03_Tier%202%20Domain%20Tracks/D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/04_Design%20a%20Double-Entry%20Ledger%20or%20Wallet/README.md)).
 
 ---
 
@@ -325,11 +325,11 @@ sequenceDiagram
     end
 ```
 
-📘 **Optimistic concurrency on the version.** Two concurrent `PayOrder` commands both read version 2 and both check "status Placed", but only one can append with `expected_version=2`. The other gets a conflict, rereads (now the status is Paid) and is rejected. It is a CAS at the level of the aggregate's stream — like the table-pointer CAS in a [lakehouse](../03-data-lakehouse/README.md#9-deep-dive-3-atomic-commits-and-concurrency), but for one aggregate.
+📘 **Optimistic concurrency on the version.** Two concurrent `PayOrder` commands both read version 2 and both check "status Placed", but only one can append with `expected_version=2`. The other gets a conflict, rereads (now the status is Paid) and is rejected. It is a CAS at the level of the aggregate's stream — like the table-pointer CAS in a [lakehouse](../03_Design%20a%20Data%20Lakehouse%20%28Iceberg%20or%20Delta%20Lake%29/README.md#9-deep-dive-3-atomic-commits-and-concurrency), but for one aggregate.
 
 ### The alternative — a single writer
 
-All of an aggregate's commands are routed to one partition processed by **one thread** (like an actor). There are no conflicts, and ordering is natural. The price is routing and handing over partition ownership on failure (with [fencing](../../tier-2/4c-storage-databases/02-coordination-service/README.md#12-deep-dive-6-fencing-tokens), or there will be two owners after a network split).
+All of an aggregate's commands are routed to one partition processed by **one thread** (like an actor). There are no conflicts, and ordering is natural. The price is routing and handing over partition ownership on failure (with [fencing](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md#12-deep-dive-6-fencing-tokens), or there will be two owners after a network split).
 
 ### Invariants across several aggregates
 
@@ -354,7 +354,7 @@ The client sends an `idempotency_key`. The handler stores key → result (or the
 
 | Option | Pros | Cons |
 |:-------|:-----|:-----|
-| **A Kafka-like log** | Huge throughput, many consumers, [partitions and replication](../../tier-1/18-distributed-message-queue/README.md#7-deep-dive-1-the-partitioned-log), tiered storage | No per-aggregate-stream `expected_version` out of the box, reading one aggregate means scanning a partition |
+| **A Kafka-like log** | Huge throughput, many consumers, [partitions and replication](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md#7-deep-dive-1-the-partitioned-log), tiered storage | No per-aggregate-stream `expected_version` out of the box, reading one aggregate means scanning a partition |
 | **A dedicated event store** (EventStoreDB and similar) | Per-aggregate streams, optimistic concurrency, subscriptions | A smaller ecosystem and scale |
 | **A table in Postgres** (`stream_id, version, data`, unique index) | Transactions, version uniqueness gives concurrency, simple | Write scale of one DB, publishing to subscribers via CDC or polling |
 
@@ -369,7 +369,7 @@ The client sends an `idempotency_key`. The handler stores key → result (or the
 ### Durability
 
 - A write is acknowledged after replication to a quorum (`acks=all`, at least 2 in-sync replicas out of 3).
-- **Indefinite retention**: retention = ∞, old segments move to object storage ([tiered storage](../../tier-1/18-distributed-message-queue/README.md#13-deep-dive-7-retention-compaction-and-tiered-storage)).
+- **Indefinite retention**: retention = ∞, old segments move to object storage ([tiered storage](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md#13-deep-dive-7-retention-compaction-and-tiered-storage)).
 - You **must not** enable key-based compaction on the event log: it keeps only the latest value per key and destroys history. Compaction suits state-snapshot topics, not a journal of facts.
 
 > [!IMPORTANT]
@@ -400,7 +400,7 @@ for event in log.subscribe(from=saved_offset):
 | A user's orders | Postgres | API, filters, pagination |
 | Support search | Elasticsearch | Full-text search |
 | Account balance | Redis / Postgres | Fast reads |
-| Analytics | A columnar warehouse / lakehouse | Reports ([Tier 3 · 02](../02-columnar-analytics-db/README.md)) |
+| Analytics | A columnar warehouse / lakehouse | Reports ([Tier 3 · 02](../02_Design%20a%20Columnar%20Analytics%20Database%20%28BigQuery-like%29/README.md)) |
 | A relationship graph for anti-fraud | A graph database | Relationships |
 
 Each projection has **its own schema, optimal for its queries** (CQRS — separating the write model from the read models).
@@ -523,13 +523,13 @@ sequenceDiagram
 
 - The process manager is itself an aggregate with its own event stream (its state is recovered after a crash).
 - Each step is a command to another aggregate, and the reply is an event.
-- Failures trigger **compensating commands** ([sagas](../../11-distributed-transactions/README.md#6-sagas)).
+- Failures trigger **compensating commands** ([sagas](../../01_Fundamentals/11_Distributed%20transactions/README.md#6-sagas)).
 
 ### Exactly-once from log to log
 
 A process reads an event and writes a command or event to another stream. To avoid duplicates on a crash:
 - **receiver idempotency** on `causation_id` / `event_id` (the main technique);
-- or log transactions: read-process-write atomically with the offset commit ([exactly-once in stream processing](../../tier-2/4f-data-processing/01-stream-processing/README.md#11-deep-dive-5-end-to-end-exactly-once)).
+- or log transactions: read-process-write atomically with the offset commit ([exactly-once in stream processing](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md#11-deep-dive-5-end-to-end-exactly-once)).
 
 ### What consistency you get
 
@@ -552,7 +552,7 @@ Deleting an event from the middle of the log breaks immutability, positions and 
 
 | Approach | How | Downsides |
 |:---------|:----|:----------|
-| **Crypto-shredding** | An event's personal fields are encrypted with the subject's key; deletion = destroying the key ([4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README.md#9-deep-dive-3-crypto-shredding)) | Managing millions of keys, projections must survive "unreadable" fields |
+| **Crypto-shredding** | An event's personal fields are encrypted with the subject's key; deletion = destroying the key ([4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md#9-deep-dive-3-crypto-shredding)) | Managing millions of keys, projections must survive "unreadable" fields |
 | **PII outside the log** | The event holds only a `customer_ref`, the data lives in a separate mutable store | Replay depends on an external store |
 | **Rewriting segments** | Background rewriting of old segments without the subject's data | Complex, breaks "immutability" |
 
@@ -627,13 +627,13 @@ In addition: delete the data from **every projection** — for them it is an ord
 
 | Concept | Where it is covered | How it is applied here |
 |:--------|:--------------------|:-----------------------|
-| Queue vs log, outbox | [Fundamentals · 09](../../09-messaging/README.md) | The log as the foundation |
-| Partitioned log, retention, tiered storage | [Tier 1 · 18](../../tier-1/18-distributed-message-queue/README.md) | The event store |
-| Sagas, outbox, CDC | [Fundamentals · 11](../../11-distributed-transactions/README.md) | Processes and integration |
-| Exactly-once | [Tier 2 · 4F · 01](../../tier-2/4f-data-processing/01-stream-processing/README.md) | Projections and processes |
-| Ledger, reversals | [Tier 2 · 4D · 04](../../tier-2/4d-ecommerce-fintech/04-ledger-wallet/README.md) | Correcting mistakes with new events |
-| Fencing | [Tier 2 · 4C · 02](../../tier-2/4c-storage-databases/02-coordination-service/README.md) | A single writer |
-| Crypto-shredding | [Tier 2 · 4I · 03](../../tier-2/4i-security-privacy/03-privacy-data-store/README.md) | GDPR |
+| Queue vs log, outbox | [Fundamentals · 09](../../01_Fundamentals/09_Messaging/README.md) | The log as the foundation |
+| Partitioned log, retention, tiered storage | [Tier 1 · 18](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md) | The event store |
+| Sagas, outbox, CDC | [Fundamentals · 11](../../01_Fundamentals/11_Distributed%20transactions/README.md) | Processes and integration |
+| Exactly-once | [Tier 2 · 4F · 01](../../03_Tier%202%20Domain%20Tracks/F.%20Data%20Processing%20and%20Distributed%20Compute/01_Design%20a%20Stream%20Processing%20Pipeline%20%28Flink-like%29/README.md) | Projections and processes |
+| Ledger, reversals | [Tier 2 · 4D · 04](../../03_Tier%202%20Domain%20Tracks/D.%20E-commerce%2C%20Fintech%20and%20Mission-Critical/04_Design%20a%20Double-Entry%20Ledger%20or%20Wallet/README.md) | Correcting mistakes with new events |
+| Fencing | [Tier 2 · 4C · 02](../../03_Tier%202%20Domain%20Tracks/C.%20Distributed%20Storage%20and%20Databases/02_Design%20a%20Distributed%20Lock%20or%20Coordination%20Service%20%28Chubby%20or%20ZooKeeper%29/README.md) | A single writer |
+| Crypto-shredding | [Tier 2 · 4I · 03](../../03_Tier%202%20Domain%20Tracks/I.%20Security%20and%20Privacy/03_Design%20Privacy-Aware%20User%20Data%20Storage/README.md) | GDPR |
 
 ### New terms in this problem
 
@@ -736,4 +736,4 @@ You can for distributing and storing the log, but writes that enforce invariants
 - Martin Fowler, *Event Sourcing* and *CQRS*
 - Greg Young, *Versioning in an Event Sourced System*
 - Vaughn Vernon, *Implementing Domain-Driven Design* — aggregates
-- The walkthroughs [Tier 1 · 18](../../tier-1/18-distributed-message-queue/README.md) and [Fundamentals · 11](../../11-distributed-transactions/README.md)
+- The walkthroughs [Tier 1 · 18](../../02_Tier%201%20Core%20Classic/18_Design%20a%20Distributed%20Message%20Queue%20%28Kafka-like%29/README.md) and [Fundamentals · 11](../../01_Fundamentals/11_Distributed%20transactions/README.md)

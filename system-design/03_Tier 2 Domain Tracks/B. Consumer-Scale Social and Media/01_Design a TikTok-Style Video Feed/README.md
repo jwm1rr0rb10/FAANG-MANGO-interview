@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4B · 01. A TikTok-Style Video Feed
 
 > **Level:** Hard · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** an interest graph instead of a social graph, implicit signals, candidate generation (two-tower models, ANN), multi-stage ranking, real-time personalization and online learning, cold start for users and videos, exploration and diversity, prefetching and instant playback, watch history
-> **Builds on:** [15-search-basics](../../../15-search-basics/README.md#11-vector-search) (ANN, multi-stage ranking), [Tier 1 · 07 News Feed](../../../tier-1/07-news-feed/README.md#10-deep-dive-4-ranking), [Tier 1 · 09 YouTube](../../../tier-1/09-youtube-netflix/README.md#12-deep-dive-6-metadata-search-and-recommendations), [Tier 1 · 08 Instagram](../../../tier-1/08-instagram/README.md#8-deep-dive-2-delivering-media), [09-messaging](../../../09-messaging/README.md)
+> **Builds on:** [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#11-vector-search) (ANN, multi-stage ranking), [Tier 1 · 07 News Feed](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md#10-deep-dive-4-ranking), [Tier 1 · 09 YouTube](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#12-deep-dive-6-metadata-search-and-recommendations), [Tier 1 · 08 Instagram](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md#8-deep-dive-2-delivering-media), [09-messaging](../../../01_Fundamentals/09_Messaging/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-The TikTok feed is fundamentally different from the Facebook feed in [Tier 1 · 07](../../../tier-1/07-news-feed/README.md): it's built not from the posts of **people you follow** but from **the entire catalog** — based on what, judging by your behavior, interests you. It's a feed that is a recommender system, where every flick of a finger is a signal and the model adapts to the user during the session itself.
+The TikTok feed is fundamentally different from the Facebook feed in [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md): it's built not from the posts of **people you follow** but from **the entire catalog** — based on what, judging by your behavior, interests you. It's a feed that is a recommender system, where every flick of a finger is a signal and the model adapts to the user during the session itself.
 
 | | A following-based feed (Tier 1 · 07) | The TikTok feed |
 |:-|:-------------------------------------|:----------------|
@@ -296,7 +296,7 @@ flowchart LR
 |:-----|:----|
 | Video vectors | Computed in advance (on upload and periodically) and put into **an ANN index** |
 | The user vector | Computed at request time (or cached and updated on events) |
-| Search | ANN finds ~500–1,000 videos with the nearest vectors in milliseconds (see [15-search-basics](../../../15-search-basics/README.md#11-vector-search): HNSW, IVF, PQ) |
+| Search | ANN finds ~500–1,000 videos with the nearest vectors in milliseconds (see [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#11-vector-search): HNSW, IVF, PQ) |
 
 📘 **Why two towers rather than one model.** A model that looks at a "user + video" pair together is more accurate, but it has to run for every video in the catalog — billions of times per request. With two towers, video vectors are precomputed, and the task reduces to a nearest-neighbor search — which is fast. Precision is recovered in later stages.
 
@@ -349,7 +349,7 @@ The final score is a weighted sum:
 | GPU inference with batching | 50–300 candidates × hundreds of thousands of requests per second |
 | A latency budget per stage | The total fits within ~150 ms |
 
-📘 It's the same multi-stage scheme as in search ([15-search-basics](../../../15-search-basics/README.md#6-multi-stage-ranking-and-quality-metrics)) and the news feed ([Tier 1 · 07](../../../tier-1/07-news-feed/README.md#10-deep-dive-4-ranking)), only the candidate source is the whole catalog.
+📘 It's the same multi-stage scheme as in search ([15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md#6-multi-stage-ranking-and-quality-metrics)) and the news feed ([Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md#10-deep-dive-4-ranking)), only the candidate source is the whole catalog.
 
 ---
 
@@ -471,7 +471,7 @@ On swipe the first frame is already in memory → playback with no pause
 |:---------|:----|
 | Load **only the beginning** | Most videos are skipped in the first seconds — loading them whole is wasteful |
 | Buffer depth depends on the network and battery | Deeper on Wi-Fi, shallower on a slow network |
-| The first segment — small and in low quality | A fast start; then adaptive bitrate raises the quality (see [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md#9-deep-dive-3-adaptive-streaming)) |
+| The first segment — small and in low quality | A fast start; then adaptive bitrate raises the quality (see [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#9-deep-dive-3-adaptive-streaming)) |
 | Pre-established CDN connections (HTTP/2, HTTP/3) | No handshakes on swipe |
 | The feed batch is requested in advance | A new batch arrives while the user watches the current ones |
 
@@ -486,7 +486,7 @@ On swipe the first frame is already in memory → playback with no pause
 
 - Popular videos are almost always in the edge cache (short clips concentrate views heavily).
 - Videos gaining popularity in traffic pools are pushed into caches in advance.
-- The long tail comes from deeper cache tiers (as in [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md#10-deep-dive-4-delivery-via-cdn)).
+- The long tail comes from deeper cache tiers (as in [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#10-deep-dive-4-delivery-via-cdn)).
 
 ---
 
@@ -552,11 +552,11 @@ On swipe the first frame is already in memory → playback with no pause
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| ANN, multi-stage ranking | [15-search-basics](../../../15-search-basics/README.md) | Candidate generation and the funnel |
-| Feed ranking | [Tier 1 · 07](../../../tier-1/07-news-feed/README.md#10-deep-dive-4-ranking) | A similar funnel |
-| YouTube recommendations | [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md#12-deep-dive-6-metadata-search-and-recommendations) | The two-stage scheme |
-| Media delivery, ABR | [Tier 1 · 08](../../../tier-1/08-instagram/README.md), [Tier 1 · 09](../../../tier-1/09-youtube-netflix/README.md) | Prefetching and the CDN |
-| Kafka and stream processing | [09-messaging](../../../09-messaging/README.md) | Events and features |
+| ANN, multi-stage ranking | [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md) | Candidate generation and the funnel |
+| Feed ranking | [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md#10-deep-dive-4-ranking) | A similar funnel |
+| YouTube recommendations | [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md#12-deep-dive-6-metadata-search-and-recommendations) | The two-stage scheme |
+| Media delivery, ABR | [Tier 1 · 08](../../../02_Tier%201%20Core%20Classic/08_Design%20Instagram/README.md), [Tier 1 · 09](../../../02_Tier%201%20Core%20Classic/09_Design%20YouTube%20or%20Netflix/README.md) | Prefetching and the CDN |
+| Kafka and stream processing | [09-messaging](../../../01_Fundamentals/09_Messaging/README.md) | Events and features |
 
 ### New terms in this problem
 
@@ -587,7 +587,7 @@ Ads are a separate candidate source with their own ranking (bid × predicted eng
 <details>
 <summary><b>How does the "Following" feed differ architecturally from "For You"?</b></summary>
 
-"Following" is the classic feed from [Tier 1 · 07](../../../tier-1/07-news-feed/README.md): fan-out of creators' videos into followers' feeds, chronological or lightly ranked. "For You" is a recommendation funnel over the whole catalog. Follows are still one of the candidate sources for "For You".
+"Following" is the classic feed from [Tier 1 · 07](../../../02_Tier%201%20Core%20Classic/07_Design%20a%20News%20Feed%20%28Facebook%20or%20X%29/README.md): fan-out of creators' videos into followers' feeds, chronological or lightly ranked. "For You" is a recommendation funnel over the whole catalog. Follows are still one of the candidate sources for "For You".
 </details>
 
 <details>
@@ -653,4 +653,4 @@ It's one of the signals, and the two-tower model essentially generalizes it thro
 - Covington, Adams, Sargin, *Deep Neural Networks for YouTube Recommendations* (RecSys 2016)
 - Yi et al., *Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations* (RecSys 2019) — two-tower
 - Zhao et al., *Recommending What Video to Watch Next: A Multitask Ranking System* (RecSys 2019)
-- The [15-search-basics](../../../15-search-basics/README.md) topic — ANN and multi-stage ranking
+- The [15-search-basics](../../../01_Fundamentals/15_Search%20basics/README.md) topic — ANN and multi-stage ranking

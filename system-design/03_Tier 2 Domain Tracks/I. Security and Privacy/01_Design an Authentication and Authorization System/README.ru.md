@@ -4,7 +4,7 @@
 
 > **Уровень:** Hard · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** хранение паролей, защита входа, MFA и passkeys, сессии против токенов, короткие access-токены и refresh-токены, потоки OAuth2 (authorization code + PKCE, client credentials, device code), OIDC и ID-токен, ротация refresh-токенов с обнаружением повторного использования, отзыв, привязка токенов, ротация ключей подписи, модели авторизации (RBAC, ABAC, ReBAC), авторизация в стиле Google Zanzibar, идентичность сервисов, корпоративный SSO, доступность и аудит
-> **Опирается на:** [Tier 2 · 4G · 01 API Gateway](../../4g-networking-reliability/01-api-gateway/README_RU.md#8-deep-dive-2-аутентификация) (проверка JWT и [авторизация на шлюзе](../../4g-networking-reliability/01-api-gateway/README_RU.md#9-deep-dive-3-авторизация)), [Tier 2 · 4G · 04 Service Discovery](../../4g-networking-reliability/04-service-discovery/README_RU.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация), [Tier 2 · 4G · 08 Multi-tenant](../../4g-networking-reliability/08-multi-tenant-saas/README_RU.md#12-deep-dive-6-безопасность-и-соответствие-требованиям), [Tier 1 · 02 Rate Limiter](../../../tier-1/02-rate-limiter/README_RU.md), [07-consistency-models](../../../07-consistency-models/README_RU.md)
+> **Опирается на:** [Tier 2 · 4G · 01 API Gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.ru.md#8-deep-dive-2-аутентификация) (проверка JWT и [авторизация на шлюзе](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.ru.md#9-deep-dive-3-авторизация)), [Tier 2 · 4G · 04 Service Discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация), [Tier 2 · 4G · 08 Multi-tenant](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md#12-deep-dive-6-безопасность-и-соответствие-требованиям), [Tier 1 · 02 Rate Limiter](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md), [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md)
 
 ---
 
@@ -57,7 +57,7 @@
 - **Аутентификация** (authN) — **кто ты?** Вход, пароли, MFA, токены, сессии.
 - **Авторизация** (authZ) — **что тебе можно?** Роли, политики, права на конкретные объекты.
 
-В [API Gateway](../../4g-networking-reliability/01-api-gateway/README_RU.md#8-deep-dive-2-аутентификация) мы проверяли готовые токены. Здесь — система, которая их **выдаёт**, обновляет и отзывает, и сервис, который отвечает на вопрос «может ли Алиса редактировать этот документ?» миллион раз в секунду.
+В [API Gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.ru.md#8-deep-dive-2-аутентификация) мы проверяли готовые токены. Здесь — система, которая их **выдаёт**, обновляет и отзывает, и сервис, который отвечает на вопрос «может ли Алиса редактировать этот документ?» миллион раз в секунду.
 
 Это система **уровня 0**: если она упала, не работает ничего. И это главная цель атакующих: украденный токен или слабое хранение паролей — утечка всего.
 
@@ -452,7 +452,7 @@ sequenceDiagram
 
 | Уровень | Что | Где |
 |:--------|:----|:----|
-| Грубая проверка | Scope токена, роль | Шлюз (см. [API Gateway](../../4g-networking-reliability/01-api-gateway/README_RU.md#9-deep-dive-3-авторизация)) |
+| Грубая проверка | Scope токена, роль | Шлюз (см. [API Gateway](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.ru.md#9-deep-dive-3-авторизация)) |
 | **Тонкая проверка** | Право на конкретный объект | Сервис → сервис авторизации |
 
 ---
@@ -504,7 +504,7 @@ check(doc:readme, viewer, user:bob)?
 | Хранилище с внешней консистентностью (Spanner) | Упорядоченные во времени изменения |
 | По умолчанию — проверка на немного устаревшем снимке | Можно использовать кэши и реплики — быстро |
 
-📘 Это пример консистентности «читай свои записи» и причинной консистентности на практике (см. [модели консистентности](../../../07-consistency-models/README_RU.md)): строгость там, где она важна, и кэш — во всех остальных случаях.
+📘 Это пример консистентности «читай свои записи» и причинной консистентности на практике (см. [модели консистентности](../../../01_Fundamentals/07_Consistency%20models/README.ru.md)): строгость там, где она важна, и кэш — во всех остальных случаях.
 
 ### Масштаб
 
@@ -524,7 +524,7 @@ check(doc:readme, viewer, user:bob)?
 
 | Решение | Почему |
 |:--------|:-------|
-| **Идентичность рабочих нагрузок** (SPIFFE ID в короткоживущем сертификате) | Сервис доказывает, кто он, без долгоживущих секретов (см. [service discovery](../../4g-networking-reliability/04-service-discovery/README_RU.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация)) |
+| **Идентичность рабочих нагрузок** (SPIFFE ID в короткоживущем сертификате) | Сервис доказывает, кто он, без долгоживущих секретов (см. [service discovery](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md#14-deep-dive-8-мульти-кластер-идентичность-и-эксплуатация)) |
 | **mTLS** между сервисами | Взаимная аутентификация |
 | Client credentials для сервисов вне mesh | Короткие токены |
 | **Token exchange** (от имени пользователя) | Сервис A вызывает B с токеном, где указаны и пользователь, и A, с уменьшенными правами — B знает, для кого работает |
@@ -608,11 +608,11 @@ check(doc:readme, viewer, user:bob)?
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Проверка JWT, грубая авторизация | [Tier 2 · 4G · 01](../../4g-networking-reliability/01-api-gateway/README_RU.md) | Проверяющая сторона |
-| Идентичность сервисов, SPIFFE | [Tier 2 · 4G · 04](../../4g-networking-reliability/04-service-discovery/README_RU.md) | Сервис-к-сервису |
-| SSO, BYOK для арендаторов | [Tier 2 · 4G · 08](../../4g-networking-reliability/08-multi-tenant-saas/README_RU.md) | Корпоративные клиенты |
-| Лимиты | [Tier 1 · 02](../../../tier-1/02-rate-limiter/README_RU.md) | Защита входа |
-| Модели консистентности | [07-consistency-models](../../../07-consistency-models/README_RU.md) | Проблема нового врага |
+| Проверка JWT, грубая авторизация | [Tier 2 · 4G · 01](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/01_Design%20an%20API%20Gateway/README.ru.md) | Проверяющая сторона |
+| Идентичность сервисов, SPIFFE | [Tier 2 · 4G · 04](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/04_Design%20a%20Service%20Discovery%20System/README.ru.md) | Сервис-к-сервису |
+| SSO, BYOK для арендаторов | [Tier 2 · 4G · 08](../../G.%20Networking%2C%20Reliability%20and%20Multi-Region/08_Design%20a%20Multi-Tenant%20SaaS%20Platform/README.ru.md) | Корпоративные клиенты |
+| Лимиты | [Tier 1 · 02](../../../02_Tier%201%20Core%20Classic/02_Design%20a%20Rate%20Limiter%20or%20Abuse%20Protection/README.ru.md) | Защита входа |
+| Модели консистентности | [07-consistency-models](../../../01_Fundamentals/07_Consistency%20models/README.ru.md) | Проблема нового врага |
 
 ### Новые понятия этой задачи
 

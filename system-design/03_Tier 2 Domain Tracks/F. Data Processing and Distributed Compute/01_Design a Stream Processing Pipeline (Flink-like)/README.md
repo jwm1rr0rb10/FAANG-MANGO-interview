@@ -1,10 +1,10 @@
-**English** | [Русский](README_RU.md)
+**English** | [Русский](README.ru.md)
 
 # Tier 2 · 4F · 01. A Stream Processing Pipeline (like Flink)
 
 > **Level:** Advanced · **Interview time:** 45–60 min · **Study time:** ~5–6 h
 > **Key aspects:** the dataflow graph and parallelism, repartitioning by key and hot keys, event time and watermarks, windows and triggers, state and state backends, distributed snapshots on barriers (aligned and unaligned checkpoints), end-to-end exactly-once (two-phase commit in the sink), backpressure, scaling via key groups, savepoints and job upgrades, stream joins, operating the platform
-> **Builds on:** [Tier 1 · 17 Ad Click Aggregator](../../../tier-1/17-ad-click-aggregator/README.md#8-deep-dive-2-end-to-end-exactly-once) (exactly-once and [windows](../../../tier-1/17-ad-click-aggregator/README.md#9-deep-dive-3-event-time-windows-and-lateness)), [09-messaging](../../../09-messaging/README.md#10-backpressure-and-flow-control), [Tier 2 · 4E · 08 Feature Store](../../4e-ai-ml-infra/08-feature-store/README.md#11-deep-dive-5-streaming-aggregations-at-scale), [Tier 2 · 4C · 04 Wide-column](../../4c-storage-databases/04-wide-column-db/README.md#7-deep-dive-1-the-lsm-write-path) (RocksDB is an LSM), [08-consensus](../../../08-consensus/README.md)
+> **Builds on:** [Tier 1 · 17 Ad Click Aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md#8-deep-dive-2-end-to-end-exactly-once) (exactly-once and [windows](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md#9-deep-dive-3-event-time-windows-and-lateness)), [09-messaging](../../../01_Fundamentals/09_Messaging/README.md#10-backpressure-and-flow-control), [Tier 2 · 4E · 08 Feature Store](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/08_Design%20a%20Feature%20Store/README.md#11-deep-dive-5-streaming-aggregations-at-scale), [Tier 2 · 4C · 04 Wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#7-deep-dive-1-the-lsm-write-path) (RocksDB is an LSM), [08-consensus](../../../01_Fundamentals/08_Consensus/README.md)
 
 ---
 
@@ -52,7 +52,7 @@ Callouts: **TIP** — a good technique, **WARNING** — a trap, **IMPORTANT** �
 
 ## 0. What This Problem Teaches
 
-In [the click aggregator](../../../tier-1/17-ad-click-aggregator/README.md) and [the feature store](../../4e-ai-ml-infra/08-feature-store/README.md) we used stream processing as a ready-made tool. Here you need to understand **how the engine itself works**: how it splits work across hundreds of machines, understands time, stores terabytes of state, survives failures without losing or duplicating results, and changes scale without losing state.
+In [the click aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) and [the feature store](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/08_Design%20a%20Feature%20Store/README.md) we used stream processing as a ready-made tool. Here you need to understand **how the engine itself works**: how it splits work across hundreds of machines, understands time, stores terabytes of state, survives failures without losing or duplicating results, and changes scale without losing state.
 
 | What's tested | Where it shows up |
 |:--------------|:------------------|
@@ -316,7 +316,7 @@ Events seen with times: 12:00:05, 12:00:42, 12:00:31, 12:01:08
 | After the window closed, within the **allowed lateness** (1 h) | The window is recomputed and an **updated** result is emitted |
 | Later than allowed | A side output — into a separate stream for reconciliation |
 
-📘 The trade-off: small out-of-orderness — fast results but more late events; large — fewer late events but higher latency. More on windows and lateness from the product side in [the click aggregator](../../../tier-1/17-ad-click-aggregator/README.md#9-deep-dive-3-event-time-windows-and-lateness).
+📘 The trade-off: small out-of-orderness — fast results but more late events; large — fewer late events but higher latency. More on windows and lateness from the product side in [the click aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md#9-deep-dive-3-event-time-windows-and-lateness).
 
 ---
 
@@ -354,7 +354,7 @@ Events seen with times: 12:00:05, 12:00:42, 12:00:31, 12:01:08
 |:---------|:----|
 | **A state TTL** | Keys not seen for N days are deleted — otherwise state grows forever |
 | An **in-memory** backend | Minimal latency, but bounded by memory, with long garbage collection pauses |
-| **RocksDB** | Terabytes on a local SSD, an LSM tree (see [wide-column](../../4c-storage-databases/04-wide-column-db/README.md#7-deep-dive-1-the-lsm-write-path)); the cost is serialization on every access |
+| **RocksDB** | Terabytes on a local SSD, an LSM tree (see [wide-column](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md#7-deep-dive-1-the-lsm-write-path)); the cost is serialization on every access |
 | State kept **locally** in the subtask | Access without the network — a key property of stream processors |
 
 ---
@@ -453,7 +453,7 @@ Consumers read with isolation.level = read_committed — they see only committed
 > [!WARNING]
 > Exactly-once is about **results in the sink**, not "each event is physically processed once": after a failure, events are processed again. Side effects outside the sink (calling an external API from an operator) will repeat — they must be made idempotent.
 
-More on the end-to-end guarantee from the product side in [the click aggregator](../../../tier-1/17-ad-click-aggregator/README.md#8-deep-dive-2-end-to-end-exactly-once).
+More on the end-to-end guarantee from the product side in [the click aggregator](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md#8-deep-dive-2-end-to-end-exactly-once).
 
 ---
 
@@ -471,7 +471,7 @@ The database is slow → the sink can't keep up → its input buffers fill
 | Mechanism | How |
 |:----------|:----|
 | **Credit-based flow control** | The receiver tells the sender how many buffers are free; the sender sends no more than that |
-| Kafka as a buffer | The source reads more slowly, and the data waits in the topic (see [09-messaging](../../../09-messaging/README.md#10-backpressure-and-flow-control)) |
+| Kafka as a buffer | The source reads more slowly, and the data waits in the topic (see [09-messaging](../../../01_Fundamentals/09_Messaging/README.md#10-backpressure-and-flow-control)) |
 | Monitoring | Which operator is "slow" — the bottleneck |
 | The response | Scaling the bottleneck operator, async I/O to external systems, batched writes to the database |
 
@@ -530,7 +530,7 @@ Each group's state moves as a whole — no rehashing of keys
 | Topic | Solution |
 |:------|:---------|
 | Launching jobs | A Kubernetes operator: a job = a resource, deployment, scaling |
-| Coordinator fault tolerance | Leader election, metadata in a store (see [08-consensus](../../../08-consensus/README.md)) |
+| Coordinator fault tolerance | Leader election, metadata in a store (see [08-consensus](../../../01_Fundamentals/08_Consensus/README.md)) |
 | Isolating teams | Separate job clusters or namespaces, quotas |
 | A SQL interface | Analysts write jobs without programming |
 
@@ -592,11 +592,11 @@ Each group's state moves as a whole — no rehashing of keys
 
 | Concept | Where it's covered | How it applies here |
 |:--------|:-------------------|:--------------------|
-| Exactly-once, windows in a product | [Tier 1 · 17](../../../tier-1/17-ad-click-aggregator/README.md) | The product side |
-| Kafka, backpressure | [09-messaging](../../../09-messaging/README.md) | The source and the sink |
-| Streaming features, tiles | [Tier 2 · 4E · 08](../../4e-ai-ml-infra/08-feature-store/README.md) | An application |
-| LSM trees | [Tier 2 · 4C · 04](../../4c-storage-databases/04-wide-column-db/README.md) | RocksDB |
-| Leader election | [08-consensus](../../../08-consensus/README.md) | Coordinator fault tolerance |
+| Exactly-once, windows in a product | [Tier 1 · 17](../../../02_Tier%201%20Core%20Classic/17_Design%20an%20Ad%20Click%20Aggregator/README.md) | The product side |
+| Kafka, backpressure | [09-messaging](../../../01_Fundamentals/09_Messaging/README.md) | The source and the sink |
+| Streaming features, tiles | [Tier 2 · 4E · 08](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/08_Design%20a%20Feature%20Store/README.md) | An application |
+| LSM trees | [Tier 2 · 4C · 04](../../C.%20Distributed%20Storage%20and%20Databases/04_Design%20a%20Wide-Column%20Database%20%28Cassandra%20or%20Bigtable%29/README.md) | RocksDB |
+| Leader election | [08-consensus](../../../01_Fundamentals/08_Consensus/README.md) | Coordinator fault tolerance |
 
 ### New terms in this problem
 

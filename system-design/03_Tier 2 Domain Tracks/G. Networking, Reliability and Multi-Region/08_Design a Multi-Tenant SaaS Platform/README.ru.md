@@ -4,7 +4,7 @@
 
 > **Уровень:** Advanced · **Время на интервью:** 45–60 мин · **Время на разбор:** ~5 ч
 > **Ключевые аспекты:** модели изоляции (silo, pool, bridge), изоляция данных в общей базе (tenant_id, row-level security), контекст арендатора из токена, маршрутизация и размещение по ячейкам, shuffle sharding, крупные арендаторы и длинный хвост, шумные соседи (квоты, справедливые очереди, лимиты в базе), жизненный цикл арендатора (подключение, перенос, удаление), ключи шифрования на арендатора и BYOK, локализация данных, миграции схем на тысячах шардов, наблюдаемость по арендаторам, учёт использования и биллинг
-> **Опирается на:** [Tier 2 · 4C · 03 Vitess](../../4c-storage-databases/03-sharded-sql-vitess/README_RU.md#10-deep-dive-4-онлайн-решардинг) (шардирование и [онлайн-изменение схемы](../../4c-storage-databases/03-sharded-sql-vitess/README_RU.md#11-deep-dive-5-онлайн-изменение-схемы)), [Tier 2 · 4G · 01 API Gateway](../01-api-gateway/README_RU.md#10-deep-dive-4-лимиты-и-квоты), [Tier 2 · 4G · 06 Deployment](../06-zero-downtime-deployment/README_RU.md#13-deep-dive-7-выкладка-на-масштабе), [Tier 2 · 4E · 11 GPU Orchestration](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md#9-deep-dive-3-мультиарендность-и-справедливость), [06-partitioning](../../../06-partitioning/README_RU.md)
+> **Опирается на:** [Tier 2 · 4C · 03 Vitess](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.ru.md#10-deep-dive-4-онлайн-решардинг) (шардирование и [онлайн-изменение схемы](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.ru.md#11-deep-dive-5-онлайн-изменение-схемы)), [Tier 2 · 4G · 01 API Gateway](../01_Design%20an%20API%20Gateway/README.ru.md#10-deep-dive-4-лимиты-и-квоты), [Tier 2 · 4G · 06 Deployment](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#13-deep-dive-7-выкладка-на-масштабе), [Tier 2 · 4E · 11 GPU Orchestration](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md#9-deep-dive-3-мультиарендность-и-справедливость), [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md)
 
 ---
 
@@ -364,7 +364,7 @@ SELECT * FROM contacts WHERE email LIKE '%@acme.com';   -- вернёт толь
 
 | Ресурс | Защита |
 |:-------|:-------|
-| **API** | Лимиты скорости и параллельности на арендатора по тарифу (см. [шлюз](../01-api-gateway/README_RU.md#10-deep-dive-4-лимиты-и-квоты)) |
+| **API** | Лимиты скорости и параллельности на арендатора по тарифу (см. [шлюз](../01_Design%20an%20API%20Gateway/README.ru.md#10-deep-dive-4-лимиты-и-квоты)) |
 | **Фоновые задачи** | Очередь на арендатора и **взвешенная справедливая выборка** — импорт одного не блокирует задачи других |
 | **База данных** | Лимит соединений и одновременных запросов на арендатора, тайм-ауты запросов, тяжёлые операции (импорт, отчёты) — на реплики или в отдельные окна |
 | Кэш | Квоты памяти на арендатора |
@@ -425,7 +425,7 @@ sequenceDiagram
     CP->>SRC: Удалить данные арендатора после проверки
 ```
 
-📘 Это тот же приём, что [онлайн-решардинг](../../4c-storage-databases/03-sharded-sql-vitess/README_RU.md#10-deep-dive-4-онлайн-решардинг): копия + поток изменений + короткое переключение. Благодаря tenant_id во всех таблицах данные арендатора легко выделить.
+📘 Это тот же приём, что [онлайн-решардинг](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.ru.md#10-deep-dive-4-онлайн-решардинг): копия + поток изменений + короткое переключение. Благодаря tenant_id во всех таблицах данные арендатора легко выделить.
 
 ### Удаление
 
@@ -475,12 +475,12 @@ sequenceDiagram
 | Миграции применяются **оркестратором** ко всем шардам и выделенным базам | Ручное выполнение невозможно |
 | Версия схемы для каждого шарда | Видно, где что применено |
 | Волны: внутренний шард → мелкие → крупные → выделенные | Ограничение радиуса |
-| Идемпотентные и обратно совместимые миграции (expand–contract) | Повтор и смешанные версии (см. [деплой](../06-zero-downtime-deployment/README_RU.md#11-deep-dive-5-миграции-схемы-базы-данных)) |
+| Идемпотентные и обратно совместимые миграции (expand–contract) | Повтор и смешанные версии (см. [деплой](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#11-deep-dive-5-миграции-схемы-базы-данных)) |
 | Онлайн-изменения для больших шардов | Без блокировок |
 
 ### Выкладки
 
-📘 Выкладка идёт **по ячейкам**: сначала ячейка с внутренними арендаторами (сама компания как клиент), затем ячейки с мелкими арендаторами, затем корпоративные и выделенные (см. [выкладка на масштабе](../06-zero-downtime-deployment/README_RU.md#13-deep-dive-7-выкладка-на-масштабе)). Корпоративные клиенты могут получать обновления позже, после проверки.
+📘 Выкладка идёт **по ячейкам**: сначала ячейка с внутренними арендаторами (сама компания как клиент), затем ячейки с мелкими арендаторами, затем корпоративные и выделенные (см. [выкладка на масштабе](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md#13-deep-dive-7-выкладка-на-масштабе)). Корпоративные клиенты могут получать обновления позже, после проверки.
 
 ### Конфигурация на арендатора
 
@@ -494,7 +494,7 @@ sequenceDiagram
 
 | Проблема | Решение |
 |:---------|:--------|
-| Метки `tenant_id` в метриках при 100 000 арендаторах | Взрыв кардинальности (см. [TSDB](../../4c-storage-databases/06-time-series-db/README_RU.md)) → метрики с tenant_id только для крупных; остальные — в журналах и трассах |
+| Метки `tenant_id` в метриках при 100 000 арендаторах | Взрыв кардинальности (см. [TSDB](../../C.%20Distributed%20Storage%20and%20Databases/06_Design%20Time-Series%20Storage%20for%20Billions%20of%20Events%20or%20sec/README.ru.md)) → метрики с tenant_id только для крупных; остальные — в журналах и трассах |
 | «Что сейчас происходит у арендатора X?» | Трассы и журналы с tenant_id, поиск по арендатору |
 | SLA по арендаторам | Доступность и задержка для корпоративных клиентов отдельно |
 
@@ -565,11 +565,11 @@ flowchart LR
 
 | Концепция | Где разобрана | Как применяется здесь |
 |:----------|:--------------|:----------------------|
-| Шардирование, онлайн-решардинг | [Tier 2 · 4C · 03](../../4c-storage-databases/03-sharded-sql-vitess/README_RU.md) | Размещение и перенос |
-| Лимиты и квоты | [Tier 2 · 4G · 01](../01-api-gateway/README_RU.md) | Шумные соседи |
-| Выкладки волнами, expand–contract | [Tier 2 · 4G · 06](../06-zero-downtime-deployment/README_RU.md) | Эксплуатация |
-| Справедливость, квоты | [Tier 2 · 4E · 11](../../4e-ai-ml-infra/11-gpu-cluster-orchestration/README_RU.md) | Справедливые очереди |
-| Партиционирование | [06-partitioning](../../../06-partitioning/README_RU.md) | Ключ арендатора |
+| Шардирование, онлайн-решардинг | [Tier 2 · 4C · 03](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.ru.md) | Размещение и перенос |
+| Лимиты и квоты | [Tier 2 · 4G · 01](../01_Design%20an%20API%20Gateway/README.ru.md) | Шумные соседи |
+| Выкладки волнами, expand–contract | [Tier 2 · 4G · 06](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md) | Эксплуатация |
+| Справедливость, квоты | [Tier 2 · 4E · 11](../../E.%20AI%2C%20LLM%20and%20ML%20Infrastructure/11_Design%20a%20GPU%20Cluster%20Orchestration%20System/README.ru.md) | Справедливые очереди |
+| Партиционирование | [06-partitioning](../../../01_Fundamentals/06_Partitioning/README.ru.md) | Ключ арендатора |
 
 ### Новые понятия этой задачи
 
@@ -666,4 +666,4 @@ flowchart LR
 - AWS Builders' Library, *Workload isolation using shuffle-sharding*
 - Документация PostgreSQL: Row Security Policies
 - Salesforce, *The Force.com Multitenant Architecture* (метаданные и свои поля)
-- Разборы [Tier 2 · 4C · 03 Vitess](../../4c-storage-databases/03-sharded-sql-vitess/README_RU.md) и [Tier 2 · 4G · 06](../06-zero-downtime-deployment/README_RU.md)
+- Разборы [Tier 2 · 4C · 03 Vitess](../../C.%20Distributed%20Storage%20and%20Databases/03_Design%20a%20Sharded%20SQL%20Database%20with%20Online%20Resharding%20%28Vitess-like%29/README.ru.md) и [Tier 2 · 4G · 06](../06_Design%20a%20Zero-Downtime%20Deployment%20System/README.ru.md)
